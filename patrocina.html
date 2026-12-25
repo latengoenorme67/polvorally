@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patrocina Polvo Rally</title>
+<meta name="description" content="Pon tu marca en las vallas de Polvo Rally, el juego de rally de montaña en el navegador.">
+<link rel="canonical" href="https://polvorally.com/patrocina">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+  :root{ --bone:#efe6d2; --ink:#15171b; --ink2:#1e2228; --teal:#12515e; --teal2:#5fb7c4; --mustard:#e2a230; --red:#c7322b; }
+  *{box-sizing:border-box}
+  html{scrollbar-width:none} html::-webkit-scrollbar{display:none}
+  body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2a3138 0%,var(--ink) 60%);color:var(--bone);font-family:"Barlow Condensed",system-ui,sans-serif;min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+  a.back{display:inline-block;color:var(--bone);text-decoration:none;font-weight:800;letter-spacing:2px;font-size:15px;opacity:.8;margin-bottom:18px}
+  a.back:hover{opacity:1;color:var(--mustard)}
+  h1{font-size:clamp(48px,9vw,104px);font-style:italic;font-weight:900;line-height:.9;margin:0;letter-spacing:-1px}
+  h1 small{display:block;font-size:clamp(18px,2.6vw,28px);letter-spacing:6px;color:var(--mustard);font-style:italic;margin-top:8px}
+  .stripe{display:flex;gap:8px;margin:18px 0 26px;max-width:520px}
+  .stripe i{flex:1;height:8px;transform:skewX(-30deg)} .stripe i:nth-child(1){background:var(--teal)} .stripe i:nth-child(2){background:var(--mustard)} .stripe i:nth-child(3){background:var(--red)}
+  .boards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 30px}
+  .board{background:var(--ink);border-top:10px solid var(--mustard);border-bottom:10px solid var(--mustard);padding:26px 10px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .board b{display:block;font-size:clamp(26px,4.6vw,52px);font-style:italic;font-weight:900;line-height:.95}
+  .board span{display:block;margin-top:8px;color:var(--mustard);font-weight:800;font-size:clamp(11px,1.4vw,15px);letter-spacing:1px}
+  .lead{font-size:21px;line-height:1.35;max-width:760px;margin:0 0 26px;opacity:.92}
+  .pts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:34px}
+  .pts div{background:var(--ink2);padding:16px 18px;transform:skewX(-6deg)}
+  .pts div > *{transform:skewX(6deg)}
+  .pts b{display:block;font-size:22px;font-style:italic;color:var(--mustard);margin-bottom:4px}
+  .pts p{margin:0;font-size:16px;line-height:1.3;opacity:.85}
+  .sec{font-size:14px;letter-spacing:3px;font-weight:800;color:var(--teal2);text-transform:uppercase;margin:0 0 10px}
+  form{background:rgba(30,34,40,.85);border-left:4px solid var(--mustard);padding:20px;max-width:720px}
+  label{display:block;font-weight:800;letter-spacing:1px;font-size:15px;margin:12px 0 6px;opacity:.85}
+  input,textarea{width:100%;font:inherit;font-size:19px;background:var(--ink);color:var(--bone);border:0;border-bottom:2px solid var(--mustard);padding:10px 12px;outline:none}
+  textarea{min-height:130px;resize:vertical}
+  button{font:inherit;font-weight:900;font-style:italic;font-size:30px;letter-spacing:1px;background:var(--red);color:var(--bone);border:0;padding:10px 30px;margin-top:18px;cursor:pointer;transform:skewX(-8deg);box-shadow:6px 6px 0 var(--mustard)}
+  button:disabled{opacity:.6;cursor:default}
+  #res{margin-top:14px;font-size:18px;color:var(--mustard);min-height:24px}
+  @media (max-width:700px){ .boards,.pts{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← VOLVER AL JUEGO</a>
+  <h1>PATROCINA<small>POLVO RALLY</small></h1>
+  <div class="stripe"><i></i><i></i><i></i></div>
+  <div class="boards">
+    <div class="board"><b>TU MARCA<br>AQUÍ</b><span>PATROCINA EL JUEGO</span></div>
+    <div class="board"><b>TU MARCA<br>AQUÍ</b><span>PATROCINA EL JUEGO</span></div>
+    <div class="board"><b>TU MARCA<br>AQUÍ</b><span>PATROCINA EL JUEGO</span></div>
+  </div>
+  <p class="lead">Las vallas que ves junto a los tramos y los circuitos esperan una marca. Cada piloto pasa por delante de ellas en cada bajada y en cada vuelta, de cara, a la vista.</p>
+  <div class="pts">
+    <div><div><b>En cada tramo</b><p>Vallas grandes mirando al piloto en los tramos de rally, el tramo de la semana y los circuitos.</p></div></div>
+    <div><div><b>A tu medida</b><p>Tu logo, tus colores y el mensaje que quieras. Lo hablamos contigo.</p></div></div>
+    <div><div><b>Sin anuncios molestos</b><p>Nada de ventanas ni vídeos: tu marca forma parte del escenario.</p></div></div>
+  </div>
+  <div class="sec">Cuéntanos qué quieres</div>
+  <form id="f">
+    <label for="marca">Tu marca</label><input id="marca" maxlength="80" autocomplete="organization">
+    <label for="contacto">Cómo contactarte</label><input id="contacto" maxlength="120" placeholder="Correo, teléfono o web">
+    <label for="mensaje">Lo que quieras contarnos</label><textarea id="mensaje" maxlength="2000"></textarea>
+    <button type="submit" id="go">ENVIAR</button>
+    <div id="res"></div>
+  </form>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const go = document.getElementById('go'), res = document.getElementById('res');
+  go.disabled = true; res.textContent = 'Enviando…';
+  try {
+    const r = await fetch('https://polvo-rally.thekartingguide.workers.dev/api/patrocinio', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ marca: marca.value, contacto: contacto.value, mensaje: mensaje.value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'No se ha podido enviar.');
+    res.textContent = '¡Recibido! Gracias, te responderemos pronto.'; e.target.reset();
+  } catch (err) { res.textContent = err.message; }
+  go.disabled = false;
+});
+</script>
+</body>
+</html>

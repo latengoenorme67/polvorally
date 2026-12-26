@@ -1585,6 +1585,7 @@ body.ensala #onRoomBar::before{content:'SALA';font:700 10px 'Barlow Condensed',s
 .qdbar{display:none}
 body.ensala .qdbar{position:fixed;left:50%;bottom:max(16px, env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;background:rgba(21,23,27,.86);border-top:4px solid var(--mustard,#e2a230);padding:8px 12px}
 .qdbar button{font:900 italic 20px 'Barlow Condensed',sans-serif;background:rgba(255,255,255,.08);color:var(--bone,#efe6d2);border:0;border-radius:4px;width:40px;height:40px;cursor:pointer}
+.qdbar button[data-q="-1"],.qdbar button[data-q="1"],#npPrev,#npNext{font-size:30px!important;line-height:1;font-style:normal}
 .qdbar button:hover{background:var(--mustard,#e2a230);color:#15171b}
 .qdbar .qdall{width:auto;padding:0 12px;font-size:14px;letter-spacing:1px}
 .qdbar .qdmio{background:var(--mustard,#e2a230);color:#15171b} .qdbar .qdver{background:#c7322b;color:#fff}
@@ -1811,7 +1812,7 @@ body.ensala #onLive #onWatch:hover{background:#e0453d!important}
 <div id="joinReq" class="joinreq hidden"></div>
 <div id="replayUI" class="hidden">
   <div class="rpTop"><span class="rpTag">REPETICIÓN</span><b id="rpName"></b><span id="rpTime">0:00.00</span><span id="rpGap" class="hidden"></span><span id="rpSpd">0 km/h</span></div>
-  <div class="rpKeys"><i></i><i data-b="1">▲</i><i></i><i data-b="4">◀</i><i data-b="2">▼</i><i data-b="8">▶</i><i data-b="16" class="w">MANO</i><i data-b="32" class="m">CTRL</i><i data-b="64" class="m">SHIFT</i></div>
+  <div class="rpKeys"><i></i><i data-b="1">▲</i><i></i><i data-b="4">◂</i><i data-b="2">▼</i><i data-b="8">▸</i><i data-b="16" class="w">MANO</i><i data-b="32" class="m">CTRL</i><i data-b="64" class="m">SHIFT</i></div>
   <div class="rpBar" id="rpBar"><div id="rpFill"></div></div>
   <div class="rpBtns"><div class="rpg"><small>REPRODUCCIÓN</small><div><button id="rpPlay">PAUSA</button><button id="rpRe">REINICIAR</button><button id="rpRate">VELOCIDAD x1</button></div></div><div class="rpg"><small>VER</small><div><button id="rpCam">CÁMARA: PERSECUCIÓN</button><button id="rpCmp">COMPARAR</button><button id="rpGrafBtn" class="hidden">GRÁFICAS</button></div></div><div class="rpg rpfin"><small>&nbsp;</small><div><button id="rpSave">GUARDAR VÍDEO</button><button id="rpExit">SALIR</button></div></div></div>
   <div id="rpCmpList" class="rpcmpl hidden"></div>
@@ -6645,8 +6646,9 @@ function readInput(dt) {
     if (Math.abs(ax0) > 0.12) input.steer = Math.sign(ax0) * (Math.abs(ax0) - 0.12) / 0.88;
     input.throttle = Math.max(input.throttle, bv(P.gas)); input.brake = Math.max(input.brake, bv(P.freno));
     if (btn(P.mano) || btn(P.mano2)) input.hand = 1;
-    const ry = gp.axes[P.morro] || 0;
-    if (Math.abs(ry) > 0.15) input.pitch = clamp(-ry, -1, 1);
+    { const nu = btn(P.nup), nd = btn(P.ndn); if (nu || nd) input.pitch = (nu ? 1 : 0) - (nd ? 1 : 0); }
+    { const cx = gp.axes[P.camx] || 0, cy = gp.axes[P.camy] || 0, mz = v => Math.abs(v) > 0.18 ? Math.sign(v) * (Math.abs(v) - 0.18) / 0.82 : 0, gx = mz(cx), gy = mz(cy);   // stick derecho: gira la cámara alrededor del coche (al soltarlo vuelve sola detrás, como con el ratón)
+      if ((gx || gy) && state !== 'menu') { orbit.t = 0; orbit.yaw -= gx * dt * 2.8; orbit.yaw = ((orbit.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; orbit.pitch = clamp(orbit.pitch + gy * dt * 1.6, -0.25, 1.25); } }
     if (btn(P.recolocar) && !padPrev.recolocar) onPress('KeyR');
     if (btn(P.vista) && !padPrev.vista) onPress('KeyV');
     lookBackPad = btn(P.atras);
@@ -6658,8 +6660,8 @@ function readInput(dt) {
 
 // mando personalizable (Ajustes): cada acción a un botón (o un eje para la dirección y el morro); se guarda en este aparato
 let PAD_MANUAL = (() => { try { return localStorage.getItem('prx_padman') === '1'; } catch (_) { return false; } })();   // «Juego con mando»: quita los controles de la pantalla aunque el mando aún no se haya detectado
-const PAD_DEF = { dir: 0, gas: 7, freno: 6, mano: 0, mano2: 1, morro: 3, recolocar: 3, vista: 5, atras: 4, pausa: 9 };
-const PAD_ACC = [['dir', 'Dirección', 'eje'], ['gas', 'Acelerar'], ['freno', 'Frenar'], ['mano', 'Freno de mano'], ['mano2', 'Freno de mano (2)'], ['recolocar', 'Recolocar el coche'], ['vista', 'Cambiar la vista'], ['atras', 'Mirar atrás'], ['pausa', 'Pausa'], ['morro', 'Morro en el aire', 'eje']];
+const PAD_DEF = { dir: 0, gas: 7, freno: 6, mano: 0, mano2: 1, nup: 12, ndn: 13, camx: 2, camy: 3, recolocar: 3, vista: 5, atras: 4, pausa: 9 };   // el stick derecho mueve la cámara; la cruceta ↑ / ↓ sube y baja el morro
+const PAD_ACC = [['dir', 'Dirección', 'eje'], ['gas', 'Acelerar'], ['freno', 'Frenar'], ['mano', 'Freno de mano'], ['mano2', 'Freno de mano (2)'], ['recolocar', 'Recolocar el coche'], ['vista', 'Cambiar la vista'], ['atras', 'Mirar atrás'], ['pausa', 'Pausa'], ['nup', 'Subir el morro'], ['ndn', 'Bajar el morro'], ['camx', 'Cámara: girar', 'eje'], ['camy', 'Cámara: arriba / abajo', 'eje']];
 const PAD_BTN = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'SELECT', 'START', 'L3', 'R3', 'CRUCETA ↑', 'CRUCETA ↓', 'CRUCETA ←', 'CRUCETA →', 'HOME'], PAD_EJE = ['STICK IZQ. ↔', 'STICK IZQ. ↕', 'STICK DER. ↔', 'STICK DER. ↕'];
 const PADM = { m: (() => { try { return Object.assign({}, PAD_DEF, JSON.parse(localStorage.getItem('prx_pad') || '{}')); } catch (_) { return Object.assign({}, PAD_DEF); } })(), esperando: null, base: null };
 function padNombre(k) { const v = PADM.m[k], eje = PAD_ACC.find(a => a[0] === k)[2]; return v < 0 || v == null ? '—' : eje ? (PAD_EJE[v] || 'EJE ' + v) : (PAD_BTN[v] || 'BOTÓN ' + v); }
@@ -6951,7 +6953,6 @@ const music = {
   CANCIONES: { menu: 'musica/noche_en_ruta.mp3', garaje: 'musica/noche_en_ruta_taller.mp3', carreraA: 'musica/carrera_inicio.mp3', carreraB: 'musica/carrera_final.mp3' },
   cancionTick(clave) {   // cada canción se baja aparte la primera vez, se repite con fundido y al cambiar de pantalla se cruza con la anterior
     const ctx = audio.ctx, t = ctx.currentTime, XF = 2.5, cans = this.cans || (this.cans = {});
-    if (this.SIN_CANCIONES) return false;
     const c = this.cancionCarga(clave);
     if (c.est !== 'lista') { if (c.est === 'cargando') { for (const k in cans) if (k !== clave) this.cancionPara(k, 1.2); return true; } return false; }
     if (this.canAct !== clave) {   // cambio de canción: la anterior se va y esta entra
@@ -6967,13 +6968,22 @@ const music = {
     let c = cans[clave];
     if (!c) {
       c = cans[clave] = { est: 'cargando', g: ctx.createGain(), fin: 0 }; c.g.gain.value = 0; c.g.connect(this.g);
+      if (this.SIN_CANCIONES) { this.cancionDirecto(c, clave); return c; }
       fetch(this.CANCIONES[clave]).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => new Promise((ok, ko) => ctx.decodeAudioData(a, ok, ko)))
-        .then(b => { c.buf = b; c.est = 'lista'; }).catch(e => { console.warn('música', clave, e); c.est = 'fallo'; });
+        .then(b => { c.buf = b; c.est = 'lista'; }).catch(e => { console.warn('música', clave, e); this.cancionDirecto(c, clave); });   // si no se puede tener entera en memoria, suena en directo (nunca la música vieja)
     }
     return c;
   },
+  cancionDirecto(c, clave) {   // la canción suena mientras se baja, como en un reproductor: casi no gasta memoria (dentro de Instagram o TikTok, o si el móvil no puede con la canción entera)
+    try {
+      const el = new Audio(); el.src = this.CANCIONES[clave]; el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
+      audio.ctx.createMediaElementSource(el).connect(c.g); c.el = el; c.est = 'lista';
+      if (!this.despierta) { this.despierta = () => { for (const k in this.cans) { const x = this.cans[k]; if (x.el && x.src && x.el.paused) x.el.play().catch(() => { }); } }; for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, this.despierta, true); }
+    } catch (e) { console.warn('música en directo', clave, e); c.est = 'fallo'; }
+  },
   cancionBucle(c) {   // que siga sonando: la siguiente vuelta entra con fundido mientras la anterior se va
     if (c.est !== 'lista') return;
+    if (c.el) { if (!c.src) { c.src = c.el; c.el.play().catch(() => { }); } return; }   // en directo: se repite sola
     const ctx = audio.ctx, t = ctx.currentTime, XF = 2.5;
     if (!c.src || t > c.fin - XF - 0.05) {
       const s = ctx.createBufferSource(), g = ctx.createGain(), t0 = c.src ? c.fin - XF : t + 0.05, dur = c.buf.duration;
@@ -6991,7 +7001,6 @@ const music = {
     try { p = OPEN ? player.par / NS : (player.laps * NS + player.par) / (totalLaps * NS); } catch (_) { }
     p = state === 'countdown' ? 0 : clamp(p || 0, 0, 1);
     const x = clamp((p - 0.45) / 0.2, 0, 1), pausa = state === 'paused' ? 0.5 : 1;
-    if (this.SIN_CANCIONES) return;
     const a = this.cancionCarga('carreraA'), b = this.cancionCarga('carreraB');
     if (x < 1) this.cancionBucle(a); else if (a.src) this.cancionPara('carreraA', 1.5);
     if (x > 0 || p > 0.4) this.cancionBucle(b);
@@ -7004,6 +7013,7 @@ const music = {
     for (const k of clave ? [clave] : Object.keys(cans)) {
       const c = cans[k]; if (!c || !c.src) continue;
       const s = c.src; c.src = null; c.fin = 0; if (this.canAct === k) this.canAct = null;
+      if (c.el) { const el = c.el; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(Math.max(c.g.gain.value, 0.0001), t); c.g.gain.exponentialRampToValueAtTime(0.0001, t + (fade || 0.05)); setTimeout(() => { if (c.src !== el) el.pause(); }, ((fade || 0.05) + 0.1) * 1000); continue; }
       if (fade) { c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(Math.max(c.g.gain.value, 0.0001), t); c.g.gain.exponentialRampToValueAtTime(0.0001, t + fade); try { s.stop(t + fade + 0.05); } catch (_) { } }
       else { c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(0, t); try { s.stop(); } catch (_) { } }
     }
@@ -10348,7 +10358,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = 'd95049215a12';
+const BUILD = '743938d6cee7';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)
@@ -11187,7 +11197,7 @@ function netStart0(m) {
   if (!def.rally) { const row = Math.floor(idx / 2), side = idx % 2 ? -2.6 : 2.6; player.place(NS - 4 - row * 6, side); player.offset = player.laneBase = side; }
   { const en = Math.max(m.en || 0, NET.salidaEn || 0); countdown = Math.max(2, (en - (Date.now() + NET.offset)) / 1000); NET.en = Date.now() + NET.offset + countdown * 1000; }
   if (!NET.watch) netSend({ t: 'listo' });   // pista cargada: el servidor da la salida cuando estamos todos   // si la pista ha tardado en cargar, al menos 2 s de semáforo
-  if (NET.watch) {   // espectador: tu coche no sale; ves a los que corren (◀ ▶ para cambiar)
+  if (NET.watch) {   // espectador: tu coche no sale; ves a los que corren (◂ ▸ para cambiar)
     player.mesh.visible = false; player.shadow.visible = false; player.finished = true; state = 'finished'; $('lights').style.display = 'none';
     netResults(); flash('EN DIRECTO', 'Viendo la carrera · entras a correr en la siguiente', 2.5); return;
   }
@@ -11243,7 +11253,7 @@ function netResults() {
     setTimeout(() => { netResults.back = false; if (NET.ws || NET.lost !== code) return; $('netPanel').classList.add('hidden'); $('voteBox').classList.add('hidden'); toMenu(); $('menu').classList.add('hidden'); $('online').classList.remove('hidden'); netJoin(code); }, 3000);
   }
 }
-// espectador: la cámara sigue a uno de los que aún no han llegado (◀ ▶ para cambiar)
+// espectador: la cámara sigue a uno de los que aún no han llegado (◂ ▸ para cambiar)
 function netMira(a) { a = a || ''; if (NET.miraU === a) return; NET.miraU = a; netSend({ t: 'mira', a }); }
 setInterval(() => {   // los que corren ven cuántos espectadores tienen
   let h = $('espHud'); const n = (NET.esp && NET.esp[NET.id]) || 0, ver = NET.inRace && !NET.watch && n > 0 && ['race', 'paused'].includes(state);
@@ -11255,7 +11265,7 @@ function netSpecPick(step) {
   const L = netSpecList();
   if (!L.length) { NET.spec = null; netMira(''); $('npSpec').innerHTML = netRacers().every(p => NET.results.some(q => q.id === p.id)) ? 'Han llegado todos.' : ''; return; }
   let i = L.indexOf(NET.spec); i = i < 0 ? 0 : (i + (step || 0) + L.length) % L.length; NET.spec = L[i]; netMira(NET.spec.netId);
-  $('npSpec').innerHTML = `<div class="npv" style="--pc:${npPint(NET.spec.netId)}"><button id="npPrev" aria-label="Anterior">◀</button><div class="npvn"><small>Viendo a</small><b style="color:${chatCol(NET.spec.netId)}">${escH(NET.spec.name)}</b></div><button id="npNextSpec" aria-label="Siguiente">▶</button></div><div class="npcams"><small>Cámara <em>V</em></small><div>${SPEC_CAMS.map((n, i) => `<button data-c="${i}">${n}</button>`).join('')}</div></div>`;
+  $('npSpec').innerHTML = `<div class="npv" style="--pc:${npPint(NET.spec.netId)}"><button id="npPrev" aria-label="Anterior">◂</button><div class="npvn"><small>Viendo a</small><b style="color:${chatCol(NET.spec.netId)}">${escH(NET.spec.name)}</b></div><button id="npNextSpec" aria-label="Siguiente">▸</button></div><div class="npcams"><small>Cámara <em>V</em></small><div>${SPEC_CAMS.map((n, i) => `<button data-c="${i}">${n}</button>`).join('')}</div></div>`;
   $('npSpec').querySelectorAll('.npcams button').forEach(b => b.onclick = () => { b.blur(); camMode = +b.dataset.c; specCamTxt(); }); specCamTxt();
   $('npPrev').onclick = () => netSpecPick(-1); $('npNextSpec').onclick = () => netSpecPick(1);
 }
@@ -11449,7 +11459,7 @@ function quedadaCam(dt) {
   QD.fov = QD.fov ? QD.fov + (fov - QD.fov) * (1 - Math.exp(-dd * 0.8)) : fov; camera.fov = QD.fov; camera.updateProjectionMatrix();
 }
 setInterval(quedadaTick, 300);
-// barra de abajo: ir pasando de coche en coche (◀ ▶) o ver a todos
+// barra de abajo: ir pasando de coche en coche (◂ ▸) o ver a todos
 // la barra de coches nunca se monta encima del chat de la sala: se aparta a la izquierda o, si no cabe, se sube
 function qdBarSitio() {
   const b = $('qdBar'), c = $('chatSide'); if (!b) return; b.style.left = ''; b.style.transform = ''; b.style.bottom = '';
@@ -11464,8 +11474,8 @@ function qdBarPinta() {
   const el = $('qdBar'); if (!el) return;
   const P = NET.players || [], k = P.findIndex(p => p.id === QD.foco), p = k >= 0 ? P[k] : null;
   if (QD.foco && !p) QD.foco = null;
-  let h = p ? `<button data-q="-1" aria-label="Anterior">◀</button><div class="qdn"><small>${p.id === NET.id ? 'Tu coche' : 'Coche de'}</small><b style="color:${/^#[0-9a-f]{6}$/i.test(p.paint || '') ? p.paint : '#e2a230'}">${p.uid ? '<button class="onpf qdpf" data-u="' + escH(p.uid) + '" title="Ver su perfil">' + escH(p.name) + '</button>' : escH(p.name)}</b><span>${nivelPil(p)} ${escH(modelName(p.id === NET.id ? playerCfg.model : p.model))}</span></div><button data-q="1" aria-label="Siguiente">▶</button><button class="qdall" data-q="0">VER TODOS</button>`
-    : `<button data-q="-1" aria-label="Anterior">◀</button><div class="qdn"><small>Quedada</small><b>${P.length} ${P.length === 1 ? 'coche' : 'coches'}</b><span>pasa para ver cada uno</span></div><button data-q="1" aria-label="Siguiente">▶</button>`;
+  let h = p ? `<button data-q="-1" aria-label="Anterior">◂</button><div class="qdn"><small>${p.id === NET.id ? 'Tu coche' : 'Coche de'}</small><b style="color:${/^#[0-9a-f]{6}$/i.test(p.paint || '') ? p.paint : '#e2a230'}">${p.uid ? '<button class="onpf qdpf" data-u="' + escH(p.uid) + '" title="Ver su perfil">' + escH(p.name) + '</button>' : escH(p.name)}</b><span>${nivelPil(p)} ${escH(modelName(p.id === NET.id ? playerCfg.model : p.model))}</span></div><button data-q="1" aria-label="Siguiente">▸</button><button class="qdall" data-q="0">VER TODOS</button>`
+    : `<button data-q="-1" aria-label="Anterior">◂</button><div class="qdn"><small>Quedada</small><b>${P.length} ${P.length === 1 ? 'coche' : 'coches'}</b><span>pasa para ver cada uno</span></div><button data-q="1" aria-label="Siguiente">▸</button>`;
   const corren = NET.empezada && !NET.inRace && (NET.corriendo || []).length;
   h += ((p ? p.id === NET.id : P.some(q => q.id === NET.id)) ? '<button class="qdall qdmio" data-c="1">CAMBIAR MI COCHE</button>' : '');   // en tu coche y también viendo a todos
   { let v = $('qdVer'); if (!v) { v = document.createElement('button'); v.id = 'qdVer'; v.type = 'button'; v.className = 'qdver2'; v.innerHTML = '<i></i>VER LA CARRERA EN DIRECTO'; v.onclick = () => { v.blur(); netWatch(); }; document.body.appendChild(v); } v.classList.toggle('hidden', !(corren && salaVista() && state === 'menu')); }   // arriba a la derecha, mientras los demás corren

@@ -17,10 +17,11 @@
     if (w > h) { f.style.cssText = 'position:fixed;left:0;top:0;width:' + w + 'px;height:' + h + 'px;border:0;transform:none;background:#000'; return; }
     f.style.cssText = 'position:fixed;left:0;top:0;width:' + h + 'px;height:' + w + 'px;border:0;background:#000;transform-origin:0 0;transform:' + (giro === 90 ? 'translateX(' + w + 'px) rotate(90deg)' : 'translateY(' + h + 'px) rotate(-90deg)');
   }
-  window.stop && window.stop();
-  document.open();
-  document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Polvo Rally</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;overscroll-behavior:none}</style></head><body></body></html>');
-  document.close();
+  // se para la carga y se monta a mano una página vacía con el marco girado (antes se reescribía con document.write, pero eso no hace nada a mitad de carga y la página se quedaba en blanco dentro de Instagram)
+  try { window.stop && window.stop(); } catch (_) { }
+  var raiz = document.documentElement;
+  raiz.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Polvo Rally</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;overscroll-behavior:none}</style></head><body></body>';
+  if (!document.body) raiz.appendChild(document.createElement('body'));
   f = document.createElement('iframe'); f.src = url; f.setAttribute('allow', 'autoplay; fullscreen; clipboard-write; vibrate'); f.setAttribute('allowfullscreen', '');
   document.body.appendChild(f); pinta();
   addEventListener('resize', function () { pinta(); setTimeout(pinta, 300); });
@@ -10347,7 +10348,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '89d6da8dccae';
+const BUILD = 'd95049215a12';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

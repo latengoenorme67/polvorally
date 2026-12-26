@@ -126,7 +126,7 @@
   @keyframes ldgo{from{transform:scaleX(.03)}to{transform:scaleX(.9)}}
   .ld-tip{margin-top:14px;font-size:14px;opacity:.65}
   @media (max-height:520px){.ld-brand{font-size:40px}.ld-title{margin:14px 0 8px;font-size:16px}}
-  .netpanel{position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:6;width:min(390px,44vw);background:linear-gradient(160deg,rgba(32,35,41,.94),rgba(17,19,23,.92));border-left:5px solid var(--mustard);padding:14px 16px 12px;color:var(--bone);box-shadow:0 12px 40px rgba(0,0,0,.45);backdrop-filter:blur(4px)}
+  .netpanel{position:fixed;left:18px;top:14px;transform:none;max-height:calc(100vh - 28px);overflow-y:auto;z-index:6;width:min(390px,44vw);background:linear-gradient(160deg,rgba(32,35,41,.94),rgba(17,19,23,.92));border-left:5px solid var(--mustard);padding:14px 16px 12px;color:var(--bone);box-shadow:0 12px 40px rgba(0,0,0,.45);backdrop-filter:blur(4px)}
   .netpanel::before{content:'';position:absolute;left:-5px;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--mustard),#d8572a 60%,transparent)}
   .netpanel.live #npTitle{color:#fff}.netpanel.live #npTitle::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:#e23b2e;margin:0 9px 4px 0;vertical-align:middle;box-shadow:0 0 0 0 rgba(226,59,46,.7);animation:npLive 1.4s infinite}
   @keyframes npLive{0%{box-shadow:0 0 0 0 rgba(226,59,46,.7)}70%{box-shadow:0 0 0 9px rgba(226,59,46,0)}100%{box-shadow:0 0 0 0 rgba(226,59,46,0)}}
@@ -753,6 +753,12 @@
   #menu .mtabs .mt-perm{--c:#7fdc8e;font-size:clamp(22px,7vh,30px);margin-top:3px}
   @keyframes mtBrillo{0%{background-position:100% 0}35%,100%{background-position:0 0}}
   @media (prefers-reduced-motion:reduce){#menu .mtabs .mtx{animation:none}}
+  /* móvil: letras blancas sobre bloques negros, ocupando todo el alto */
+  #menu .mtabs{flex:1 1 auto;justify-content:flex-end;gap:6px;margin-top:8px;min-width:min(430px,58vw)}
+  #menu .mtabs button{display:flex;align-items:center;background:rgba(12,13,16,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;padding:1px 16px 1px 14px;border-radius:8px;box-shadow:inset 3px 0 0 var(--c);font-size:clamp(24px,8.8vh,40px);font-weight:800;line-height:1.14;letter-spacing:0}
+  #menu .mtabs .mtx{color:#fff;background:none;-webkit-text-fill-color:#fff;filter:none;animation:none}
+  #menu .mtabs .mt-perm{font-size:clamp(22px,7.6vh,34px);margin-top:0}
+  #menu .mtabs #mtSalas{color:rgba(255,255,255,.7)}
   #menu[data-p="sem"] .mp-temp,#menu[data-p="dia"] .mp-temp{display:block!important}
   #menu[data-p]:not([data-p=""]) .carArr,#menu[data-p]:not([data-p=""]) .carDots{display:none!important}
   #menu .mcard > .msmall{display:flex;flex-direction:row;flex-wrap:wrap;gap:16px;margin-top:10px!important}
@@ -1739,7 +1745,10 @@ body.ensala #onLive #onWatch:hover{background:#e0453d!important}
 .cchsub{font:700 9px 'Barlow Condensed',sans-serif;letter-spacing:2px;color:rgba(239,230,210,.5);margin:6px 0 4px;text-transform:uppercase}
 #onCoche .cchr{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px}
 #onCoche .cchr button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:30px;padding:4px 4px!important;font:700 12px 'Barlow Condensed',sans-serif;line-height:1.05;position:relative;text-align:center}
-#onCoche .cchr button small{font-size:9px;font-weight:600;opacity:.65;letter-spacing:.5px}
+#onCoche .cchr button{background:rgba(255,255,255,.07)!important;color:var(--bone,#efe6d2)!important;border:1px solid rgba(239,230,210,.12)!important;border-radius:4px;box-shadow:none!important;cursor:pointer;transition:transform .12s}
+.cchr button:hover{transform:translateY(-2px)}
+.cchr button.sel{background:var(--mustard,#e2a230)!important;color:#15171b!important;border-color:var(--mustard,#e2a230)!important}
+.cchr button small{font-size:9px;font-weight:600;opacity:.65;letter-spacing:.5px}
 #onCoche .cchr button.locked{opacity:.5;border-style:dashed!important;cursor:not-allowed}
 #onCoche .cchr button.locked svg{position:absolute;top:3px;right:3px;width:10px;height:10px}
 #onCoche .cchx button{min-height:38px}
@@ -3014,8 +3023,10 @@ function wallCheck(x, z, y) {
 const canvas = document.getElementById('game');
 canvas.addEventListener('webglcontextlost', e => {   // el navegador ha tirado los gráficos (falta de memoria, sobre todo dentro de Instagram o TikTok): se recarga solo en vez de quedarse en negro
   e.preventDefault();
-  try { const d = document.createElement('div'); d.textContent = 'Recargando el juego…'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#15171b;color:#efe6d2;font:italic 900 22px "Barlow Condensed",sans-serif;letter-spacing:2px'; document.body.appendChild(d); } catch (_) { }
-  setTimeout(() => location.reload(), 1500);
+  // solo se recarga UNA vez por visita (y la siguiente en la calidad más ligera); si vuelve a pasar, se avisa en vez de recargar sin parar
+  let ya = false; try { ya = sessionStorage.getItem('prx_ctxlost') === '1'; sessionStorage.setItem('prx_ctxlost', '1'); if (!ya) localStorage.setItem('prx_q', 'rend'); } catch (_) { ya = true; }
+  try { const d = document.createElement('div'); d.innerHTML = ya ? 'Tu móvil se ha quedado sin memoria<small>Ábrelo en el navegador (Safari o Chrome): menú ··· de arriba, «Abrir en el navegador»</small>' : 'Recargando el juego…'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;padding:20px;background:#15171b;color:#efe6d2;font:italic 900 22px "Barlow Condensed",sans-serif;letter-spacing:2px'; const sm = d.querySelector('small'); if (sm) sm.style.cssText = 'font:600 14px sans-serif;letter-spacing:0;opacity:.75;max-width:320px'; document.body.appendChild(d); } catch (_) { }
+  if (!ya) setTimeout(() => location.reload(), 1500);
 }, false);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !/Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|BytedanceWebview|TikTok|Snapchat|\bLine\//i.test(navigator.userAgent || ''), powerPreference: 'high-performance' });
 // calidad gráfica (Ajustes): baja = menos píxeles, sin sombras ni resplandor · media = la de siempre · alta = resolución completa
@@ -6927,9 +6938,11 @@ const music = {
   },
   kick(t) { const ctx = audio.ctx, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); o.connect(g); g.connect(this.g); this.env(g, t, 0.003, 0.9, 0.26); o.start(t); o.stop(t + 0.32); },
   // canciones grabadas: menú y sala con «Noche en ruta»; concesionario y taller con su otra toma (para cambiar la toma, solo el nombre del archivo)
+  SIN_CANCIONES: /Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|BytedanceWebview|TikTok|Snapchat|\bLine\//i.test(navigator.userAgent || ''),   // dentro de una app hay poca memoria: cada canción grabada ocupa unos 40 MB al sonar, así que allí suena la música del propio juego
   CANCIONES: { menu: 'musica/noche_en_ruta.mp3', garaje: 'musica/noche_en_ruta_taller.mp3', carreraA: 'musica/carrera_inicio.mp3', carreraB: 'musica/carrera_final.mp3' },
   cancionTick(clave) {   // cada canción se baja aparte la primera vez, se repite con fundido y al cambiar de pantalla se cruza con la anterior
     const ctx = audio.ctx, t = ctx.currentTime, XF = 2.5, cans = this.cans || (this.cans = {});
+    if (this.SIN_CANCIONES) return false;
     const c = this.cancionCarga(clave);
     if (c.est !== 'lista') { if (c.est === 'cargando') { for (const k in cans) if (k !== clave) this.cancionPara(k, 1.2); return true; } return false; }
     if (this.canAct !== clave) {   // cambio de canción: la anterior se va y esta entra
@@ -6969,6 +6982,7 @@ const music = {
     try { p = OPEN ? player.par / NS : (player.laps * NS + player.par) / (totalLaps * NS); } catch (_) { }
     p = state === 'countdown' ? 0 : clamp(p || 0, 0, 1);
     const x = clamp((p - 0.45) / 0.2, 0, 1), pausa = state === 'paused' ? 0.5 : 1;
+    if (this.SIN_CANCIONES) return;
     const a = this.cancionCarga('carreraA'), b = this.cancionCarga('carreraB');
     if (x < 1) this.cancionBucle(a); else if (a.src) this.cancionPara('carreraA', 1.5);
     if (x > 0 || p > 0.4) this.cancionBucle(b);
@@ -7821,7 +7835,7 @@ function lbRender(el, def, d, loading, opts) {
 }
 function isRX() { return selMode === 'champ' || selMode === 'randomrx' || (TRACKS[+selMode] && !TRACKS[+selMode].rally); }
 // foto del tramo de la semana: se renderiza una vez (en un punto con curva y desnivel, con tu coche) y se guarda
-function stagePhotoGet(def) { try { return localStorage.getItem('prx_photo3_' + def.key) || null; } catch (e) { return null; } }
+function stagePhotoGet(def) { try { return localStorage.getItem('prx_photo4_' + def.key) || null; } catch (e) { return null; } }
 function makeStagePhoto(def) {
   if (stagePhotoGet(def) || (state !== 'menu' && state !== 'loading')) return;
   const prev = TR;
@@ -7849,10 +7863,10 @@ function makeStagePhoto(def) {
   try {
     const c2 = document.createElement('canvas'), W = 1200, H = 600; c2.width = W; c2.height = H;
     const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high';
-    g2.filter = 'brightness(1.3) contrast(1.06) saturate(1.08)'; g2.drawImage(renderer.domElement, 0, 0, RW, RH, 0, 0, W, H); g2.filter = 'none';   // con más luz
+    g2.filter = 'brightness(1.1) contrast(1.04) saturate(0.94)'; g2.drawImage(renderer.domElement, 0, 0, RW, RH, 0, 0, W, H); g2.filter = 'none';   // un poco más de luz (sin pasarse: el juego ya tiene los colores vivos)
     url = c2.toDataURL('image/jpeg', 0.9);
-    for (const k of Object.keys(localStorage)) if (k.startsWith('prx_photo_') || k.startsWith('prx_photo2_')) localStorage.removeItem(k);   // fotos antiguas (en baja y las más oscuras)
-    localStorage.setItem('prx_photo3_' + def.key, url);
+    for (const k of Object.keys(localStorage)) if (k.startsWith('prx_photo_') || k.startsWith('prx_photo2_') || k.startsWith('prx_photo3_') || k.startsWith('prx_cphoto2_')) localStorage.removeItem(k);   // fotos antiguas (en baja y las más oscuras)
+    localStorage.setItem('prx_photo4_' + def.key, url);
   } catch (e) { }
   renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight);
   if (composer) { composer.setPixelRatio(PR); composer.setSize(innerWidth, innerHeight); }
@@ -7861,7 +7875,7 @@ function makeStagePhoto(def) {
   if (window.refreshRallyCards) refreshRallyCards();
 }
 // foto de un circuito: la curva más vistosa de la vuelta, con tu coche (pequeña: 480x240)
-const circPhotoKey = i => 'prx_cphoto2_' + i + (TRACKS[i] && TRACKS[i].ver || '');
+const circPhotoKey = i => 'prx_cphoto3_' + i + (TRACKS[i] && TRACKS[i].ver || '');
 const circFotos = () => DEFAULT_TRACKS.concat(typeof RATONERA_IDX === 'number' ? [RATONERA_IDX] : []);   // circuitos con foto (los 5 de carreras y la Ratonera)
 function circPhotoGet(i) { try { return localStorage.getItem(circPhotoKey(i)) || null; } catch (e) { return null; } }
 function makeCircPhoto(idx) {
@@ -7888,8 +7902,8 @@ function makeCircPhoto(idx) {
   try {
     const c2 = document.createElement('canvas'), W = 480, H = 240; c2.width = W; c2.height = H;
     const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high';
-    g2.filter = 'brightness(1.3) contrast(1.06) saturate(1.08)'; g2.drawImage(renderer.domElement, 0, 0, RW, RH, 0, 0, W, H); g2.filter = 'none';   // con más luz
-    for (const k of Object.keys(localStorage)) if ((k.startsWith('prx_cphoto2_' + idx) && k !== circPhotoKey(idx)) || k.startsWith('prx_cphoto_')) localStorage.removeItem(k);   // la del trazado anterior y las antiguas más oscuras
+    g2.filter = 'brightness(1.1) contrast(1.04) saturate(0.94)'; g2.drawImage(renderer.domElement, 0, 0, RW, RH, 0, 0, W, H); g2.filter = 'none';   // un poco más de luz (sin pasarse: el juego ya tiene los colores vivos)
+    for (const k of Object.keys(localStorage)) if ((k.startsWith('prx_cphoto3_' + idx) && k !== circPhotoKey(idx)) || k.startsWith('prx_cphoto_')) localStorage.removeItem(k);   // la del trazado anterior y las antiguas más oscuras
     localStorage.setItem(circPhotoKey(idx), c2.toDataURL('image/jpeg', 0.82));
   } catch (e) { }
   renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight);
@@ -9045,7 +9059,7 @@ function openGarage() {
   state = 'garage'; garage.idle = 99; garage.spin = 1; applyPR();
   document.body.classList.add('ingarage');
   $('menu').classList.add('hidden'); $('garage').classList.remove('hidden');
-  player.shadow.visible = false;
+  player.shadow.visible = false; player.mesh.visible = true;   // (en el menú del móvil puede venir oculto)
   poseInGarage(); gUI.refresh(); garageViewOffset();
 }
 const myBuild = () => ({ model: playerCfg.model, paint: playerCfg.paint, rims: playerCfg.rims || 'orig', rimStyle: playerCfg.rimStyle || 'orig', finish: playerCfg.finish || 'gloss' });
@@ -9090,7 +9104,7 @@ function dealerRender() {
   const mkOf = dealGrupo;
   const marcas = ['TODAS'].concat([...new Set(GARAJE_CARS.map(c => DEAL_MARCA[c[0]]))].sort((a, b) => a.localeCompare(b, 'es')), ['En propiedad']);
   $('dMarcas').innerHTML = marcas.map(mk => '<button data-m="' + escH(mk) + '" style="--mk:' + (DEAL_MKCOL[mk] || '#5aa9ff') + '"' + (mk === DEAL.marca ? ' class="sel"' : '') + '><span>' + escH(mk.toUpperCase()) + '</span><small>' + ((k => k + (k === 1 ? ' coche' : ' coches'))(DEAL_TODOS().filter(c => dealEnGrupo(c[0], mk)).length)) + '</small></button>').join('');
-  $('dMarcas').querySelectorAll('button').forEach(b => b.onclick = () => { b.blur(); DEAL.marca = b.dataset.m; const l = dealerLista(); if (!l.some(c => c[0] === DEAL.sel)) { DEAL.sel = l[0][0]; dealerShow(DEAL.sel); } dealerRender(); });
+  $('dMarcas').querySelectorAll('button').forEach(b => b.onclick = () => { b.blur(); DEAL.marca = b.dataset.m; const l = dealerLista(); if (!l.some(c => c[0] === DEAL.sel)) { dealerLimpia(); DEAL.sel = l[0][0]; dealerShow(DEAL.sel); } dealerRender(); });
   const lista = dealerLista(), pos = lista.findIndex(c => c[0] === id);
   $('dCar').innerHTML = escH(nm) + '<small>' + (tiempo ? 'En propiedad' : escH(DEAL_MARCA[id] || '')) + ' · ' + (suyo ? '<b class="own">TUYO</b>' : tiempo ? '<b class="tmp">' + escH(unlockTxt(id)) + '</b>' : '<b>' + p + ' PRT</b>') + ' · ' + (pos + 1) + ' de ' + lista.length + '</small>';
   const bb = $('dBuy');
@@ -9117,8 +9131,9 @@ $('dBuy').onclick = () => {
 };
 $('dDone').onclick = closeGarage;
 $('dealerBtn').onclick = openDealer;
+function dealerLimpia() { DEAL.rampa = undefined; DEAL.ruedaVar = undefined; DEAL.ruedaDiseno = undefined; DEAL.defensa = undefined; }   // al cambiar de coche, cada uno sale con sus llantas y su rampa (no las del anterior)
 function dealerLista() { return DEAL_TODOS().filter(c => dealEnGrupo(c[0], DEAL.marca)); }
-function dealerPasa(d) { const l = dealerLista(); if (!l.length) return; let i = l.findIndex(c => c[0] === DEAL.sel); i = ((i < 0 ? 0 : i + d) % l.length + l.length) % l.length; DEAL.sel = l[i][0]; dealerShow(DEAL.sel); dealerRender(); }
+function dealerPasa(d) { const l = dealerLista(); if (!l.length) return; let i = l.findIndex(c => c[0] === DEAL.sel); i = ((i < 0 ? 0 : i + d) % l.length + l.length) % l.length; dealerLimpia(); DEAL.sel = l[i][0]; dealerShow(DEAL.sel); dealerRender(); }
 $('dPrev').onclick = () => { $('dPrev').blur(); dealerPasa(-1); }; $('dNext').onclick = () => { $('dNext').blur(); dealerPasa(1); };
 addEventListener('keydown', e => { if (state !== 'garage' || $('dealer').classList.contains('hidden')) return; if (e.key === 'ArrowLeft') { e.preventDefault(); dealerPasa(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); dealerPasa(1); } });
 { let x0 = null; const ov = $('dealer');   // en el móvil también se pasa deslizando el dedo
@@ -10317,7 +10332,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = 'aa4118f4963f';
+const BUILD = '817592f8c6a1';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)
@@ -11224,6 +11239,9 @@ function netSpecPick(step) {
   $('npSpec').querySelectorAll('.npcams button').forEach(b => b.onclick = () => { b.blur(); camMode = +b.dataset.c; specCamTxt(); }); specCamTxt();
   $('npPrev').onclick = () => netSpecPick(-1); $('npNextSpec').onclick = () => netSpecPick(1);
 }
+setInterval(() => {   // si estás corriendo, el panel de mirar/meta no puede quedarse encima
+  if (NET.inRace && !NET.watch && !player.finished && ['countdown', 'race', 'paused'].includes(state) && !$('netPanel').classList.contains('hidden')) $('netPanel').classList.add('hidden');
+}, 300);
 setInterval(() => {   // votación para pasar a la siguiente: hace falta la mitad de la sala y que hayan pasado 20 s desde que llegó el primero
   if ($('netPanel').classList.contains('hidden')) return;
   if (NET.spec && (NET.spec.finished || NET.results.some(q => q.id === NET.spec.netId))) netSpecPick();
@@ -11450,7 +11468,7 @@ function cochePinta() {
     + '<div class="sec">Color</div><div class="cchc">' + PAINTS.map(c => `<button data-p="${c}" style="background:${c}" class="${tilde(c, playerCfg.paint) ? 'sel' : ''}" aria-label="Color ${c}"></button>`).join('') + `<input type="color" id="cchPaint" value="${/^#[0-9a-f]{6}$/i.test(playerCfg.paint) ? playerCfg.paint : '#c7322b'}" title="Otro color"></div>`
     + '<div class="sec">Llantas</div>' + (excl.length ? '<div class="cchsub">Exclusivas</div><div class="cchr cchx">' + excl.map(rimB).join('') + '</div>' : '') + '<div class="cchsub">De serie</div><div class="cchr">' + norm.map(rimB).join('') + '</div>'
     + '<div class="sec">Color de llanta</div><div class="cchc">' + [...$('gRimCol').querySelectorAll('button')].map(b => b.dataset.c === 'orig' ? `<button data-rc="orig" class="orig${playerCfg.rims === 'orig' ? ' sel' : ''}">ORIGINAL</button>` : `<button data-rc="${b.dataset.c}" style="background:${b.dataset.c}" class="${tilde(b.dataset.c, playerCfg.rims) ? 'sel' : ''}" aria-label="Llanta ${b.dataset.c}"></button>`).join('') + `<input type="color" id="cchRimC" value="${/^#[0-9a-f]{6}$/i.test(playerCfg.rims) ? playerCfg.rims : '#d8d8d8'}" title="Otro color"></div>`
-    + '<div class="tag" style="margin-top:10px;opacity:.6">Lo que cambies lo ven todos los de la sala al momento. Vinilos y el resto, en el taller del menú.</div>';
+    + '<div class="tag" style="margin-top:10px;opacity:.6">Lo que cambies lo ven todos los de la sala al momento. ' + (GARAJE_ON ? 'Vinilos y el resto' : 'El resto') + ', en el taller del menú.</div>';
   const otra = () => setTimeout(cochePinta, 60);
   $('cchVolver').onclick = cocheCierra;
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { b.blur(); const g = $('gModel').querySelector('[data-v="' + b.dataset.m + '"]'); if (g) g.onclick(); otra(); });
@@ -11684,7 +11702,7 @@ function bootHeavy() {
   try {
     const todo = STAGES.concat([weeklyStage()], weeklyDefs()).filter((st, i, a) => a.indexOf(st) === i).filter(st => st && (!medalsCached(st) || ((loadRec(st.key) || {}).best && (loadRec(st.key) || {}).mv !== 4)));
     const needPhoto = weeklyStage() && !stagePhotoGet(weeklyStage()), needPhotoD = !stagePhotoGet(dailyStage());
-    try { const hoy = 'prx_photo3_' + dailyStage().key; Object.keys(localStorage).filter(k => /^prx_photo[23]_dd\d{8}$/.test(k) && k !== hoy).forEach(k => localStorage.removeItem(k)); } catch (_) { }
+    try { const hoy = 'prx_photo4_' + dailyStage().key; Object.keys(localStorage).filter(k => /^prx_photo[23]_dd\d{8}$/.test(k) && k !== hoy).forEach(k => localStorage.removeItem(k)); } catch (_) { }
     const circNeed = circFotos().filter(i => !circPhotoGet(i)), fijosSinFoto = STAGES.filter(st => !stagePhotoGet(st));
     if (!todo.length && !needPhoto && !needPhotoD && !circNeed.length && !fijosSinFoto.length) return false;
     const prev = TR;

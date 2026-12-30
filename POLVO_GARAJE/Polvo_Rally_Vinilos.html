@@ -3575,7 +3575,7 @@ document.addEventListener('objetivosSalaPR',()=>{
   if(item.hd||item.loading)return item.loading;
   return item.loading=datos(item.id+'-hd').then(buf=>{
    const model=leerCoche(T,buf,mats,item.id);item.hd=model;item.slot.add(model);model.visible=false;
-   hd.set(item.id,item);
+   hd.set(item.id,item);queueMicrotask(()=>window.__repintaPR?.());
    if(hd.size>5){
     const c=[...hd.values()].find(c=>c!==selected);
     c.slot.remove(c.hd);c.hd.geometry.dispose();c.hd=null;hd.delete(c.id);
@@ -6380,7 +6380,7 @@ function acabadosTaller(T,cambiar,escoger,solicitar){
  const miniaturas=new Map();
  function dibujar(canvas,t,tinte=colorAro){
    const referencia=coche||{id:t.donante};
-   const key=(t.donante||referencia.id)+'-'+t.id+'-'+tinte;
+   const key=(t.donante||referencia.id)+'-'+t.id+'-'+tinte+(referencia.hd?'-hd':'');
    if(canvas.dataset.rueda===key)return;
    if(!miniaturas.has(key)){
     if(!editor){
@@ -6427,6 +6427,7 @@ function acabadosTaller(T,cambiar,escoger,solicitar){
     }
     lista.dataset.coche=clave
    }
+   llantasIncluidas(c).forEach((t,i)=>{const ca=lista.children[i]?.querySelector('canvas');if(ca)dibujar(ca,t,'orig')});
    for(const b of lista.children)b.setAttribute('aria-pressed',String(b.dataset.estilo===rueda))
  }
  function seleccionar(t){
@@ -6777,17 +6778,21 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
      else guardar.textContent=cod?'Poner vinilo':'Quitar vinilo';
    }
    marcarSaldoPR($('guardarKit'),$('guardarKit').hidden?0:precioVin||precio||(paquete?cuenta.precioRuedas:0),cuenta.saldo);
-   if(destino==='parasoles'){guardar.textContent=extras.parasol==='founderS1'?'Equipar FOUNDER S1':'Quitar FOUNDER S1';guardar.title='Guardar el parasol en este coche';}
+   if(destino==='parasoles'&&(extras.parasol==='founderS1'||anterior.parasol==='founderS1')){guardar.textContent=extras.parasol==='founderS1'?'Equipar FOUNDER S1':'Quitar FOUNDER S1';guardar.title='Guardar el parasol en este coche';}
    for(const el of $('franjas').children)el.setAttribute('aria-pressed',String(el.dataset.estilo===extras.parasol));
  }
- function seccionPendiente(antes){
+ function pendientesPR(antes){
    if(!cliente||!modo)return '';
    const pendientes=[];
    if(rueda!==antes.rueda)pendientes.push('ruedas');
-   if(tieneParasolS1PR(estadoClubVisorPR)&&extras.parasol!==antes.parasol&&(extras.parasol==='founderS1'||(antes.parasol==='founderS1'&&extras.parasol==='serie')))pendientes.push('parasoles');
+   if(extras.parasol!==undefined&&extras.parasol!==antes.parasol)pendientes.push('parasoles');
    for(const k of ['colorLlanta','color','rampa','defensa']){
      if(k in extras&&extras[k]!==antes[k])pendientes.push(k)
    }
+   return pendientes;
+ }
+ function seccionPendiente(antes){
+   const pendientes=pendientesPR(antes);
    if(pendientes.includes('ruedas')&&(precioLlantaPR(cuenta,rueda)||(modeloDiseno(rueda)&&!tieneDiseno(cuenta,rueda))))return 'ruedas';
    return pendientes.includes(ultimaAccion)?ultimaAccion:pendientes[0]||''
  }
@@ -6818,11 +6823,12 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
      parent.postMessage({tipo:cod&&!cuenta.vinilos.includes(cod)?'pr:comprarVinilo':'pr:vinilo',id:cliente.id,codigo:cod,colorCoche:esTono(extras.color)?extras.color:pinturaSerie[cliente.id]},location.origin);
      return;
    }
-   const seccion=seccionPendiente(kit(cliente));
-   if(!seccion)return;
-   if(seccion==='parasoles'){parent.postMessage({tipo:'pr:clubPieza',id:cliente.id,pieza:'parasol',valor:extras.parasol==='founderS1'?'ponerS1':'quitarS1'},location.origin);return;}
-   puente.taller({id:cliente.id,seccion,rueda,ruedas:modeloDiseno(rueda),color:extras.color,colorCoche:esTono(extras.color)?extras.color:pinturaSerie[cliente.id],
+   const antes=kit(cliente),todo=pendientesPR(antes).sort((a,b)=>(a==='ruedas')-(b==='ruedas'));
+   for(const seccion of todo){
+   if(seccion==='parasoles'&&(extras.parasol==='founderS1'||(antes.parasol==='founderS1'&&extras.parasol==='serie'))){parent.postMessage({tipo:'pr:clubPieza',id:cliente.id,pieza:'parasol',valor:extras.parasol==='founderS1'?'ponerS1':'quitarS1'},location.origin);continue;}
+   puente.taller({parasol:extras.parasol,id:cliente.id,seccion,rueda,ruedas:modeloDiseno(rueda),color:extras.color,colorCoche:esTono(extras.color)?extras.color:pinturaSerie[cliente.id],
      colorLlanta:extras.colorLlanta,rampa:extras.rampa,defensa:extras.defensa})
+   }
  };
  function elegirExtra(k,valor){
    if(!modo&&cliente&&k in (frentes[cliente.id]||{})){
@@ -6921,6 +6927,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    tunear.mostrar(c);panel();
  }
  let primera=true;
+ window.__repintaPR=()=>panel();
  puente.recibir=inventario=>{
    estadoClubVisorPR=inventario.club||{};
    const prev=cuenta.coches.join(','),anterior=cuenta.activo;

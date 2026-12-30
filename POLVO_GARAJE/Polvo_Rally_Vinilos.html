@@ -1150,6 +1150,155 @@ html body > #rotate{display:none!important}
 }
 
 </style>
+
+<style id="garajeTactilPR">
+@media (orientation:landscape) and (pointer:coarse) {
+  :fullscreen body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+  body.integrado{
+    --m:clamp(4px,1.3vh,12px);--hit:clamp(37px,9.7vh,46px);
+    --lado:clamp(156px,24vw,266px);--reserva:0px;
+    --yellow:#ffc345;--w:#fff8e9;--line:#393b3e;background:#111214
+  }
+  body.integrado.conOpciones{--reserva:calc(var(--lado) + 2 * var(--m))}
+  body.integrado :is(header,footer){background:#101113;border-color:#39393a;padding:0 clamp(5px,1.15vw,18px);gap:clamp(4px,.9vw,12px)}
+  body.integrado header{height:calc(var(--hit) + 9px);border-bottom:1px solid #363737}
+  body.integrado header .brand,body.integrado .tip,body.integrado.detalle footer .tools{display:none}
+  body.integrado:not(.detalle) footer #help{display:flex;width:var(--hit);min-height:var(--hit)}
+  body.integrado:has(#stage.enEntrega) footer :is(#acciones,#vistas){visibility:hidden;pointer-events:none}
+  body.integrado header nav{margin:0 auto 0 0;gap:2px;display:flex}
+  body.integrado header nav button{min-height:var(--hit);font-size:clamp(15px,2.1vw,20px)}
+  body.integrado header #enJuego{position:static;flex:none}
+  body.integrado header #enJuego button,body.integrado header .links button.box{min-height:var(--hit);background:#212326;border-color:#3a3b3e}
+  body.integrado header #enJuego #fuera{gap:4px;padding-inline:9px}
+  body.integrado header .links{margin-left:auto;gap:clamp(3px,.7vw,10px)}
+  body.integrado header .links :is(#fMarca,#saldo){display:flex}
+  body.integrado header .links :is(#finder,#full,#fMarca){min-width:var(--hit)}
+  body.integrado header #saldo{background:#ffc3450d;border-color:#ffc34544}
+  body.integrado header #panelMarcas,body.integrado header #picker{position:fixed;right:var(--m);width:min(360px,93vw);overflow:auto;overscroll-behavior:contain}
+  body.integrado header #panelMarcas{top:calc(var(--hit) + 10px);max-height:calc(100dvh - var(--hit) - 18px)}
+  body.integrado header #picker{top:var(--m);max-height:calc(100dvh - var(--tecladoPR,0px) - 2 * var(--m))}
+  #picker .lens{position:sticky;top:0;z-index:1}
+  #menu{max-height:min(65vh,calc(100dvh - var(--tecladoPR,0px) - 60px))}
+  #menu button,#listaMarcas button,#endSearch{min-height:41px}
+  #menu button{white-space:normal;text-align:left}
+  #menu small{flex:none}
+  body.integrado footer{height:calc(var(--hit) + 10px);border-top:1px solid #373839}
+  .mandosVisorPR{display:flex;align-items:center;justify-content:safe center;min-width:0;flex:1;overflow-x:auto;overscroll-behavior-x:contain;gap:var(--m);scrollbar-width:thin;scrollbar-color:#ffc34577 transparent}
+  body.integrado footer :is(.camera,#vistas,#acciones),body.integrado.detalle footer :is(.camera,#vistas,#acciones){position:static;transform:none;flex:none;gap:2px;margin:0;padding:0;box-shadow:none}
+  body.integrado footer #vistas{background:transparent;border:0;border-left:1px solid #454545;border-radius:0;padding-left:var(--m)}
+  body.integrado footer .camera button,body.integrado footer #vistas button{min-height:var(--hit);min-width:var(--hit);padding-inline:clamp(5px,.9vw,14px);font-size:clamp(14px,1.85vw,18px)}
+  body.integrado footer .camera .icon{width:var(--hit)}
+  body.integrado footer :is(.camera,#vistas) button[aria-pressed=true]{color:var(--yellow);background:#ffc3451c}
+  body.integrado.detalle footer #acciones{gap:5px}
+  body.integrado.detalle footer #acciones button{min-height:var(--hit);padding-inline:clamp(8px,1.4vw,24px);min-width:var(--hit);font-size:clamp(15px,1.95vw,19px)}
+  body.integrado footer #verRetos{position:static;flex:none;min-height:var(--hit);padding-inline:8px}
+  body.integrado.detalle #stage #focus,body.integrado.detalle #stage #opcionesTaller,body.integrado.detalle #stage #edicion{
+    left:calc(50% + var(--reserva) / 2);max-width:calc(100% - var(--reserva) - 2 * var(--m));width:max-content;
+    border-radius:5px;border-color:#fff8e936;background:#121314f5;box-shadow:0 2px 6px #0003
+  }
+  body.integrado.detalle #stage #focus{top:var(--m);padding:2px;gap:3px}
+  body.integrado.detalle #focus :is(#return,.icon){flex:none;height:var(--hit);min-width:var(--hit);min-height:var(--hit);padding:0 7px;margin:0}
+  body.integrado.detalle #focus .icon{width:var(--hit);background-color:#2a2b2c}
+  body.integrado.detalle #focus strong{width:auto;min-width:0;font-size:clamp(16px,2.25vw,23px);line-height:1.04;padding-inline:clamp(4px,1vw,20px);overflow-wrap:anywhere}
+  body.integrado.detalle #stage #opcionesTaller{
+    top:calc(var(--m) * 2 + var(--hit) + 6px);padding:2px;gap:2px;
+    overflow-x:auto;scrollbar-width:thin;scrollbar-color:#ffc34577 transparent;overscroll-behavior-x:contain
+  }
+  body.integrado.detalle #opcionesTaller button,body.integrado.detalle #opcionesTaller #llantas{
+    min-height:var(--hit);min-width:var(--hit);flex:none;flex-direction:row;gap:5px;
+    padding:0 clamp(6px,1.1vw,16px);font-size:clamp(15px,1.95vw,19px)
+  }
+  body.integrado.detalle #stage #edicion{bottom:var(--m);background:transparent;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#ffc34577 transparent}
+  body.integrado.detalle #edicion #panelRueda,body.integrado.detalle #edicion #panelRueda .selectorAros{width:max-content;max-width:none;flex-wrap:nowrap}
+  body.integrado.detalle #panelRueda #paletaLlantas button,#panelVin #tintas button{width:clamp(24px,3vw,31px);height:auto;aspect-ratio:1}
+  body.integrado.detalle #panelRueda :is(#llantaOriginal,#hexLlanta,#aroAnt,#aroSig,#verLlantas),body.integrado.detalle #panelVin #acabado button{min-height:var(--hit);height:var(--hit)}
+  body.integrado.detalle #panelRueda :is(#aroAnt,#aroSig),body.integrado.detalle #panelVin #acabado .pasa{width:var(--hit)}
+  body.integrado.detalle #panelVin :is(#codigo,#zonaColor,#restaurarColor),body.integrado #panelRueda #hexLlanta{height:34px;font-size:16px}
+  body.integrado.detalle #panelVin #codigo,body.integrado #panelRueda #hexLlanta{width:77px}
+  body.integrado.detalle #stage .tono-elegido,body.integrado.detalle #panelVin #restaurarColor{width:34px;height:34px}
+  body.integrado.detalle #stage #lateral{
+    --distop:var(--m);--pie:var(--m);left:var(--m);width:var(--lado);
+    background:#161719fa;border-color:#fff8e93d;border-radius:6px
+  }
+  body.integrado #lateral .cabeceraOpciones{padding:2px 3px 2px 7px;gap:1px}
+  body.integrado #lateral #titOpciones{font-size:clamp(14px,8cqw,20px);min-width:0}
+  body.integrado #lateral :is(#audioTaller,#cerrarOpciones),body.integrado #cerrarRetos{width:var(--hit);min-width:var(--hit);height:var(--hit);min-height:var(--hit);margin:0;flex:none}
+  #lateral #panelColor #paletaChapa{gap:7px 4px}
+  #lateral #panelColor #paletaChapa button{width:min(100%,36px);height:auto;aspect-ratio:1}
+  #lateral #panelColor :is(#quitarPintura,#hexChapa),#lateral #catalogo #familias button,#lateral #catalogo .piecat button,#lateral #catalogoRuedas :is(#tipoRueda button,#atajoDisenos){min-height:36px;font-size:clamp(14px,7cqw,17px)}
+  #lateral #catalogo #familias{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #lateral #catalogo #familias button:first-child{grid-column:auto}
+  #lateral #catalogo #familias:not(:has(button[data-tipo=tuyos]:not([hidden]))) button:first-child{grid-column:span 2}
+  #lateral #catalogo .lens,#lateral #catalogo .lens input,#lateral #panelColor #hexChapa{height:36px;font-size:16px}
+  #lateral #catalogo #fichas strong{white-space:normal;overflow-wrap:anywhere;line-height:1.12}
+  #lateral #catalogo #fichas small{white-space:normal;padding-right:6px}
+  #lateral #catalogo #fichas .vinPrecio{position:static;display:block;padding:3px 6px 0;font-size:14px}
+  #lateral #juegos :is(small,.precioDiseno){font-size:clamp(12px,6.8cqw,15px)}
+  #lateral #listaFlancos button{white-space:normal}
+  #lateral #panelColor>*{flex-shrink:0}
+  #lateral #franjas button{flex:none;min-height:48px}
+  #lateral :is(#listaAros,#listaFlancos,#fichas,#panelColor,#franjas,#vistaClubPR) canvas{touch-action:pan-y}
+  body.integrado.detalle #stage #llantasVenta{
+    left:auto;right:var(--m);top:calc(var(--hit) + 6px + 2 * var(--m));bottom:auto;transform:none;
+    width:clamp(110px,17vw,195px);max-height:calc(100% - var(--hit) - 6px - var(--m) * 3);
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#151617ed;border-color:#fff8e93d
+  }
+  #llantasVenta #titLlantasVenta{font-size:clamp(12px,1.6vw,16px);letter-spacing:.01em;text-align:center}
+  #llantasVenta #arosVenta{flex-direction:column}
+  #llantasVenta #arosVenta button{flex:none;flex-direction:row;justify-content:flex-start;min-height:var(--hit);font-size:clamp(13px,1.7vw,17px);padding:4px;gap:5px;text-align:left}
+  #llantasVenta #arosVenta button:has(small){flex-wrap:wrap}
+  #llantasVenta #arosVenta button canvas{width:clamp(30px,5vw,56px);pointer-events:none}
+  body.integrado.detalle #stage #metaSalaPR{left:calc((100% + var(--reserva)) / 2);bottom:var(--m);transform:translateX(-50%);max-width:calc(100% - var(--reserva) - 2 * var(--m));white-space:normal}
+  body.integrado.detalle:not(.propiedad) #stage #opcionesTaller{left:calc((100% + var(--reserva) - clamp(110px,17vw,195px)) / 2);max-width:calc(100% - var(--reserva) - clamp(110px,17vw,195px) - 4 * var(--m))}
+  body.integrado :is(#caja,#about,#probarEntrega){max-height:calc(100dvh - 2 * var(--m));overflow-y:auto;overscroll-behavior:contain}
+  #about #close{position:sticky;top:0;background:#252628;width:var(--hit);min-height:var(--hit)}
+  body.integrado #vacio{max-height:96%;overflow:auto}
+  body.integrado :is(button,input,select):focus-visible{outline:2px solid #ffcc5e;outline-offset:-3px}
+  body.integrado footer::before{content:'';position:absolute;top:-2px;left:var(--m);width:45px;height:3px;transform:skewX(-19deg);background:linear-gradient(90deg,#35c4ca 30%,transparent 30% 35%,#ffc440 35% 65%,transparent 65% 70%,#ee5141 70%)}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:990px) {
+  body.integrado header .links #finder span,body.integrado.detalle footer .camera span{display:none}
+  body.integrado header .links #finder{width:var(--hit);padding:0;justify-content:center}
+  body.integrado header .links #fMarca span{display:block;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+  body.integrado.detalle #opcionesTaller :is(svg,.muestras){display:none}
+  body.integrado.detalle #stage #panelVin #tintas{display:none}
+  body.integrado.conOpciones #focus #return span,body.integrado.conOpciones #focus .num{display:none}
+  body.integrado.detalle #panelVin{width:max-content;max-width:none;flex-flow:row nowrap}
+  body.integrado.detalle #panelVin :is(#colores,#acabado){flex:none;max-width:none}
+  body.integrado.conOpciones #stage #panelRueda .selectorAros>button{display:none}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:735px) {
+  body.integrado header .links #fMarca span,body.integrado header .links #fMarca .flecha,body.integrado header nav b,body.integrado #focus #return span,body.integrado #focus .num{display:none}
+  body.integrado header .links #fMarca{padding:0;width:var(--hit)}
+  body.integrado header nav button{gap:4px;padding-inline:6px}
+  body.integrado footer .camera span,body.integrado footer .camera .sep{display:none}
+  body.integrado footer :is(.camera,#vistas){gap:0}
+  body.integrado footer #vistas button{padding-inline:5px}
+  body.integrado.detalle footer #acciones #colorVenta{font-size:0;gap:0;padding:0}
+  body.integrado.detalle #opcionesTaller button,body.integrado.detalle #opcionesTaller #llantas{padding-inline:5px;gap:3px;font-size:14px}
+  body.integrado.detalle #panelVin #acabado #comparar{font-size:0;gap:0}
+  body.integrado.detalle #panelVin #acabado #comparar svg{display:block}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:550px){
+  body.integrado header #enJuego #fuera{font-size:0;padding:0;gap:0;width:var(--hit)}
+  body.integrado header #saldo{padding-inline:4px;gap:3px}
+  body.integrado header #saldo span{font-size:15px}
+  body.integrado header{overflow-x:auto;scrollbar-width:none}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:540px){
+  body.integrado #lateral #catalogo,body.integrado #lateral #catalogoRuedas{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  body.integrado #lateral #catalogo #fichas,body.integrado #lateral #catalogoRuedas :is(#listaAros,#listaFlancos){overflow:visible;flex:none}
+  body.integrado #lateral #catalogo .catmenu,body.integrado #lateral #catalogoRuedas #tipoRueda{order:-2}
+  body.integrado #lateral #catalogo .piecat,body.integrado #lateral #catalogoRuedas #atajoDisenos{display:flex;order:-1}
+  body.integrado #stage #edicion #panelRueda{padding:3px}
+  body.integrado #stage #edicion #panelVin{flex-flow:row nowrap;width:max-content}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:355px){
+  body.integrado{--hit:35px}
+  body.integrado #stage #edicion #panelRueda #notaRuedas{max-width:80vw}
+  body.integrado.detalle #opcionesTaller button,body.integrado.detalle #opcionesTaller #llantas{min-height:33px}
+}
+</style>
 </head>
 <body><div id="rotate" role="status"><b>GIRA EL MÓVIL</b><span>Polvo Rally se juega en horizontal</span></div><script id="ajustesPantallaPR">(function ajustesPantallaPR(){
   const vertical=matchMedia('(orientation:portrait)');
@@ -1191,7 +1340,7 @@ html body > #rotate{display:none!important}
 </header>
 <div id="garajeCuerpo"><main id="stage">
 <canvas id="view" aria-label="Concesionario 3D. Arrastra para girar o selecciona un coche para verlo de cerca." tabindex="0"></canvas>
-<div id="shade"></div><div id="enJuego" hidden><button id="fuera" class="box" data-icon="back">Salir</button><button id="enFicha" hidden>Ver ficha</button></div><div id="avisoJuego" role="status" hidden></div>
+<div id="shade"></div><div id="enJuego" hidden><button id="fuera" aria-label="Salir" class="box" data-icon="back">Salir</button><button id="enFicha" hidden>Ver ficha</button></div><div id="avisoJuego" role="status" hidden></div>
 <div id="vacio" hidden><strong>Aún no tienes coches</strong><button class="principal" id="visitar">Ir al concesionario</button><button class="box" id="ruedasSinCoche" aria-controls="catalogoRuedas" hidden>Ver llantas</button></div>
 <div id="opcionesTaller" role="group" aria-label="Personalizar coche" hidden>
  <button data-seccion="color" id="pintar" aria-controls="panelColor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 4.5 11 4.5 15a7.5 7.5 0 0 0 15 0C19.5 11 14 6 12 2Z" fill="var(--chapa)"/><path d="M8 15q0 3 3 3.5"/></svg>Color</button>
@@ -1266,7 +1415,7 @@ html body > #rotate{display:none!important}
  <div id="arosVenta" role="group" aria-labelledby="titLlantasVenta"></div>
 </section>
 <div id="acciones" hidden>
-<button id="colorVenta" class="box" aria-controls="panelColor" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 4.5 11 4.5 15a7.5 7.5 0 0 0 15 0C19.5 11 14 6 12 2Z" fill="var(--chapa)"/><path d="M8 15q0 3 3 3.5"/></svg>Color</button>
+<button id="colorVenta" aria-label="Color de carrocería" class="box" aria-controls="panelColor" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 4.5 11 4.5 15a7.5 7.5 0 0 0 15 0C19.5 11 14 6 12 2Z" fill="var(--chapa)"/><path d="M8 15q0 3 3 3.5"/></svg>Color</button>
 <button id="guardarKit" class="principal" hidden></button>
 <button id="usar" class="principal"></button></div>
 <dialog id="caja" aria-labelledby="titCaja"><button class="icon" id="atrásCaja" data-icon="close" aria-label="Cerrar"></button><h2 class="font" id="titCaja"></h2><p id="detalleCaja"></p><div id="recibo"></div>
@@ -1350,6 +1499,30 @@ html body > #rotate{display:none!important}
 </div>
 <div class="tools"><button id="help" class="icon" data-icon="help" aria-label="Controles y créditos" title="Controles y créditos"></button></div>
 </footer>
+<script id="pieGarajeTactilPR">
+(()=>{
+  const media=matchMedia('(orientation:landscape) and (pointer:coarse)'),pie=document.querySelector('footer');
+  const banda=document.createElement('div');
+  banda.className='mandosVisorPR';
+  const original=['.camera','#vistas','#acciones'].map(selector=>{
+    const nodo=document.querySelector(selector),hueco=document.createComment(selector);
+    nodo.before(hueco);return {nodo,hueco}
+  });
+  const aplicar=()=>{
+    if(media.matches){
+      pie.prepend(banda);
+      banda.append(original[0].nodo,original[1].nodo);
+      banda.after(original[2].nodo);
+    }else{
+      for(const {nodo,hueco} of original)hueco.after(nodo);
+      banda.remove()
+    }
+  };
+  if(media.matches)aplicar();
+  media.addEventListener('change',aplicar);
+})();
+</script>
+
 <dialog id="about"><button id="close" class="icon" data-icon="close" aria-label="Cerrar"></button><h2 class="font">Controles del garaje</h2>
 <p>Selecciona un coche para acercarte. Arrastra para girar y usa la rueda del ratón o dos dedos para cambiar el zoom. Arrastra con el botón derecho o con dos dedos para mover la cámara.</p>
 <p>Usa las flechas para cambiar de coche, Esc para volver y la barra espaciadora para centrar la vista. En el Concesionario prueba el color y, en los modelos compatibles, la rampa y la defensa. Pulsa Marcas para filtrar los modelos. En el Taller puedes personalizar tus coches o pulsar Usar coche para cambiar el activo. Los vinilos de Tramo cuestan 40 PRT, los de Equipo 30 PRT y los genéricos 10 PRT. Cada coche incluye sus ruedas de diseño para toda tu colección. En el Taller, abre Ruedas y pulsa Ver las de diseño para comprarlas por separado a 60 PRT cada diseño. El buscador reconoce tanto los nombres nuevos como los anteriores.</p>
@@ -3257,8 +3430,9 @@ document.addEventListener('objetivosSalaPR',()=>{
   });
  }
  function pitch(){return .36}
- const movilPR=matchMedia('(max-width:950px),(max-height:570px)');
- const apaisadoPR=matchMedia('(max-height:570px) and (orientation:landscape)');
+ const movilPR=matchMedia('(max-width:950px),(max-height:570px),(orientation:landscape) and (pointer:coarse)');
+ const apaisadoPR=matchMedia('(max-height:570px) and (orientation:landscape),(orientation:landscape) and (pointer:coarse)');
+ const visorTactilPR=matchMedia('(orientation:landscape) and (pointer:coarse)');
  function stateOf(){
   // En el catálogo giran los coches en su sitio. El ángulo solo cambia la
   // separación entre filas que hace falta para ver cada silueta completa.
@@ -3271,20 +3445,21 @@ document.addEventListener('objetivosSalaPR',()=>{
   const frontal=vista==='front'||vista==='rear';
   // Ajustar el encuadre al espacio libre al abrir la bandeja del taller.
   const piezas=$('opcionesTaller'),edicion=$('edicion'),llantas=$('llantasVenta');
-  const derecha=apaisadoPR.matches&&llantas.offsetHeight?llantas.offsetWidth+13:0;
+  const derecha=apaisadoPR.matches&&llantas.offsetHeight?(visorTactilPR.matches?width-llantas.offsetLeft+8:llantas.offsetWidth+13):0;
   const sobreMandos=!derecha&&llantas.offsetHeight>0&&llantas.offsetTop+llantas.offsetHeight<=$('acciones').offsetTop;
   const objetivo=$('metaSalaPR');
-  const fichaMeta=objetivo.offsetHeight>0&&(width<=1110||height<=520);
+  const fichaMeta=objetivo.offsetHeight>0&&(visorTactilPR.matches||width<=1110||height<=520);
   const conBarra=!piezas.hidden||sobreMandos||fichaMeta||movilPR.matches;
   // El parabrisas ocupa una parte mayor de la pantalla en vertical.
   // Al girar el coche, recuperar el ancho de perfil de forma continua.
   const cerca=conBarra&&!vista?Math.cos(az-poses.front)**4*Math.cos(tilt)**2:0;
   const lateral=$('lateral'),hueco=lateral.hidden?0:lateral.offsetLeft+lateral.offsetWidth+8;
   const libre=Math.max(1,width-hueco-derecha),ancho=frontal?3.7:5.75-2.95*cerca;
-  const base=Math.max(frontal?3.73:4.28,ancho*height/libre);
+  const base=Math.max(visorTactilPR.matches?(frontal?3.18:3.64):(frontal?3.73:4.28),ancho*height/libre);
   const barra=piezas.hidden?focus:piezas;
   const arriba=conBarra?barra.offsetTop+barra.offsetHeight+6:0;
-  const abajo=sobreMandos?height-llantas.offsetTop:!edicion.offsetHeight?height-Math.min($('acciones').offsetTop,$('vistas').offsetTop,fichaMeta?objetivo.offsetTop:height):height-edicion.offsetTop;
+  const abajo=visorTactilPR.matches?
+    Math.max(0,edicion.offsetHeight?height-edicion.offsetTop+4:0,fichaMeta?height-objetivo.offsetTop+4:0):sobreMandos?height-llantas.offsetTop:!edicion.offsetHeight?height-Math.min($('acciones').offsetTop,$('vistas').offsetTop,fichaMeta?objetivo.offsetTop:height):height-edicion.offsetTop;
   if(hueco){
    const borde=Math.round(Math.max(abajo,!derecha&&llantas.offsetHeight?height-llantas.offsetTop:0)+8)+'px';
    if(lateral.style.getPropertyValue('--inferior')!==borde)lateral.style.setProperty('--inferior',borde)
@@ -6505,7 +6680,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    const disponiblesSala=oferta+pendientesSalaPR(fleet,propio).length;
    const vacio=modo?n===0:disponiblesSala===0;
    $('numMios').textContent=n;$('numVenta').textContent=disponiblesSala;
-   $('esDemo').hidden=true;$('saldo').title='Saldo PRT del juego';
+   $('esDemo').hidden=true;$('saldo').title='Abrir Colaborador';
    $('monedas').textContent=Number.isInteger(cuenta.saldo)?cuenta.saldo.toLocaleString('es-ES'):'—';
    $('acciones').hidden=!cliente;
    $('metaSalaPR').hidden=true;
@@ -6616,7 +6791,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    if(pendientes.includes('ruedas')&&(precioLlantaPR(cuenta,rueda)||(modeloDiseno(rueda)&&!tieneDiseno(cuenta,rueda))))return 'ruedas';
    return pendientes.includes(ultimaAccion)?ultimaAccion:pendientes[0]||''
  }
- $('saldo').onclick=()=>parent.postMessage({tipo:'pr:tienda'},location.origin);
+ $('saldo').onclick=()=>parent.postMessage({tipo:'pr:abrirColaborador'},location.origin);
  $('usar').onclick=()=>{
    if(faltaSaldoPR($('usar'),aviso))return;
     if(!modo&&esPremioPR(cliente)){
@@ -7192,7 +7367,7 @@ arrancar().catch(err=>{
 (function panelDeTiempos(){
  const panel=document.getElementById('desbloqueosPR'), boton=document.getElementById('verRetos');
  const lista=document.getElementById('listaRetos'),cerrar=document.getElementById('cerrarRetos');
- const pequeno=matchMedia('(max-width:950px),(max-height:570px)');
+ const pequeno=matchMedia('(max-width:950px),(max-height:570px),(orientation:landscape) and (pointer:coarse)');
  const salida=document.getElementById('enJuego');
  const sitioSalida=document.createComment('salida'),sitioRetos=document.createComment('retos');
  salida.before(sitioSalida);boton.before(sitioRetos);

@@ -914,27 +914,177 @@
   body.touch .lkeys{display:none!important}
   @media (hover:none),(pointer:coarse),(max-height:520px){ .lkeys{display:none!important} }
   #menu .mbig{grid-template-columns:1fr 1fr;margin:18px 0 0;max-width:none} #menu .wkrow2{grid-template-rows:minmax(max(170px,30vh),auto)!important;margin-bottom:10px}
-  .tuto{position:fixed;inset:0;z-index:60}
-  .tuto .tskip{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:5;font:inherit;font-weight:800;font-style:italic;font-size:15px;letter-spacing:2px;padding:8px 16px;background:rgba(21,23,27,.88);color:var(--bone,#efe6d2);border:2px solid var(--mustard,#e2a230);cursor:pointer}
-  .tuto .tskip:hover{background:var(--mustard,#e2a230);color:#15171b}
-  .tuto.hidden{display:none}
-  .tuto .tz{position:fixed;background:rgba(8,9,12,.62);backdrop-filter:blur(var(--tb,3px));-webkit-backdrop-filter:blur(var(--tb,3px));transition:all .35s ease}
-  .tuto .tring{position:fixed;border:3px solid var(--mustard,#e2a230);box-shadow:0 0 0 4px rgba(226,162,48,.25),0 0 30px rgba(226,162,48,.5);pointer-events:none;transition:all .35s ease;animation:tring 1.2s ease-in-out infinite alternate}
-  @keyframes tring{from{box-shadow:0 0 0 3px rgba(226,162,48,.2),0 0 18px rgba(226,162,48,.35)}to{box-shadow:0 0 0 8px rgba(226,162,48,.12),0 0 34px rgba(226,162,48,.6)}}
-  .tuto .tbox{position:fixed;width:min(440px,calc(100vw - 32px));background:#1a1d22;border:3px solid var(--mustard,#e2a230);padding:18px 20px 14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.6);transition:top .35s ease,left .35s ease}
-  .tuto .tstep{animation:tutoIn .25s ease-out}
-  @keyframes tutoIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .tuto .tico{display:inline-block;font:italic 900 14px 'Barlow Condensed',sans-serif;letter-spacing:3px;background:var(--mustard,#e2a230);color:#15171b;padding:3px 11px;transform:skewX(-10deg)}
-  .tuto h3{font:italic 900 28px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:10px 0 6px;color:var(--bone,#efe6d2)}
-  .tuto p{font-size:16px;line-height:1.4;opacity:.92;margin:0}
-  .tuto p b{color:var(--mustard,#e2a230)}
-  .tuto .tkeys{display:flex;flex-direction:column;gap:7px;font-size:15px;margin-top:8px} .tuto .tkeys:empty{display:none}
-  .tuto kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;margin-right:3px;box-sizing:border-box;background:#efe6d2;color:#15171b;font:900 14px 'Barlow Condensed',sans-serif;border-radius:4px;box-shadow:0 3px 0 #9a9181}
-  .tuto kbd.w{min-width:60px;font-size:12px}
-  .tuto .tnav{display:flex;align-items:center;gap:10px;margin-top:16px} .tuto .tnav .go{margin:0}
-  .tuto .tdots{flex:1;display:flex;gap:6px;flex-wrap:wrap} .tuto .tdots i{width:9px;height:9px;border-radius:50%;background:rgba(239,230,210,.25)} .tuto .tdots i.on{background:var(--mustard,#e2a230)}
-  @media (max-height:520px){ .tuto .tbox{padding:10px 14px 10px;width:min(380px,calc(100vw - 24px))} .tuto h3{font-size:20px;margin:6px 0 3px} .tuto p{font-size:13px} .tuto .tnav{margin-top:8px} .tuto .tkeys{font-size:12px} }
-  /* sin barras de desplazamiento visibles (se sigue pudiendo bajar con la rueda o el dedo) */
+  
+  #tuto{
+    --oro:#ffc137;--blanco:#fff8e9;--tipo:'Barlow Condensed','Arial Narrow',sans-serif;
+    --lado:clamp(24px,6.1vw,190px);--aire:clamp(10px,3.8vh,64px);
+    --boton:clamp(44px,7.8vh,82px);
+    position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;
+    max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;
+    text-align:left;color:var(--blanco);background:#08090b;font-family:var(--tipo);
+  }
+  #tuto:not([open]),#tuto [hidden],#settings #tutoReplay[hidden]{display:none!important}
+  #tuto::backdrop{background:#08090b}
+  #tuto[open]::before,#tuto[open]::after{content:"";position:absolute;inset:0;pointer-events:none}
+  #tuto[open]::before{
+    inset-inline:8% -8%;
+    background:url("cargas-movil/solana-cometa.jpg") 65% 48% / cover no-repeat;
+  }
+  #tuto[open]::after{
+    background:linear-gradient(90deg,#08090b 8%,#08090bf5 19%,#08090bcb 33%,#08090b59 48%,transparent 65%),
+      linear-gradient(180deg,#04050799,transparent 28%,transparent 72%,#0405079c);
+  }
+  #tuto[data-paso="2"]::after{
+    background:linear-gradient(90deg,#08090b 8%,#08090bf2 31%,#08090bab 43%,transparent 68%),
+      linear-gradient(180deg,#04050799,transparent 30%,transparent 70%,#040507aa);
+  }
+  #tuto .tVista{
+    position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;
+    width:100%;height:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+    padding:max(var(--aire),env(safe-area-inset-top)) max(4.5vw,env(safe-area-inset-right))
+      max(var(--aire),env(safe-area-inset-bottom)) max(var(--lado),calc(10px + env(safe-area-inset-left)));
+  }
+  #tuto header{display:flex;align-items:center;justify-content:space-between;width:100%;flex:none}
+  #tuto .tMarca{
+    display:flex;align-items:center;gap:.45em;font:italic 900 clamp(22px,min(2.5vw,4.6vh),46px)/1 var(--tipo);
+    letter-spacing:-.02em;white-space:nowrap
+  }
+  #tuto .tMarca::before{
+    content:"";width:1.55em;height:.75em;transform:skewX(-22deg);
+    background:linear-gradient(90deg,#25c1c6 28%,transparent 28% 36%,var(--oro) 36% 64%,transparent 64% 72%,#fa4e39 72%)
+  }
+  #tuto button,#settings #tutoReplay{
+    font:italic 900 clamp(18px,min(2vw,3.35vh),36px)/1 var(--tipo);
+    text-transform:uppercase;white-space:nowrap;letter-spacing:.025em;cursor:pointer;touch-action:manipulation;
+    margin:0;padding:0 .98em;min-height:var(--boton);display:inline-flex;align-items:center;justify-content:center;gap:.65em;
+    border:0;border-radius:4px;background:none;color:inherit;transition:background .15s,color .15s,filter .15s;
+  }
+  #tuto button:focus-visible,#settings #tutoReplay:focus-visible{outline:3px solid white;outline-offset:4px}
+  #tuto button svg,#settings #tutoReplay svg{width:1.12em;height:1.12em;flex:none}
+  #tuto #tutoSkip{
+    font:600 clamp(16px,min(1.5vw,2.7vh),27px)/1 var(--tipo);letter-spacing:.06em;
+    min-height:clamp(40px,5.6vh,60px);padding:0 .7em 0 1em;
+    background:#080a0dcc;color:white;border:1px solid #fff5;gap:.5em
+  }
+  #tuto .tCuerpo{flex:none;margin-block:auto;padding-block:2.5vh;max-width:100%}
+  #tuto .tProgreso{
+    display:flex;align-items:center;gap:.36em;font:italic 900 clamp(15px,min(1.55vw,2.6vh),30px)/1 var(--tipo);
+    letter-spacing:.045em;font-variant-numeric:tabular-nums;color:#e3ddcf;margin-bottom:clamp(12px,3vh,42px)
+  }
+  #tuto .tProgreso i{width:2.65em;height:.29em;background:#ffffff4f;transform:skewX(-21deg)}
+  #tuto .tProgreso i:first-child,#tuto[data-paso="2"] .tProgreso i{background:var(--oro)}
+  #tuto .tProgreso b{font:inherit;margin-left:.45em;color:var(--oro)}
+  #tuto .tProgreso span{opacity:.68}
+  #tuto h2{
+    font:italic 900 clamp(54px,min(10vw,17.4vh),250px)/.86 var(--tipo);
+    margin:0 0 0 -.03em;color:var(--blanco);letter-spacing:-.024em;text-transform:uppercase;
+    text-shadow:0 .04em .16em #0005
+  }
+  #tuto h2 em{display:block;color:var(--oro);font:inherit}
+  #tuto p{
+    font:600 clamp(17px,min(2.25vw,3.35vh),38px)/1.24 var(--tipo);
+    color:#f5f3ed;margin:clamp(13px,3vh,46px) 0 0;width:min(36vw,18em);text-wrap:balance;
+    text-shadow:0 2px 6px #000b
+  }
+  #tuto footer{display:flex;align-items:center;gap:clamp(13px,1.5vw,32px);margin-top:clamp(14px,4.4vh,74px);padding-left:4px}
+  #tuto #tutoNext{
+    transform:skewX(-8deg);background:var(--oro);color:#0a0c0e;
+    box-shadow:inset 0 -3px #d99114,0 6px 24px #0004;gap:1.05em
+  }
+  #tuto #tutoNext svg{transform:skewX(8deg)}
+  #tuto #tutoBack{padding:0 .12em;gap:.32em;font-size:clamp(16px,min(1.65vw,2.8vh),31px)}
+  #tuto #tutoBack::before{display:none}
+  #tuto #tutoBack svg{transform:rotate(180deg)}
+  #tuto #tutoNext:hover{filter:brightness(1.12)}
+  #tuto #tutoNext:active{filter:brightness(.91)}
+  #tuto #tutoSkip:hover,#tuto #tutoBack:hover{color:var(--oro)}
+  #tuto .tMandos{width:clamp(246px,34vw,690px)}
+  #tuto .tMandos h2{
+    font-size:clamp(38px,min(5.5vw,9vh),108px);line-height:1;
+    display:flex;align-items:baseline;justify-content:space-between;gap:.24em
+  }
+  #tuto .tMandos small{color:var(--oro);font-size:clamp(15px,min(1.65vw,2.85vh),33px);letter-spacing:.04em}
+  #tuto .tMandos dl{margin:clamp(5px,1.9vh,32px) 0 0;font:600 clamp(17px,min(2vw,3.4vh),38px)/1 var(--tipo)}
+  #tuto .tMandos dl>div{
+    display:flex;align-items:center;justify-content:space-between;gap:.5em;
+    min-height:clamp(32px,7.5vh,94px);border-bottom:1px solid #fffae538
+  }
+  #tuto .tMandos dd{margin:0;display:flex;align-items:center;gap:.28em;color:#d4d1cb;font-size:.86em}
+  #tuto kbd{
+    display:inline-grid;place-items:center;white-space:nowrap;padding:.01em .47em;
+    min-width:1.88em;height:1.82em;background:#f9f4e7;color:#101419;box-shadow:0 .15em #ada79a;
+    border-radius:.23em;font:600 1em/1 var(--tipo)
+  }
+  #tuto kbd.tDireccion{font-family:Arial,sans-serif;font-weight:700}
+  #tuto[data-dispositivo="tactil"] kbd{background:#151b23e6;border:1px solid #ffffff99;color:white;box-shadow:none}
+  #tuto[data-dispositivo="tactil"] .tGas kbd{background:#382a11;border-color:var(--oro);color:#ffdc88}
+  #tuto[data-dispositivo="tactil"] .tFreno kbd{background:#3e1917;border-color:#ff8b7b;color:#ffb8ab}
+  #tuto[data-paso="2"] .tProgreso{margin-bottom:clamp(5px,1.65vh,26px)}
+  #tuto[data-paso="2"] footer{margin-top:clamp(10px,3.2vh,46px)}
+  #settings #tutoReplay{
+    --tipo:'Barlow Condensed','Arial Narrow',sans-serif;margin-left:auto;gap:.45em;padding-inline:.74em;
+    min-height:clamp(40px,6.1vh,70px);border:1px solid #ffc13c9e;color:#ffd46c;background:#101924cc;
+    font-size:clamp(16px,1.42vw,25px);transform:skewX(-6deg)
+  }
+  #settings #tutoReplay:hover{background:#ffc137;color:#0c141c}
+  #settings #tutoReplay:not([hidden])+#setBack{margin-left:0!important}
+  @media(max-aspect-ratio:3/2){
+    #tuto[open]::before{
+      inset:0 -8% 0 8%;background-size:auto min(100%,69vw);
+      background-image:linear-gradient(0deg,#08090b,transparent 18%,transparent 83%,#08090b),url("cargas-movil/solana-cometa.jpg");
+    }
+    #tuto .tMandos{width:39vw}
+    #tuto p{width:39vw}
+  }
+  @media(max-height:520px){
+    #tuto{--aire:clamp(7px,2.5vh,13px);--lado:5.5vw;--boton:clamp(38px,11vh,48px)}
+    #tuto .tCuerpo{padding-block:1.5vh}
+    #tuto #tutoSkip{min-height:var(--boton);font-size:15px}
+    #tuto .tProgreso{font-size:14px;margin-bottom:3vh}
+    #tuto h2{font-size:min(10.3vw,17.8vh)}
+    #tuto p{font-size:clamp(16px,4.25vh,21px);line-height:1.16;width:min(39vw,18em);margin-top:3.35vh}
+    #tuto footer{margin-top:3.9vh}
+    #tuto .tMandos{width:clamp(246px,36vw,420px)}
+    #tuto .tMandos h2{font-size:min(6.6vw,10vh)}
+    #tuto .tMandos dl{margin-top:1.15vh;font-size:clamp(16px,4.4vh,21px)}
+    #tuto .tMandos dl>div{min-height:clamp(27px,9.1vh,43px)}
+    #tuto kbd{height:1.64em;min-width:1.79em;padding-inline:.37em}
+    #tuto[data-paso="2"] footer{margin-top:2.7vh}
+    #tuto[data-paso="2"] #tutoNext{padding-inline:.7em;gap:.55em}
+    #settings #tutoReplay{min-height:37px}
+  }
+  @media(max-width:670px){
+    #tuto{--lado:4.7vw}
+    #tuto p{width:42vw}
+    #tuto[data-paso="2"] #tutoNext{font-size:16px}
+    #settings #tutoReplay{font-size:15px;padding-inline:.48em}
+  }
+  @media(max-height:365px){
+    #tuto{--aire:6px;--boton:38px}
+    #tuto .tCuerpo{padding-block:3px}
+    #tuto .tMandos dl>div{min-height:8.8vh}
+    #tuto .tMandos dl{font-size:15px}
+    #tuto .tProgreso{font-size:13px}
+  }
+  @media(orientation:portrait){
+    #tuto{--aire:16px;--lado:6vw;--boton:44px}
+    #tuto[open]::before{inset:0;background-size:cover;background-position:68% 50%}
+    #tuto[open]::after{background:linear-gradient(180deg,#07090caa,transparent 23%,#07090caa 45%,#07090c 82%)}
+    #tuto .tCuerpo{margin-top:auto;margin-bottom:0;width:100%}
+    #tuto .tMandos,#tuto p{width:100%}
+    #tuto p{max-width:26em}
+    #tuto .tMandos dl>div{min-height:clamp(35px,5.5vh,52px)}
+    #tuto .tProgreso,#tuto[data-paso="2"] .tProgreso{margin-bottom:14px}
+    #tuto .tMarca{font-size:20px}
+    #tuto .tMandos h2{font-size:36px}
+    #tuto[data-paso="2"] #tutoNext{padding-inline:.65em;font-size:16px;gap:.45em}
+    #tuto footer{gap:9px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    #tuto .tInicio,#tuto .tMandos{animation:tEntradaPR .2s ease-out both}
+    @keyframes tEntradaPR{from{transform:translateX(-12px);opacity:.2}to{transform:none;opacity:1}}
+  }
+/* sin barras de desplazamiento visibles (se sigue pudiendo bajar con la rueda o el dedo) */
   *{scrollbar-width:none} *::-webkit-scrollbar{width:0;height:0;display:none}
   .perm3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0 6px}
   .pcard{background:rgba(20,22,26,.72);border:2px solid rgba(239,230,210,.14);padding:12px 14px;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column;min-width:0}
@@ -6127,7 +6277,11 @@ body.ensala #online>.card:has(#onLobby:not(.hidden)) #onLeave:is(:hover,:focus-v
 
 </style>
 <style>body #online #ocEntradaPR,body #online #onPropuestasPR{display:none!important}</style>
-
+<style id="marcoGarajeTactilPR">
+  @media (orientation:landscape) and (pointer:coarse){
+    dialog#garajeMusicaPR:not(:fullscreen){padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;background:#101113!important}
+  }
+  </style>
 <style id="estiloCompraCochePR">
  #confirmarCochePR{
    position:fixed;inset:auto 0 max(6.7vh,calc(10px + env(safe-area-inset-bottom))) 0;box-sizing:border-box;
@@ -6173,7 +6327,263 @@ body.ensala #online>.card:has(#onLobby:not(.hidden)) #onLeave:is(:hover,:focus-v
    #confirmarCochePR .prAcciones{gap:8px;justify-content:stretch;flex-wrap:wrap}
    #confirmarCochePR button{padding-inline:.6em;flex:auto;font-size:17px}
  }
-</style></head>
+</style><style id="pr-movil-pista">
+@media (orientation:portrait){
+ html body>#rotate#rotate{
+  --mv-g:#ffbf35;--mv-c:#fff4db;--mv-d:#101215;
+  background:radial-gradient(ellipse at 68% 42%,#35312777,transparent 58%),linear-gradient(130deg,#1b1d20,#101215 53%,#090b0d)!important;
+  color:var(--mv-c);isolation:isolate;gap:12px;padding-inline:7vw
+ }
+ html body>#rotate#rotate:before{content:"";position:absolute;inset:max(36px,env(safe-area-inset-top)) auto auto 50%;transform:translateX(-50%) skewX(-23deg);
+  width:54px;height:12px;background:linear-gradient(90deg,#1db7be 28%,transparent 28% 36%,#ffc239 36% 64%,transparent 64% 72%,#fc4e39 72%)}
+ html body>#rotate#rotate:after{content:"POLVO RALLY";position:absolute;top:calc(max(36px,env(safe-area-inset-top)) + 19px);font:900 italic 22px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:-.4px}
+ html body>#rotate#rotate>svg{color:var(--mv-g);width:clamp(72px,21vw,114px);height:auto;stroke-width:1.35;filter:drop-shadow(0 10px 24px #ffbc3826);margin-bottom:clamp(16px,4.2vh,40px)}
+ html body.touch>#rotate#rotate>b{color:var(--mv-c);font:900 italic clamp(31px,9vw,54px)/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:-.025em}
+ html body>#rotate#rotate>span{font-size:clamp(17px,4.5vw,24px);font-weight:550;opacity:.74;letter-spacing:.015em}
+ html body>#rotate#rotate .inapp{max-width:375px}
+ html body>#rotate#rotate .inapp span{font-size:16px}
+ html body>#rotate#rotate .inapp button{min-height:44px}
+}
+@media (orientation:portrait) and (max-height:620px){
+ html body>#rotate#rotate:before,html body>#rotate#rotate:after{display:none}
+}
+@media (orientation:landscape) and (max-height:520px), (orientation:landscape) and (pointer:coarse) and (max-width:1280px) and (max-height:900px){
+ body{
+  --mv-g:#ffbf35;--mv-c:#fff4dd;--mv-teal:#35c5c6;--mv-ink:#111316;--mv-line:#fff8df28;
+  --mv-font:'Barlow Condensed','Arial Narrow',sans-serif;
+  --mv-left:max(12px,env(safe-area-inset-left));--mv-right:max(12px,env(safe-area-inset-right));
+  --mv-top:max(8px,env(safe-area-inset-top));--mv-bottom:max(12px,calc(env(safe-area-inset-bottom) + 4px));
+  --mv-mark:linear-gradient(90deg,#1eb5bf 0 28%,transparent 28% 36%,#ffc038 36% 64%,transparent 64% 72%,#fe4c36 72%);
+ }
+ body #menu:not(.inicioPC){
+  --pr-type:var(--mv-font);--pr-gold:var(--mv-g);--pr-logo:var(--mv-mark);
+  --pr-x:max(3.2vw,var(--mv-left));--pr-y:max(3.2vw,var(--mv-right));
+  --pr-h:clamp(46px,13.7dvh,64px);--pr-f:clamp(40px,11.4dvh,50px);
+  --tm-nav:clamp(48px,14dvh,64px);--tm-gap:clamp(8px,1.6vw,18px);
+ }
+ body #menu:not(.inicioPC)[data-p=""]{
+  background:linear-gradient(90deg,#0b0c0ef0,#101214ab 28%,#0d0e1033 47%,transparent 64%),
+   linear-gradient(0deg,#090a0dce,transparent 32%,transparent 72%,#0b0d0f66)!important;
+ }
+ #menu:not(.inicioPC) .mcard>.mtop{
+  background:linear-gradient(90deg,#0b0d0ff7,#101215d9)!important;border-bottom:1px solid var(--mv-line)!important;
+  display:flex;gap:8px;align-items:center;justify-content:space-between;box-sizing:border-box
+ }
+ #menu:not(.inicioPC) .mtop h1.brand{color:var(--mv-c);font:900 italic clamp(18px,min(3.5vw,7.6dvh),34px)/1 var(--mv-font);flex-shrink:0;letter-spacing:-.026em}
+ #menu:not(.inicioPC) .mtop h1.brand:before{background:var(--mv-mark);width:1.03em;height:.72em}
+ #menu:not(.inicioPC) .mtop .chips{min-width:0;max-width:72vw;gap:clamp(4px,.75vw,10px)}
+ #menu:not(.inicioPC) .mtop .chips .accchip:not([hidden]){
+  font-weight:750;border:1px solid var(--mv-line)!important;border-radius:4px!important;
+  height:clamp(38px,10.75dvh,46px)!important;min-width:38px;justify-content:center;
+  color:var(--mv-c)!important;background:#fff9e70a!important;transform:none;
+  transition:background .14s,border-color .14s;touch-action:manipulation;letter-spacing:.025em
+ }
+ #menu:not(.inicioPC) .mtop .chips #dcChip:not([hidden]){background:transparent!important;color:#f8f2e7!important}
+ #menu:not(.inicioPC) .mtop .chips #accChip:not([hidden]){border-color:#f6bc416e!important;max-width:17vw;overflow:hidden;text-overflow:ellipsis}
+ #menu:not(.inicioPC) .mtop .chips #prtChip:not([hidden]){
+  display:inline-flex!important;gap:5px;color:var(--mv-g)!important;background:#ffbc3114!important;border-color:#ffc24756!important;
+  padding-inline:7px!important;flex-shrink:0
+ }
+ #menu:not(.inicioPC) .mtop .chips #prtChip b{font:850 clamp(15px,4.45dvh,22px)/1 var(--mv-font);font-variant-numeric:tabular-nums}
+ #menu:not(.inicioPC) .mtop .chips #prtChip:after{content:"+";font:700 19px/1 var(--mv-font);padding:0 2px}
+ #menu:not(.inicioPC) .mtop .chips #prtChip .prtc{height:clamp(21px,6.6vh,28px);width:clamp(21px,6.6vh,28px);margin:0}
+ #menu:not(.inicioPC)[data-p=""] .prTemporada{
+  margin:clamp(4px,1.6dvh,9px) 0 0 var(--pr-x);letter-spacing:.025em;line-height:1;
+  background:none;color:#f8eddaab;text-shadow:0 2px 6px #000b;font-weight:600;gap:7px
+ }
+ #menu:not(.inicioPC)[data-p=""] .prTemporada strong{color:var(--mv-c)}
+ #menu:not(.inicioPC)[data-p=""] .prTemporada b{color:#151514;background:var(--mv-g);border:0;border-radius:2px}
+ #menu:not(.inicioPC)[data-p=""] #mTabs{
+  width:min(42vw,calc(85dvh + 30px),415px);max-width:calc(48vw - var(--pr-x));
+  height:min(62dvh,calc(100dvh - var(--pr-h) - var(--pr-f) - var(--pr-t) - var(--pr-b) - 40px));
+  min-height:0;gap:clamp(5px,1.7dvh,9px) 8px;grid-template-rows:1.14fr 1fr 1fr 1fr;align-self:start;
+ }
+ #menu:not(.inicioPC)[data-p=""] #mTabs button{
+  --pr-size:clamp(14px,min(4.95dvh,2.52vw),23px);--c:#f8eaca;
+  color:var(--mv-c);background:linear-gradient(100deg,#191c20f5,#101316cc);border:1px solid var(--mv-line);
+  border-radius:4px;box-shadow:none;padding-inline:clamp(9px,1.85vw,18px);gap:clamp(6px,1.4vw,16px);
+  font:800 italic var(--pr-size)/1 var(--mv-font);letter-spacing:-.012em;transform:skewX(-5deg);
+ }
+ #menu:not(.inicioPC)[data-p=""] #mTabs button.mt-sem{
+  --pr-size:clamp(15px,min(5.5dvh,2.74vw),27px);--c:#191711;background:linear-gradient(105deg,#ffce58,#ffb72a)!important;
+  border-color:#ffd471;color:var(--c);box-shadow:0 3px 15px #e6a12b24;font-weight:900
+ }
+ #menu:not(.inicioPC)[data-p=""] #mTabs .mt-sem:before{inset:0 0 0 69%;opacity:.11;background-size:22px 22px}
+ #menu:not(.inicioPC)[data-p=""] #mTabs .pr-icon{width:1.1em;height:1.1em;color:inherit!important;stroke-width:2}
+ #menu:not(.inicioPC)[data-p=""] #mTabs .mt-tal,#menu:not(.inicioPC)[data-p=""] #mTabs .mt-on{gap:0 .85vw;padding-inline:1.3vw}
+ #menu:not(.inicioPC)[data-p=""] #mTabs .mt-on .pr-icon{color:var(--mv-teal)!important}
+ #menu:not(.inicioPC)[data-p=""] #mTabs #mtSalas{color:#b0d7d4}
+ #menu:not(.inicioPC)[data-p=""] #mTabs .betatag{display:none}
+ #menu:not(.inicioPC)[data-p=""] #mTabs #prIntentos:not(:empty){font-size:clamp(11px,3.2dvh,16px);font-weight:700;color:var(--mv-teal);letter-spacing:.01em}
+ #menu:not(.inicioPC)[data-p=""] #mTabs button:active{transform:skewX(-5deg) scale(.975);filter:brightness(1.2)}
+ #menu:not(.inicioPC)[data-p=""] #prAuto{bottom:calc(var(--pr-f) + var(--pr-b) + 3.5dvh);font-size:clamp(16px,4.9dvh,25px);
+  text-shadow:0 2px 6px #000,0 0 20px #000d;color:var(--mv-c);letter-spacing:.005em;left:74%}
+ #menu:not(.inicioPC)[data-p=""] #prAuto i{width:1em;height:.64em}
+ #menu:not(.inicioPC)[data-p=""] .mcard>.msmall{background:#0b0c0ef0;border-top:1px solid var(--mv-line)}
+ #menu:not(.inicioPC)[data-p=""] .mcard>.msmall :is(#setBtn,#sponsorBtn){min-height:38px;font-weight:700!important;letter-spacing:.025em!important}
+ #menu:not(.inicioPC)[data-p]:not([data-p=""]){background:linear-gradient(110deg,#101214f7 18%,#15191de6 75%,#101214f5)!important}
+ #menu:not(.inicioPC)[data-p]:not([data-p=""]) #mtBack{
+  background:#ffffff0b!important;border:1px solid var(--mv-line)!important;border-radius:4px;
+  height:calc(var(--tm-nav) - 8px);min-height:40px;color:var(--mv-c)
+ }
+ #menu:not(.inicioPC)[data-p]:not([data-p=""]) #mTabs{background:#0c0e10e8}
+ #menu:not(.inicioPC)[data-p]:not([data-p=""]) #mTabs button{color:#ece9ddd6;font-weight:780;letter-spacing:0}
+ #menu:not(.inicioPC)[data-p]:not([data-p=""]) #mTabs button:is([data-p="sem"] #mTabs .mt-sem,[data-p="dia"] #mTabs .mt-dia,[data-p="perm"] #mTabs .mt-perm){
+  color:var(--mv-g);background:linear-gradient(transparent,#f7bd3917);box-shadow:inset 0 -3px var(--mv-g)
+ }
+ #menu:not(.inicioPC)[data-p] :is(#top5,#top5d,.pcard),#stage:not(.tramoPC) :is(#stLb,#stMine){
+  background:#111416ed!important;border:1px solid var(--mv-line)!important;border-radius:5px!important;color:var(--mv-c)
+ }
+ #menu:not(.inicioPC) .mpan .lb .filtrosTramoPR,#stage:not(.tramoPC) .filtrosTramoPR{
+  background:#171a1d!important;border-color:var(--mv-line)!important
+ }
+ #menu:not(.inicioPC) .mpan .lb .filtrosTramoPR button,#stage:not(.tramoPC) .filtrosTramoPR button{min-height:34px;touch-action:manipulation}
+ body #stage:not(.tramoPC){
+  background:linear-gradient(80deg,#0c0d0ff7,#0c0d0fa8 59%,#0c0d0fe5),linear-gradient(0deg,#101214 22%,transparent 95%),var(--tf-foto) var(--tf-foco)/cover #111315;
+ }
+ #stage:not(.tramoPC) .stagecard #stName{color:var(--mv-c)!important;letter-spacing:-.016em}
+ #stage:not(.tramoPC) .stagecard :is(.pcCategoria,#stKind){color:var(--mv-g)}
+ #stage:not(.tramoPC) .stbtns #stBack,#stage:not(.tramoPC) .stbtns #stGo{min-height:44px;touch-action:manipulation}
+ #stage:not(.tramoPC) .stbtns #stBack{background:#17191ddc!important;border-color:#fff1d550!important;color:var(--mv-c)!important}
+ #stage:not(.tramoPC) .stbtns #stGo:enabled,#menu:not(.inicioPC) .mp-temp :is(#wkHold,#ddHold)>.pcCorrer:enabled{
+  background:linear-gradient(100deg,#ffce58,#ffb72a)!important;color:#151515!important;border:0!important;box-shadow:none!important
+ }
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:740px){
+ #menu:not(.inicioPC)[data-p=""] .mtop .chips{gap:4px;max-width:78vw}
+ #menu:not(.inicioPC)[data-p=""] .mtop .chips #dcChip{display:none!important}
+ #menu:not(.inicioPC)[data-p=""] .mtop .chips #frChip{font-size:0!important;gap:0}
+ #menu:not(.inicioPC)[data-p=""] .mtop .chips .accchip{padding-inline:6px!important}
+ #menu:not(.inicioPC)[data-p=""] .mtop .chips #accChip{max-width:15vw;font-size:12px}
+ #menu:not(.inicioPC)[data-p=""] #mTabs{width:44vw}
+ #menu:not(.inicioPC)[data-p=""] #mTabs .mt-on #mtSalas{font-size:10px}
+ #menu:not(.inicioPC)[data-p=""] #mTabs .mt-perm .mtx{font-size:clamp(12px,2.4vw,16px)}
+ #menu:not(.inicioPC)[data-p=""] #prAuto{font-size:clamp(14px,2.8vw,19px)}
+ #menu:not(.inicioPC)[data-p=""] .mtop .brand .pr-rally{display:none!important}
+}
+@media (orientation:landscape) and (max-height:350px){
+ #menu:not(.inicioPC)[data-p=""] .prTemporada{margin-top:3px;font-size:12px}
+ #menu:not(.inicioPC)[data-p=""] #mTabs{height:calc(100dvh - var(--pr-h) - var(--pr-f) - var(--pr-t) - var(--pr-b) - 25px);gap:4px 6px}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-width:1280px) and (max-height:900px) and (min-height:521px){
+ html body:has(#menu.inicioPC:not(.hidden),#stage.tramoPC:not(.hidden)){
+  --pc-lado:max(2.85vw,env(safe-area-inset-left),env(safe-area-inset-right));--pc-pie:max(48px,6.8dvh);--pc-cab:max(56px,9dvh);
+  --pc-oro:var(--mv-g);--pc-borde:var(--mv-line);--pc-gap:clamp(8px,1.2vw,16px)
+ }
+ html body #menu.inicioPC .mtop{background:#101215f2;border-color:var(--mv-line);gap:1vw}
+ html body #menu.inicioPC .mtop .chips{gap:6px}
+ html body #menu.inicioPC .mtop .chips .accchip:not([hidden]){
+  min-width:40px;min-height:40px;touch-action:manipulation;padding-inline:8px!important
+ }
+ html body #menu.inicioPC .mtop .chips #prtChip:not([hidden]){display:inline-flex!important;background:#ffbc3112!important;color:var(--mv-g)!important}
+ html body #menu.inicioPC :is(.mbig button,.pcCorrer),html body #stage.tramoPC .stbtns button{min-height:44px;touch-action:manipulation}
+ html body #menu.inicioPC .mcard>.msmall{padding-bottom:env(safe-area-inset-bottom)}
+ html body #menu.inicioPC :is(.pcCorrer,.pcard),html body #stage.tramoPC :is(button,.lb){touch-action:manipulation}
+}
+@media (orientation:landscape) and (max-height:520px), (orientation:landscape) and (pointer:coarse) and (max-width:1280px) and (max-height:900px){
+ body.touch{
+  --mv-pad:clamp(58px,min(10.2vw,22.4dvh),108px);--mv-gap:clamp(6px,1.05vw,12px);
+  --mv-map:clamp(70px,min(12vw,24dvh),148px);--mv-util:clamp(40px,10.7dvh,52px)
+ }
+ body.touch #tl{
+  top:var(--mv-top)!important;left:var(--mv-left)!important;transform-origin:top left;
+  transform:scale(.62);border:0;border-left:5px solid var(--mv-g);background:#101215c7;
+  color:var(--mv-c);min-width:192px;max-width:222px;border-radius:4px
+ }
+ body.touch #tl .unskew{transform:none;padding:7px 12px}
+ body.touch #tl .trk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.035em;color:var(--mv-g);font-size:15px}
+ body.touch #tl .row{font-size:21px;line-height:1.04;gap:6px}
+ body.touch #tl .posnum{font-size:45px}
+ body.touch #tl .lbl{font-size:16px;opacity:.76;letter-spacing:.5px}
+ body.touch #tl .camb{flex-direction:row;gap:10px;left:calc(100% + 10px)}
+ body.touch #tl .camb button{
+  width:78px;height:72px;gap:3px;border-radius:6px;transform:none;
+  color:var(--mv-c);border:2px solid #fff2d94d;background:#101215ad;font:730 18px/1 var(--mv-font)
+ }
+ body.touch #tl .camb button :is(svg,small){transform:none}
+ body.touch #tl .camb button svg{width:31px;height:24px}
+ body.touch #tl .camb button:is(.on,:active){background:var(--mv-g);color:var(--mv-ink)}
+ body.touch #mapwrap{
+  top:var(--mv-top)!important;right:var(--mv-right)!important;transform:none;width:var(--mv-map);height:var(--mv-map);
+  box-sizing:border-box;overflow:hidden;border:1px solid #fff8df36;background:#0d10128a!important;border-radius:8px
+ }
+ body.touch #mapwrap #map{width:100%;height:100%}
+ body.touch #dltBig{top:var(--mv-top);font-size:clamp(18px,5.6dvh,29px);padding:3px 9px;border-radius:4px}
+ body.touch #dltBig small{letter-spacing:1px}
+ body.touch #gauge{left:46%;bottom:var(--mv-bottom);width:clamp(96px,18.3vw,190px);transform:translateX(-50%);right:auto;top:auto}
+ body.touch #touch .tb:not(.tbchat),body.touch #pauseBtn{
+  border:1.5px solid #fff3d765;border-radius:9px;box-shadow:inset 0 1px 0 #ffffff19;
+  background:#10121583;color:var(--mv-c);letter-spacing:.035em;-webkit-tap-highlight-color:transparent;
+  font-family:var(--mv-font);font-weight:820;box-sizing:border-box
+ }
+ body.touch #touch .tb:not([data-custom]),body.touch #pauseBtn,body.touch #pauseBtn svg{transform:none}
+ body.touch #touch .tb:not([data-custom]) :is(small,svg){transform:none}
+ body.touch #touch .tb:not([data-custom]):is([data-k=left],[data-k=right],[data-k=gas],[data-k=hand],[data-k=brake]){
+  width:var(--mv-pad)!important;height:var(--mv-pad)!important;bottom:var(--mv-bottom)!important;
+  font-size:clamp(13px,3.8dvh,18px)
+ }
+ body.touch #touch .tb[data-k=left]:not([data-custom]){left:var(--mv-left)!important}
+ body.touch #touch .tb[data-k=right]:not([data-custom]){left:calc(var(--mv-left) + var(--mv-pad) + var(--mv-gap))!important}
+ body.touch #touch .tb[data-k=gas]:not([data-custom]){right:var(--mv-right)!important;height:calc(var(--mv-pad)*1.24)!important}
+ body.touch #touch .tb[data-k=brake]:not([data-custom]){right:calc(var(--mv-right) + var(--mv-pad) + var(--mv-gap))!important}
+ body.touch #touch .tb[data-k=hand]:not([data-custom]){
+  right:calc(var(--mv-right) + 2 * var(--mv-pad) + 2 * var(--mv-gap))!important;
+  width:calc(var(--mv-pad)*.85)!important;height:calc(var(--mv-pad)*.78)!important;font-size:clamp(12px,3.45dvh,16px)
+ }
+ body.touch #touch .tb.nose:not([data-custom]){
+  left:var(--mv-left)!important;height:var(--mv-util)!important;width:var(--mv-pad)!important;
+  bottom:calc(var(--mv-bottom) + var(--mv-pad) + var(--mv-gap))!important
+ }
+ body.touch #touch .tb[data-k=nup]:not([data-custom]){bottom:calc(var(--mv-bottom) + var(--mv-pad) + 2 * var(--mv-gap) + var(--mv-util))!important}
+ body.touch #touch .tb[data-k=reset]:not([data-custom]),body.touch #pauseBtn{
+  position:fixed!important;top:var(--mv-top)!important;bottom:auto!important;left:auto!important;
+  width:var(--mv-util)!important;height:var(--mv-util)!important;
+  right:calc(var(--mv-right) + var(--mv-map) + var(--mv-gap))!important;
+  background:#111416ab;border-radius:5px;font-size:18px
+ }
+ body.touch #pauseBtn{right:calc(var(--mv-right) + var(--mv-map) + var(--mv-util) + 2 * var(--mv-gap))!important}
+ body.touch #touch .tb[data-k=gas]{color:#ffe3a1;background:#27200ca6;border-color:#ffc344b0}
+ body.touch #touch .tb[data-k=brake]{background:#32161585;border-color:#ff8c777a}
+ body.touch #touch .tb.on:not(.tbchat),body.touch #pauseBtn:active{color:#141618;background:var(--mv-g);border-color:#ffe8b1}
+ body.touch #touch .tb[data-k=brake].on{color:white;background:#d83d2d;border-color:#ffbaaf}
+ body.touch.tedit #touch .tb.sel{outline:2px solid var(--mv-g);outline-offset:2px}
+}
+@media (orientation:landscape) and (max-width:650px){
+ #stage:not(.tramoPC) #stMapBox{row-gap:3px;padding:6px}
+ #stage:not(.tramoPC) #stMapBox .pcPerfil{padding-top:3px}
+ #stage:not(.tramoPC) #stMapBox #stElev{max-height:17dvh}
+ #stage:not(.tramoPC) #stMapBox #stLeg{gap:2px;line-height:1.04}
+ body.touch{--mv-pad:clamp(52px,9.5vw,63px);--mv-left:max(7px,env(safe-area-inset-left));--mv-right:max(7px,env(safe-area-inset-right))}
+ body.touch #tl{transform:scale(.54);max-width:202px}
+ body.touch #tl .camb button{width:76px;height:76px}
+ body.touch #dltBig{font-size:18px;padding:3px 6px}
+ body.touch #gauge{width:17vw}
+}
+@media (orientation:landscape) and (min-height:521px) and (pointer:coarse) and (max-width:1280px) and (max-height:900px){
+ body.touch #tl{transform:scale(.75)}
+}
+</style>
+<style id="pr-tabla-sala">
+/* pr-tabla-pilotos */
+/* Sala en ordenador: panel más ancho y lista de pilotos sin barra lateral.
+   Cada piloto ocupa las líneas que necesite; los botones del anfitrión van en la misma línea. */
+@media (min-width:901px) and (min-height:521px){
+  body.ensala #online>.card:has(#onLobby:not(.hidden)):not(:has(.tsEditor)){width:min(500px,44vw)!important;min-width:0!important;max-width:44vw!important}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers{overflow-x:hidden;font-size:16px!important;scrollbar-width:none}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers::-webkit-scrollbar{display:none}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers tbody{display:block;width:100%}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:center;min-height:30px;border-bottom:1px solid #d8e9ff1e}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers tr td{display:block;min-width:0;border:0;padding:1px 4px!important;line-height:1.45;white-space:normal!important;overflow-wrap:anywhere}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers tr td:first-child{width:auto}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers tr td:nth-child(4){grid-column:2/-1;font-size:12px;text-align:left;padding-top:0!important}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers tr td.onacc{grid-column:4;grid-row:1;white-space:nowrap!important;padding-right:0!important}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers tr td.onacc button{margin:0 0 0 4px;font-size:10px!important;padding:2px 5px!important;letter-spacing:0}
+  body.ensala #online #onLobby:not(.hidden) #onPlayers tr td:is(:nth-child(4),.onacc):empty{display:none}
+  /* la barra «Tu coche» se aparta del panel */
+  body.ensala #online #onLobby:not(.hidden) #qdBar{left:max(calc(min(500px,44vw) + 22px),calc(50% - 268px))!important;transform:none!important;max-width:calc(100vw - min(500px,44vw) - 32px)!important}
+}
+</style>
+</head>
 <body><div id="rotate" role="status"><svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6.5" y="2" width="11" height="20" rx="2"/><path d="M10.5 18.5h3"/></svg><b>GIRA EL MÓVIL</b><span>Polvo Rally se juega en horizontal</span><div class="inapp"><span id="rtApp">Si estás dentro de una app y no deja girar la pantalla, ábrelo en el navegador:</span><button class="go" id="rtOpen" type="button">ABRIR EN EL NAVEGADOR</button><button class="go sm alt" id="rtCopy" type="button">COPIAR ENLACE</button><small id="rtHelp">Si no se abre: toca los tres puntos de arriba a la derecha y elige «Abrir en el navegador».</small></div></div><script id="ajustesPantallaPR">(function ajustesPantallaPR(){
   const vertical=matchMedia('(orientation:portrait)');
   const vista=window.visualViewport;
@@ -6270,11 +6680,29 @@ body.ensala #online>.card:has(#onLobby:not(.hidden)) #onLeave:is(:hover,:focus-v
 <div id="sub" class="hud"></div>
 <div id="split" class="hud"></div>
 <div id="cliffGlow"></div>
-<div id="tuto" class="tuto hidden noi18n"><i class="tz t"></i><i class="tz b"></i><i class="tz l"></i><i class="tz rr"></i><i class="tring"></i>
-  <button class="tskip" id="tutoSkip">OMITIR</button>
-  <div class="tbox"><div class="tstep"><div class="tico"></div><h3></h3><p></p><div class="tkeys"></div></div>
-  <div class="tnav"><div class="tdots"></div><button class="go sm alt" id="tutoBack">ATRÁS</button><button class="go sm" id="tutoNext">SIGUIENTE</button></div></div>
-</div>
+<dialog id="tuto" class="tuto hidden noi18n" aria-labelledby="tutoTitulo" aria-describedby="tutoPaso tutoResumen">
+  <div class="tVista">
+    <header>
+      <div class="tMarca">POLVO RALLY</div>
+      <button id="tutoSkip" type="button"><span></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
+    </header>
+    <div class="tCuerpo">
+      <div class="tProgreso" id="tutoPaso" role="status" aria-atomic="true"><i></i><i></i><b>01</b><span>/</span>02</div>
+      <div class="tInicio">
+        <h2 id="tutoTitulo"><span></span><em></em></h2>
+        <p id="tutoResumen"></p>
+      </div>
+      <div class="tMandos" hidden>
+        <h2 id="tutoControles"><span></span><small></small></h2>
+        <dl></dl>
+      </div>
+      <footer>
+        <button id="tutoBack" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg><span></span></button>
+        <button id="tutoNext" type="button" autofocus><span></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+      </footer>
+    </div>
+  </div>
+</dialog>
 <div id="liveKeys" class="lkeys hidden"><i></i><i data-k="w">W</i><i></i><i data-k="ctrl" class="m">CTRL</i><i data-k="a">A</i><i data-k="s">S</i><i data-k="d">D</i><i data-k="shift" class="m">SHIFT</i><i data-k="sp" class="sp">ESPACIO</i><b class="lkf"><span class="lkg">Pulsa <kbd>F</kbd> para activar y desactivar el fantasma<br></span>Mantén <kbd>C</kbd> para mirar hacia atrás<br>Pulsa <kbd>V</kbd> para cambiar la vista<br>Pulsa <kbd>R</kbd> para reaparecer en la pista</b></div>
 <div id="ckBar" class="ckbar hidden"><div class="cktx"><b>Cookies y almacenamiento</b> Guardamos tu progreso en este navegador (tiempos, coches, ajustes): es necesario para jugar. Si inicias sesión, Google te identifica con sus propias cookies. Los avisos (en el navegador o por correo) son opcionales. No usamos publicidad ni analítica. <button class="lnk" id="ckMore">Más información</button></div><div class="ckbtns"><button class="go sm alt" id="ckNec">SOLO LAS NECESARIAS</button><button class="go sm" id="ckOk">ACEPTAR</button></div></div>
 <div id="ckInfo" class="ckinfo hidden"><div class="ckbox"><h3>Privacidad y cookies</h3>
@@ -11147,7 +11575,7 @@ function escenaClubPR(compacta=false) {
     // Encuadre lateral compacto y espacio para el morro al girar.
     const huella=largo*Math.abs(Math.cos(a))+1.9*Math.abs(Math.sin(a));
     const ancho=detalle?1.32:largo*1.12;
-    const elev=detalle?Math.max(.92,frente.y*2.7):alto*1.045+Math.abs(Math.sin(v))*huella*.88;
+    const elev=detalle?Math.max(.92,frente.y*2.7):ampliado?alto*1.025*Math.cos(v)+Math.sin(v)*(.62*Math.hypot(largo,1.94)+.38*huella)*(1.02-.16*Math.cos(v)):alto*1.045+Math.abs(Math.sin(v))*huella*.88;
     const h=.5*Math.max(elev,ancho/aspecto);
     cam.right=h*aspecto;cam.left=-cam.right;cam.top=h;cam.bottom=-h;
     cam.updateProjectionMatrix();
@@ -11188,98 +11616,137 @@ function escenaClubPR(compacta=false) {
   return {montar,dibujar,fin};
 }
 function estudioClubPR(root,foto){
-  const visor=document.createElement('canvas');
+  const visor=document.createElement('canvas'), reserva=document.createElement('div');
   visor.setAttribute('aria-hidden','true');
-  const reserva=document.createElement('div');
   reserva.className='siluetaClubPR';
   foto.append(reserva,visor);
-  const ingles=typeof LANG!=='undefined'&&LANG==='en';
-  const vista=escenaClubPR();
-  let pieza,modelo,angulo=0,arrastre=null,raf=0,cerrado=false,necesitaModelo=true;
-  function pedir(){
-    if(!raf&&!cerrado)raf=requestAnimationFrame(dibujar);
+  const caja=foto.closest('.vitrinaPR'), ayuda=caja.querySelector('#ayudaGiroPR');
+  const dialogo=foto.closest('dialog'), panel=root.querySelector('dialog.panel');
+  const ingles=LANG==='en', t=(es,en)=>ingles?en:es, vista=escenaClubPR();
+  const minimiza=matchMedia('(prefers-reduced-motion: reduce)');
+  const base=.155, techo=Math.PI/2-.0001;
+  let pieza,modelo,angulo=0,altura=base,destino=base,arrastre=null,raf=0,cerrado=false,necesitaModelo=true;
+  let motor=!minimiza.matches,ultimo=0,reinicio=0,pendiente=true,fallo=false;
+  const normalizar=n=>(n%360+360)%360;
+  const limite=n=>Math.max(base,Math.min(techo,n));
+  function indicacion(){
+    caja.classList.toggle('cenitalPR',destino>=techo-.001);
+    ayuda.textContent=motor?t('Arrastra para girar e inclinar','Drag to rotate and tilt'):t('Toca para reanudar el giro','Tap to resume rotation');
+    foto.setAttribute('aria-description',t('Arrastra hacia abajo para ver el techo. Toca o pulsa espacio para pausar o reanudar el giro.','Drag down for a top view. Tap or press space to pause or resume rotation.'));
   }
-  function dibujar(){
+  function alternar(){
+    motor=!motor;reinicio=0;indicacion();actualizar();
+  }
+  function anunciar(){
+    const valor=Math.round(angulo)%360;
+    if(foto.getAttribute('aria-valuenow')!==String(valor))foto.setAttribute('aria-valuenow',String(valor));
+  }
+  foto.setAttribute('aria-valuemin','0');
+  foto.setAttribute('aria-valuemax','359');
+  foto.setAttribute('aria-valuenow','0');
+  function pedir(){
+    if(!raf&&!cerrado&&!fallo&&!document.hidden)raf=requestAnimationFrame(dibujar);
+  }
+  function actualizar(){pendiente=true;ultimo=0;pedir()}
+  function dibujar(ahora){
     raf=0;
+    if(cerrado||!pieza||!visor.isConnected||document.hidden||!dialogo?.open||panel?.open){ultimo=0;return}
     const ancho=visor.clientWidth,alto=visor.clientHeight;
-    if(cerrado||!pieza||!visor.isConnected||!ancho||!alto)return;
+    if(!ancho||!alto){ultimo=0;return}
+    const animado=motor&&!arrastre;
+    const paso=ultimo?Math.min(90,Math.max(0,ahora-ultimo)):0;
+    // Un límite de refresco mantiene ligero el visor en móviles. Se mide el giro en grados por segundo.
+    if(!pendiente&&ultimo&&paso<(LOWMEM?47:31)){pedir();return}
+    ultimo=ahora;
+    if(animado&&ahora>=reinicio)angulo=normalizar(angulo+paso*.017);
+    altura+= (destino-altura)*(minimiza.matches||arrastre?1:1-Math.exp(-paso/90));
+    if(Math.abs(destino-altura)<.002)altura=destino;
+    const transicion=altura!==destino;
     try{
       if(necesitaModelo){
         necesitaModelo=false;
         vista.montar(modelo,pieza);
       }
-      // El giro mueve solo la cámara. Mientras se arrastra basta un píxel
-      // por punto de pantalla; al soltar volvemos a la resolución completa.
-      const escala=Math.min(LOWMEM||arrastre?1:2,1750/ancho,970/alto);
-      const w=Math.round(ancho*escala),h=Math.round(alto*escala);
-      if(vista.dibujar(visor,w,h,true,1.32-angulo*Math.PI/180,.09)){
-        reserva.style.display='none';
-      }
+      const movimiento=animado||arrastre||transicion;
+      const escala=movimiento?Math.min(1.35, (LOWMEM?590:965)/ancho,(LOWMEM?305:490)/alto):
+        Math.min(LOWMEM?1:2,1750/ancho,970/alto);
+      const w=Math.max(1,Math.round(ancho*escala)),h=Math.max(1,Math.round(alto*escala));
+      if(!vista.dibujar(visor,w,h,true,1.02-angulo*Math.PI/180,altura))return;
+      reserva.style.display='none';
+      pendiente=false;
+      anunciar();
+      if(animado||transicion)pedir();
     }catch(error){
+      fallo=true;
       console.warn('Vista 3D del Club',error);
       reserva.style.display='';
-      reserva.textContent=ingles?'Could not load your car.':'No se pudo cargar tu coche.';
+      reserva.textContent=t('No se pudo cargar tu coche.','Could not load your car.');
       visor.style.visibility='hidden';
     }
   }
   function recargar(){
-    necesitaModelo=true;
+    necesitaModelo=true;fallo=false;
     reserva.style.display='';
-    reserva.textContent=ingles?'Loading your car…':'Preparando tu coche…';
+    reserva.textContent=t('Preparando tu coche…','Loading your car…');
     visor.style.visibility='hidden';
-    pedir();
+    actualizar();
   }
-  function cargar(id){
-    if(id===modelo)recargar();
-  }
+  function cargar(id){if(id===modelo)recargar()}
   function cambiar(d){
     if(cerrado||pieza?.id===d.id&&modelo===playerCfg.model)return;
-    pieza=d;
-    modelo=playerCfg.model;
+    pieza=d;modelo=playerCfg.model;
     recargar();
   }
-
-  // Los grados se miden desde el encuadre inicial. El mismo ángulo sirve
-  // para comparar los distintos packs sin perder el punto de vista.
-  foto.setAttribute('aria-valuemin','0');
-  foto.setAttribute('aria-valuemax','359');
-  foto.setAttribute('aria-orientation','horizontal');
-  function girar(grados){
-    angulo=(grados%360+360)%360;
-    const valor=Math.round(angulo)%360;
-    foto.setAttribute('aria-valuenow',String(valor));
-    foto.setAttribute('aria-valuetext',valor+'°');
-    if(pieza)pedir();
-  }
-  girar(0);
   function iniciar(e){
     if(arrastre||e.button!==0||e.isPrimary===false||!foto.clientWidth)return;
     foto.setPointerCapture(e.pointerId);
-    arrastre={id:e.pointerId,x:e.clientX,angulo,ancho:foto.clientWidth};
+    arrastre={id:e.pointerId,x:e.clientX,y:e.clientY,angulo,altura,ancho:foto.clientWidth,alto:foto.clientHeight,movido:false,tiempo:e.timeStamp};
+    destino=altura;
+    actualizar();
   }
   function mover(e){
     if(!arrastre||arrastre.id!==e.pointerId)return;
-    girar(arrastre.angulo+360*(e.clientX-arrastre.x)/arrastre.ancho);
+    if(!arrastre.movido&&Math.hypot(e.clientX-arrastre.x,e.clientY-arrastre.y)<4)return;
+    arrastre.movido=true;
+    angulo=normalizar(arrastre.angulo+300*(e.clientX-arrastre.x)/arrastre.ancho);
+    // Tirar hacia abajo acerca la cámara a la vista en planta.
+    destino=altura=limite(arrastre.altura+(e.clientY-arrastre.y)*2.65/arrastre.alto);
+    caja.classList.toggle('cenitalPR',destino>=techo-.001);
+    pendiente=true;pedir();
   }
   function soltar(e){
     if(!arrastre||arrastre.id!==e.pointerId)return;
+    const toque=e.type==='pointerup'&&!arrastre.movido&&e.timeStamp-arrastre.tiempo<420;
     arrastre=null;
     if(foto.hasPointerCapture(e.pointerId))foto.releasePointerCapture(e.pointerId);
-    pedir();
+    if(toque){alternar();return}
+    reinicio=performance.now()+850;
+    actualizar();
   }
   function teclado(e){
-    if(e.altKey||e.ctrlKey||e.metaKey)return;
-    const pasos={ArrowLeft:-15,ArrowDown:-15,ArrowRight:15,ArrowUp:15,PageDown:-45,PageUp:45,Home:0,End:0};
+    if(root.activeElement!==foto||panel?.open||e.altKey||e.ctrlKey||e.metaKey)return;
+    const pasos={ArrowLeft:-15,ArrowRight:15,PageDown:-45,PageUp:45,Home:0,End:0,ArrowUp:0,ArrowDown:0};
+    if(e.key===' '){e.preventDefault();if(!e.repeat)alternar();return}
     if(!Object.hasOwn(pasos,e.key))return;
     e.preventDefault();
-    e.stopPropagation();
-    if(e.type==='keydown')girar(e.key==='Home'?0:e.key==='End'?359:angulo+pasos[e.key]);
+    if(e.key==='ArrowDown'||e.key==='ArrowUp')destino=limite(destino+(e.key==='ArrowUp'?1:-1)*.32);
+    else angulo=normalizar(e.key==='Home'?0:e.key==='End'?359:angulo+pasos[e.key]);
+    reinicio=performance.now()+1350;
+    indicacion();pendiente=true;pedir();
   }
-  const eventos={pointerdown:iniciar,pointermove:mover,pointerup:soltar,pointercancel:soltar,
-    lostpointercapture:soltar,keydown:teclado,keyup:teclado};
+  const eventos={pointerdown:iniciar,pointermove:mover,pointerup:soltar,pointercancel:soltar,lostpointercapture:soltar};
   for(const [tipo,fn] of Object.entries(eventos))foto.addEventListener(tipo,fn);
-  const tam=new ResizeObserver(pedir);
+  // El atajo de la tienda captura las flechas en window. Solo se actúa con el visor enfocado.
+  window.addEventListener('keydown',teclado,true);
+  function preferencia(){motor=!minimiza.matches;indicacion();actualizar()}
+  minimiza.addEventListener?.('change',preferencia);
+  document.addEventListener('visibilitychange',actualizar);
+  indicacion();
+  const tam=new ResizeObserver(actualizar);
   tam.observe(visor);
+  const capa=new MutationObserver(actualizar);
+  if(panel)capa.observe(panel,{attributes:true,attributeFilter:['open']});
+  if(dialogo)capa.observe(dialogo,{attributes:true,attributeFilter:['open']});
   modelListeners.push(cargar);
   listenersClubPR.add(cargar);
   function fin(){
@@ -11287,7 +11754,10 @@ function estudioClubPR(root,foto){
     cerrado=true;
     if(arrastre)soltar({pointerId:arrastre.id});
     for(const [tipo,fn] of Object.entries(eventos))foto.removeEventListener(tipo,fn);
-    cancelAnimationFrame(raf);tam.disconnect();vida.disconnect();
+    window.removeEventListener('keydown',teclado,true);
+    minimiza.removeEventListener?.('change',preferencia);
+    document.removeEventListener('visibilitychange',actualizar);
+    cancelAnimationFrame(raf);tam.disconnect();vida.disconnect();capa.disconnect();
     const idx=modelListeners.indexOf(cargar);
     if(idx!==-1)modelListeners.splice(idx,1);
     listenersClubPR.delete(cargar);
@@ -11301,79 +11771,157 @@ function presentarClubPR(root,diseno,css) {
   const seccion=root?.querySelector('.socio');
   if(!seccion||seccion.querySelector('.verClubPR'))return;
   const inicio=seccion.querySelector('.inicio'), estado=seccion.querySelector('.estado');
-  const simulado=inicio.dataset.pruebaPR==='1';
+  const simulado=inicio.dataset.pruebaPR==='1', en=LANG==='en', t=(es,ing)=>en?ing:es;
   const estilo=document.createElement('style');estilo.textContent=css;root.append(estilo);
-  const corona=seccion.querySelector('.simg svg')?.cloneNode(true);
+  // Desde Packs, la moneda regresa al Club. En el Club mantiene la consulta del saldo.
+  const saldo=root.querySelector('.cuenta'), pestana=root.querySelector('[data-vista="socio"]');
+  if(saldo&&pestana&&!pestana.hidden){
+    const consulta=saldo.onclick, nombre=saldo.getAttribute('aria-label');
+    const rotular=()=>saldo.setAttribute('aria-label',seccion.hidden?
+      t('Abrir Colaborador desde el saldo de PRT','Open Supporter from PRT balance'):nombre);
+    saldo.onclick=e=>{
+      if(!seccion.hidden)return consulta?.call(saldo,e);
+      pestana.click();
+      pestana.focus({preventScroll:true});
+    };
+    for(const tab of root.querySelectorAll('[data-vista]'))tab.addEventListener('click',rotular);
+    inicio.addEventListener('click',rotular);
+    rotular();
+  }
+  // El precio de cada pack mantiene su importe y la confirmación conserva su propio desglose.
+  const apoyo=root.querySelector('main .apoyo');
+  if(apoyo){
+    const impuestos=t('Impuestos incluidos','Taxes included');
+    apoyo.innerHTML=`
+      <span class="textoPacksPR">${t('Tus compras me permiten dedicar más tiempo a mejorar Polvo Rally.','Your purchases give me more time to improve Polvo Rally.')} <strong>${t('¡Gracias por jugar!','Thanks for playing!')}</strong></span>
+      <span class="textoClubPR">${t('Con tu apoyo puedo dedicar más tiempo a mejorar Polvo Rally.','Your support gives me more time to improve Polvo Rally.')} <strong>${t('¡Gracias por hacerlo posible!','Thanks for making it possible!')}</strong></span>
+      <small>${impuestos}</small>`;
+    for(const texto of root.querySelectorAll('.packs .precio .impuestosPR')){
+      const pack=texto.closest('.pack'), etiqueta=pack?.getAttribute('aria-label');
+      if(etiqueta)pack.setAttribute('aria-label',etiqueta.replace(', '+texto.textContent,''));
+      texto.remove();
+    }
+  }
   const elemento=document.createElement('article');
   elemento.className='verClubPR';
-  const icono=trazo=>'<svg width="26" height="26" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+trazo+'"/></svg>';
+  const q=sel=>elemento.querySelector(sel);
+  const icono=p=>`<svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+  const corona=icono('M2 5l5 4 5-6 5 6 5-4-3 12H5L2 5Zm4 16h12');
   const ventajas=[
-    ['M2 17 5 6h14l3 11H2Zm2-7h16M8 6l-1 4m5-4-1 4','Parasol FOUNDER S1','Tuyo para siempre desde el primer mes.'],
-    ['M12 2c1 6-4 6-4 10-1 0-2-2-2-3-5 8 1 13 6 13s9-4 8-10c-.4-4-3-7-8-10Zm0 20c-4-2-1-6 1-8 0 2 4 5-1 8Z','Llamas de escape','Elige Hielo, Lima o Violeta en el taller.'],
-    ['M3 5l5 5 4-7 4 7 5-5-2 12H5L3 5Zm3 16h12','Identidad de piloto','Insignia, marco y nombre dorado o azul.'],
-    ['M3 20V4m0 16h18M7 16v-4m6 4V8m6 8V4','Análisis de tus carreras','Consulta tu progreso y tus tiempos.'],
-    ['M3 5h11m4 0h3M3 12h3m4 0h11M3 19h8m4 0h6M14 3v4h4V3zM6 10v4h4v-4zM11 17v4h4v-4Z','Salas avanzadas','Elige la parrilla y el tiempo para votar.'],
+    ['M2 17 5 6h14l3 11H2Zm2-7h16M8 6l-1 4m5-4-1 4',t('Parasol Founder S1','Founder S1 sunstrip'),t('Tuyo para siempre desde el primer mes.','Yours to keep from month one.')],
+    ['M12 2c1 6-4 6-4 10-1 0-2-2-2-3-5 8 1 13 6 13s9-4 8-10c-.4-4-3-7-8-10Zm0 20c-4-2-1-6 1-8 0 2 4 5-1 8Z',t('Llamas de escape','Exhaust flames'),t('Elige Hielo, Lima o Violeta en el taller.','Choose Ice, Lime or Violet in the workshop.')],
+    ['M3 5l5 5 4-7 4 7 5-5-2 12H5L3 5Zm3 16h12',t('Perfil de piloto','Driver profile'),t('Insignia, marco y nombre dorado o azul.','Badge, frame and gold or blue name.')],
+    ['M3 20V4m0 16h18M7 16v-4m6 4V8m6 8V4',t('Estadísticas','Statistics'),t('Compara tus tiempos y sigue tu progreso.','Compare your times and track your progress.')],
+    ['M3 5h11m4 0h3M3 12h3m4 0h11M3 19h8m4 0h6M14 3v4h4V3zM6 10v4h4v-4zM11 17v4h4v-4Z',t('Salas avanzadas','Advanced rooms'),t('Elige la parrilla y el tiempo para votar.','Set the starting grid and voting time.')]
   ];
-  elemento.innerHTML='<header class="cabClubPR"><h1>Colaborador</h1><div class="precioClubPR">3,99 € <small>al mes</small><small class="impuestosPR">'+(LANG==='en'?'Taxes included':'Impuestos incluidos')+'</small></div></header>'+
-    '<div class="panelClubPR"><div class="coleccionClubPR">'+
-    '<div class="rotuloClubPR"><strong>Edición mensual</strong><span class="marcaClubPR"></span></div>'+
-    '<div class="imagenClubPR" role="slider" tabindex="0" aria-orientation="horizontal" aria-describedby="ayudaGiroPR"><span id="ayudaGiroPR" class="girarClubPR"><svg width="21" height="16" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 10 5 14l4 4M5 14h10c7 0 11-2 11-5s-5-5-12-5S2 6 2 9"/></svg>Arrastra para girar</span></div><div class="piezasClubPR" aria-live="polite"></div>'+
-    '<p class="propiedadClubPR">Cada mes recibes un vinilo y unas llantas. Te los quedas para siempre.</p>'+
-    '<div class="mesesClubPR"><span>Premios por antigüedad</span><strong></strong></div>'+
-    '<div class="hitosClubPR" role="group" aria-label="Ver ediciones de Colaborador"></div>'+
-    '<div class="detalleClubPR"></div></div>'+
-    '<section class="derechaClubPR"><h2>Ventajas de piloto</h2>'+
-    '<div class="premiosClubPR"><div><span class="mon" aria-hidden="true"></span><div><b>+500 PRT</b><small>Cada mes</small></div></div>'+
-    '<div>'+icono('M13 2 4 14h7l-1 8 10-13h-8Z')+'<div><b>PRT ×2</b><small>Tramos y misiones semanales</small></div></div></div>'+
-    '<p class="limitesClubPR">El premio al ganador semanal, las carreras online y la racha mantienen su valor.</p><ul>'+
-      ventajas.map(([i,t,s])=>'<li>'+icono(i)+'<div><b>'+t+'</b><span>'+s+'</span></div></li>').join('')+
-    '</ul><div class="accionClubPR"></div></section></div>';
-  if(corona)elemento.querySelector('h1').prepend(corona);
-  const accion=elemento.querySelector('.accionClubPR');
-  const taller=document.createElement('button');
-  taller.type='button';taller.className='principal alTallerClubPR';taller.textContent='Ir al taller';
-  taller.onclick=()=>{root.querySelector('.acciones .cerrar').click();$('garageBtn').click();};
-  accion.append(estado,inicio,taller);
+  const mes=mesClubPR(), hitos=[mes,'0000-03','0000-06','0000-12'];
+  const nombres=[t('Este mes','This month'),t('Cobre','Copper'),t('Titanio','Titanium'),t('Oro','Gold')];
+  const largo=new Date(mes+'-15T12:00:00Z').toLocaleString(en?'en-GB':'es-ES',{month:'long',year:'numeric',timeZone:'Europe/Madrid'});
+  const meses=n=>n+(n===1?t(' mes',' month'):t(' meses',' months'));
+  const flecha=icono('M4 12h16m-6-6 6 6-6 6');
+  elemento.innerHTML=`
+  <div class="vitrinaPR">
+    <svg viewBox="0 0 800 520" class="relievePR" aria-hidden="true" fill="none" preserveAspectRatio="xMidYMid slice">
+    ${Array.from({length:18},(_,i)=>`<path d="M-180 269 C 22 230 50 325 236 248 S 327 76 510 80 S 609 -1 652 -95" transform="translate(${i*18} ${i*10})"/>`).join('')}</svg>
+    <div class="edicionPR" aria-live="polite" aria-atomic="true">
+      <div class="fechaPR"></div><h2></h2>
+      <div class="llantaPR"></div>
+    </div>
+    <div class="imagenClubPR" role="slider" tabindex="0" aria-orientation="horizontal" aria-describedby="ayudaGiroPR"></div>
+    <span id="ayudaGiroPR">${t('Arrastra para girar e inclinar','Drag to rotate and tilt')}</span>
+    <div class="hitosClubPR" role="group" aria-label="${t('Ediciones de Colaborador','Supporter editions')}"></div>
+    <div class="pieEdicionPR"><span class="detalleClubPR"></span><button type="button" class="alTallerClubPR" hidden>${t('Ir al taller','Workshop')} ${flecha}</button></div>
+  </div>
+  <div class="derechaClubPR">
+    <div class="ofertaPR">
+      <h1>${corona}${t('Colaborador','Supporter')}</h1>
+      <div class="ventajasPR">
+        <div><span class="mon" aria-hidden="true"></span><div><b>${t('500 PRT al mes','500 PRT a month')}</b><span>${t('Para gastar en tu garaje.','To spend in your garage.')}</span></div></div>
+        <div>${icono('M13 2 4 14h7l-1 8 10-13h-8Z')}<div><b>${t('El doble de PRT','Double PRT')}</b><span>${t('En tramos y misiones semanales.','On stages and weekly missions.')}</span></div></div>
+        <div>${icono('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm-3-9v6m-2.8 2-5.6-2m6.6 5.4-3.5 4.8m7.1-4.8 3.5 4.8m-2.5-8.2 5.6-2')}<div><b>${t('Vinilo y llantas cada mes','Monthly livery and wheels')}</b><span>${t('Son tuyos para siempre.','Yours to keep forever.')}</span></div></div>
+      </div>
+      <button type="button" class="masPR" aria-controls="extrasPR" aria-expanded="false">${t('Ver más ventajas','More benefits')} ${flecha}</button>
+      <div class="accionClubPR">
+        <div class="tarifaPR"><strong>3,99 € <small>${t('al mes','per month')}</small></strong></div>
+        <button type="button" class="principal entrarPR" hidden>${t('Iniciar sesión','Sign in')}</button>
+      </div>
+    </div>
+    <section id="extrasPR" hidden>
+      <button type="button" class="menosPR">${flecha} ${t('Volver a Colaborador','Back to Supporter')}</button>
+      <div class="listaPR" tabindex="0">
+        ${ventajas.map(([i,t,s])=>`<div>${icono(i)}<div><b>${t}</b><span>${s}</span></div></div>`).join('')}
+        <p>${t('El multiplicador de PRT no se aplica al premio del ganador semanal, las carreras online ni la racha.','The PRT multiplier excludes the weekly winner’s prize, online races and streaks.')}</p>
+        <p>${t('Tus meses de apoyo se suman, aunque hagas una pausa.','Your months of support add up, even if you take a break.')}</p>
+      </div>
+    </section>
+  </div>`;
+  const entrar=q('.entrarPR'), taller=q('.alTallerClubPR');
+  // Se conservan los nodos y manejadores de suscripción y portal de la tienda.
+  q('.accionClubPR').append(inicio,estado);
   seccion.replaceChildren(elemento);
-  const bloque=elemento.querySelector('.hitosClubPR');
-  const mes=mesClubPR();
-  const hitos=[mes,'0000-03','0000-06','0000-12'];
-  const foto=elemento.querySelector('.imagenClubPR');
-  const estudio=estudioClubPR(root,foto);
-  const mesLargo=fecha=>new Date(fecha+'-15T12:00:00Z').toLocaleString('es-ES',{month:'long',year:'numeric',timeZone:'Europe/Madrid'});
+  const foto=q('.imagenClubPR'), estudio=estudioClubPR(root,foto);
+  function detalles(abierto){
+    q('.ofertaPR').hidden=abierto;
+    q('#extrasPR').hidden=!abierto;
+    q('.masPR').setAttribute('aria-expanded',String(abierto));
+    q('.listaPR').scrollTop=0;
+    q(abierto?'.menosPR':'.masPR').focus({preventScroll:true});
+  }
+  q('.masPR').onclick=()=>detalles(true);
+  q('.menosPR').onclick=()=>detalles(false);
+  const enMenu=()=>state==='menu'&&!$('menu').classList.contains('hidden');
+  function ir(id){
+    if(!enMenu())return;
+    root.querySelector('.acciones .cerrar').click();
+    const garaje=$('garajeMusicaPR');
+    if(garaje?.open){
+      if(id==='garageBtn'){garaje.querySelector('iframe')?.focus();return}
+      garaje.close();
+    }
+    $(id).click();
+  }
+  entrar.onclick=()=>ir('accChip');
+  taller.onclick=()=>ir('garageBtn');
   const botones=hitos.map((id,i)=>{
-    const b=document.createElement('button');
+    const b=document.createElement('button'), d=diseno(id);
     b.type='button';
-    b.innerHTML='<strong>'+['Este mes','Cobre','Titanio','Oro'][i]+'</strong><span>'+(i?Number(id.slice(-2))+' meses':mesLargo(id).split(' ')[0])+'</span>';
+    b.style.setProperty('--tono',d.acento);
+    b.style.setProperty('--filete',d.tinta);
+    b.innerHTML=`<i aria-hidden="true"></i><strong>${nombres[i]}</strong><span>${i?meses(Number(id.slice(-2))):largo.split(' ')[0]}</span>`;
     b.onclick=()=>mostrar(i);
-    bloque.append(b);return b;
+    q('.hitosClubPR').append(b);
+    return b;
   });
   let seleccionado=0;
   function mostrar(i){
     seleccionado=i;
     const clave=hitos[i], d=diseno(clave), datos=clubPR(), obtenido=datos.coleccion.includes(clave);
-    const etiqueta=i?'Edición de '+Number(clave.slice(-2))+' meses':'Edición mensual';
-    elemento.querySelector('.rotuloClubPR strong').textContent=etiqueta;
-    elemento.querySelector('.marcaClubPR').textContent=obtenido?'En tu taller':i?['','Cobre','Titanio','Oro'][i]:mesLargo(clave);
-    foto.setAttribute('aria-label','Girar tu coche · Vinilo '+d.vinilo+' y llantas '+d.llanta);
+    const meta=Number(clave.slice(-2));
+    q('.vitrinaPR').style.setProperty('--tono',d.acento);
+    q('.fechaPR').textContent=i?t('Fidelidad','Loyalty')+'  /  '+meses(meta):t('Edición','Edition')+'  /  '+largo;
+    q('h2').textContent=d.vinilo;
+    q('.llantaPR').textContent=t('Llantas ','Wheels · ')+d.llanta;
+    foto.setAttribute('aria-label',t('Girar coche · Vinilo ','Rotate car · Livery ')+d.vinilo+t(' y llantas ',' and wheels ')+d.llanta);
     estudio.cambiar(d);
-    elemento.querySelector('.piezasClubPR').innerHTML='<div><small>Vinilo</small><b>'+d.vinilo+'</b></div><div><small>Llantas</small><b>'+d.llanta+'</b></div>';
     botones.forEach((b,j)=>{
-      b.setAttribute('aria-pressed',String(j===i));
       const suyo=datos.coleccion.includes(hitos[j]);
+      b.setAttribute('aria-pressed',String(j===i));
       b.classList.toggle('obtenidoClubPR',suyo);
-      b.setAttribute('aria-label',b.querySelector('strong').textContent+' · '+b.querySelector('span').textContent+(suyo?' · En tu taller':''));
+      b.setAttribute('aria-label',nombres[j]+' · '+b.querySelector('span').textContent+(suyo?t(' · En tu taller',' · In your workshop'):''));
     });
-    elemento.querySelector('.mesesClubPR strong').textContent=datos.meses?datos.meses+(datos.meses===1?' mes':' meses')+' de apoyo':'';
-    const faltan=Number(clave.slice(-2))-datos.meses;
-    elemento.querySelector('.detalleClubPR').textContent=obtenido?'Ya puedes equipar esta edición en Taller › Club.':
-      i?(faltan===1?'Te falta 1 mes':'Te faltan '+faltan+' meses')+' de apoyo para conseguir esta edición.':
-      'Los meses de apoyo se suman aunque hagas una pausa.';
-    taller.hidden=!datos.coleccion.length || state!=='menu' || $('menu').classList.contains('hidden');
-    if(simulado) {
+    const apoyo=datos.meses?meses(datos.meses)+t(' de apoyo',' of support')+'  ·  ':'';
+    q('.detalleClubPR').textContent=obtenido?apoyo+t('En tu taller','In your workshop'):
+      i?Math.min(datos.meses,meta)+' / '+meses(meta)+t(' de apoyo',' of support'):
+      apoyo+(datos.meses?t('Edición mensual','Monthly edition'):t('Acumula meses de apoyo para desbloquear más ediciones.','Unlock more editions with each milestone.'));
+    taller.hidden=!datos.coleccion.length||!enMenu();
+    if(simulado){
       inicio.hidden=datos.activo;
       estado.textContent=datos.activo?'Colaborador de prueba · Solo en esta pestaña':'Prueba sin cargos ni cambios de saldo';
     }
+    const invitado=!simulado&&!ACC.tok&&enMenu()&&estado.textContent.startsWith('Inicia sesión');
+    entrar.hidden=!invitado;
+    elemento.classList.toggle('invitadoPR',invitado);
+    elemento.classList.toggle('altaPR',inicio.textContent.startsWith('Suscribirme por'));
   }
   elemento.refrescarClubPR=()=>mostrar(seleccionado);
   root.querySelector('[data-vista="socio"]').addEventListener('click',elemento.refrescarClubPR);
@@ -11518,7 +12066,7 @@ function tiendaClubPR(root){presentarClubPR(root,function disenoClubPR(mes) {
     return {piezas,aros,fondo};
   }
   return {id,mes,etiqueta,vinilo:nombre,llanta:aro+' '+radios+(doble?'D':''),base,acento,tinta,metal,radios,doble,variante,laterales,planta,cara};
-},".cuerpo main:has(.socio:not([hidden])){width:min(var(--ancho),1210px);padding-block:clamp(12px,2.4vh,30px);margin-block:auto}\n.socio:not([hidden])+.apoyo{margin-top:12px}\n.verClubPR{--oro:#ffc143;--luz:var(--oro);--acento:var(--oro);--tinta:#0b141f;color:#fffaf0;filter:drop-shadow(0 10px 24px #0005)}\n.verClubPR .cabClubPR,.rotuloClubPR,.mesesClubPR,.accionClubPR{display:flex;align-items:center;justify-content:space-between;gap:12px}\n.verClubPR .cabClubPR{margin:0 0 clamp(14px,2.1vh,28px);background:none;border:none;padding:0}\n.cabClubPR h1{font-size:clamp(40px,min(5vw,7.3vh),73px);display:flex;gap:.32em;align-items:center;padding-left:4px;line-height:1.04}\n.cabClubPR h1 svg{color:var(--oro);height:.94em;width:1em;stroke-width:1.75;filter:drop-shadow(0 0 14px #ffae193a)}\n.precioClubPR{font:400 clamp(27px,2.7vw,44px)/1 var(--fuerte);transform:skewX(-8deg);color:var(--oro);white-space:nowrap;margin-right:.13em}\n.precioClubPR small{font-size:.53em;text-transform:uppercase;color:#fffaf0}\n.panelClubPR{display:grid;grid-template-columns:1.12fr 1fr;box-shadow:0 15px 40px #0004;background:#09121cbf;border:1px solid #ffeac421}\n.coleccionClubPR,.derechaClubPR{min-width:0;padding:clamp(18px,2vw,34px);display:flex;flex-direction:column;border-top:3px solid var(--oro);background:linear-gradient(145deg,#202f3efc,#0f1823fc 72%)}\n.coleccionClubPR{background:radial-gradient(ellipse at 48% 33%,color-mix(in srgb,var(--acento) 13%,transparent),transparent 58%),linear-gradient(145deg,#243245c9,#0d1620ae)}\n.derechaClubPR{background:linear-gradient(155deg,#10212cdb,#081019bb);border-color:var(--luz)}\n.premiosClubPR{margin:clamp(10px,1.8vh,19px) 0 0;display:grid;grid-template-columns:1fr 1.15fr;gap:6px}\n.premiosClubPR>div{display:flex;align-items:center;gap:clamp(5px,.75vw,12px);padding:clamp(7px,1.35vh,15px) clamp(6px,1vw,16px);color:var(--oro);background:linear-gradient(108deg,#ffb92823,#ffb92805);border-left:3px solid currentColor}\n.premiosClubPR>div+div{color:var(--luz);background:linear-gradient(108deg,#ffb92823,#ffb92805)}\n.premiosClubPR .mon,.premiosClubPR svg{width:clamp(28px,3vw,48px);height:auto;aspect-ratio:1;flex:none}\n.premiosClubPR .mon{background:url(\"tienda_prt/moneda.png\") center / contain no-repeat;filter:drop-shadow(0 3px 6px #0006)}\n.premiosClubPR b{font:400 clamp(22px,2.1vw,34px)/1 var(--fuerte);display:block;transform:skewX(-7deg);white-space:nowrap}\n.premiosClubPR small,.verClubPR .limitesClubPR{display:block;color:#ecf0f3;font:600 clamp(13px,1vw,16px)/1.2 var(--ui);margin:3px 0 0}\n.verClubPR .limitesClubPR{font-size:clamp(12px,.95vw,15px);color:#b4c6d5;margin-top:8px}\n.verClubPR .rotuloClubPR .marcaClubPR{background:#0b1722a8;padding:5px 10px;color:var(--luz);border-left:2px solid currentColor}\n.rotuloClubPR,.mesesClubPR,.derechaClubPR h2{color:var(--oro);font:400 clamp(19px,1.64vw,26px)/1.1 var(--fuerte);text-transform:uppercase}\n.rotuloClubPR strong,.mesesClubPR>span{transform:skewX(-8deg);font-weight:400}\n.rotuloClubPR .marcaClubPR,.mesesClubPR strong{font:700 clamp(12px,1vw,15px)/1.2 var(--ui);color:#e5edf5}\n.imagenClubPR{position:relative;isolation:isolate;display:block;width:100%;margin:8px 0 6px;min-height:170px;flex:1;background:radial-gradient(ellipse at 50% 69%,color-mix(in srgb,var(--acento) 18%,transparent),transparent 70%);cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}\n.imagenClubPR:before{content:\"\";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(116deg,transparent 0 34px,#ffffff0a 34px 52px);mask-image:linear-gradient(transparent,#000 48%,transparent 86%)}\n.imagenClubPR:after{content:\"\";position:absolute;pointer-events:none;bottom:1%;left:5%;right:5%;height:2px;background:linear-gradient(90deg,transparent,var(--acento),transparent);opacity:.45}\n.imagenClubPR canvas,.siluetaClubPR{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n.siluetaClubPR{display:grid;place-items:center}\n.siluetaClubPR .clubAutoPR{position:absolute;width:90%;height:95%;filter:drop-shadow(0 6px 6px #0006)}\n.girarClubPR{position:absolute;z-index:2;right:2px;top:3px;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;font:700 clamp(12px,1vw,15px)/1 var(--ui);color:#ffdc89;pointer-events:none;text-shadow:0 1px 3px #000;transition:opacity .18s}\n.imagenClubPR:focus-visible{outline:2px solid var(--oro);outline-offset:3px}\n.imagenClubPR:active{cursor:grabbing}\n.imagenClubPR:active .girarClubPR{opacity:0}\n.imagenClubPR:focus-visible .girarClubPR{color:var(--oro)}\n.piezasClubPR{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.piezasClubPR div{padding:7px 12px;border-left:3px solid var(--acento);display:flex;flex-direction:column;justify-content:center;min-width:0;background:linear-gradient(100deg,#030b1566,transparent)}\n.piezasClubPR small{font:700 12px/1.2 var(--ui);text-transform:uppercase;color:#b9c9d7;letter-spacing:.13em}\n.piezasClubPR b{font:400 clamp(18px,1.63vw,25px)/1.16 var(--fuerte);transform:skewX(-7deg);margin:3px 0 0;overflow-wrap:anywhere}\n.propiedadClubPR,.detalleClubPR,.derechaClubPR li span,.accionClubPR .estado{color:#c1cfda;font:500 clamp(13px,1.05vw,16px)/1.3 var(--ui)}\n.propiedadClubPR{margin:14px 0 18px;max-width:62ch}\n.mesesClubPR{border-top:1px solid #d5eaff27;padding:16px 0 12px;color:#fffaf0;font-size:clamp(17px,1.4vw,23px)}\n.mesesClubPR strong{color:var(--luz);text-transform:none}\n.hitosClubPR{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}\n.hitosClubPR button{position:relative;display:grid;gap:3px;background:#d1e8ff09;color:#fff9ed;border:1px solid #d1e8ff35;padding:9px 3px;transition:background .15s}\n.hitosClubPR button[aria-pressed=true]{border-color:var(--oro);background:#ffbf351a;color:var(--oro);box-shadow:inset 0 -2px var(--oro)}\n.hitosClubPR button:hover{background:#ffffff1a}\n.hitosClubPR strong{font:400 clamp(16px,1.26vw,20px)/1.08 var(--fuerte);text-transform:uppercase;transform:skewX(-7deg)}\n.hitosClubPR span{color:#cfdeed;text-transform:capitalize;font-size:clamp(12px,.96vw,15px)}\n.hitosClubPR .obtenidoClubPR:before{content:\"\";position:absolute;right:4px;top:3px;width:7px;height:7px;background:var(--luz);clip-path:polygon(0 0,100% 0,100% 100%)}\n.detalleClubPR{margin-top:10px;font-size:clamp(12px,1vw,15px);color:var(--luz)}\n.derechaClubPR h2{color:var(--luz);transform-origin:left center}\n.derechaClubPR ul{flex:1;display:grid;margin:9px 0 15px;gap:0;grid-auto-rows:1fr}\n.derechaClubPR li:first-child svg,.derechaClubPR li:first-child b{color:var(--oro)}\n\n\n.derechaClubPR li{margin:0;gap:16px;padding:clamp(5px,.8vh,10px) 0}\n.derechaClubPR li+li{border-top:1px solid #d5eaff1f}\n.derechaClubPR li svg{color:var(--luz);width:clamp(22px,2vw,30px);height:auto;flex:none;margin:0 3px}\n.derechaClubPR li b{font:400 clamp(18px,1.56vw,25px)/1.12 var(--fuerte);transform:skewX(-6deg);display:block}\n.derechaClubPR li span{display:block;margin-top:3px}\n.accionClubPR .estado{margin:0;max-width:44%;font-size:clamp(12px,1vw,15px)}\n.accionClubPR .principal{width:auto;padding:12px 20px;flex:auto;font-size:clamp(16px,1.55vw,24px);margin:0 4px 4px}\n.accionClubPR:has(.inicio:not([hidden])):has(.alTallerClubPR:not([hidden])){flex-wrap:wrap}\n.accionClubPR:has(.inicio:not([hidden])):has(.alTallerClubPR:not([hidden])) .estado{max-width:100%;width:100%}\n.accionClubPR .inicio:not([hidden])+.alTallerClubPR:before{background:var(--luz);border-color:#ffdd8e;box-shadow:0 3px 0 #9c610a}\n@media(min-width:761px) and (max-height:790px){\n .cuerpo main:has(.socio:not([hidden])){padding-block:10px}\n .verClubPR .cabClubPR{margin-bottom:13px}\n .coleccionClubPR,.derechaClubPR{padding:16px 21px}\n .imagenClubPR{margin:5px 0;min-height:clamp(116px,19vh,154px)}\n .derechaClubPR li{padding:6px 0}.derechaClubPR ul{margin:8px 0 12px}\n .propiedadClubPR{margin:10px 0 13px}.mesesClubPR{padding:12px 0 10px}\n .socio:not([hidden])+.apoyo{margin-top:9px}\n}\n@media(max-width:950px){\n .premiosClubPR>div{padding-inline:7px}.premiosClubPR svg{display:none}\n .derechaClubPR li{gap:9px}.coleccionClubPR,.derechaClubPR{padding:16px}\n .accionClubPR{flex-direction:column;gap:8px}.accionClubPR .estado{max-width:100%}.accionClubPR .principal{width:94%}\n}\n@media(max-width:760px){\n .girarClubPR{font-size:12px;top:0;padding:0 2px}\n .premiosClubPR b{font-size:clamp(16px,5.4vw,25px)}.premiosClubPR small{font-size:13px}\n .panelClubPR{grid-template-columns:1fr}.cabClubPR h1{font-size:clamp(22px,6.6vw,40px)}\n .precioClubPR{font-size:clamp(18px,5vw,29px)}.cabClubPR h1 svg{width:.9em}\n .derechaClubPR li{gap:14px}.hitosClubPR{gap:4px}.hitosClubPR strong{font-size:clamp(13px,3.8vw,18px)}\n .hitosClubPR button{padding:9px 2px}.mesesClubPR{font-size:16px}\n .rotuloClubPR .marcaClubPR,.mesesClubPR strong{font-size:11px;text-align:right}\n .imagenClubPR{min-height:clamp(130px,40vw,235px)}\n .verClubPR .cabClubPR{gap:5px}.accionClubPR .principal{font-size:20px}\n}\n@media(prefers-reduced-motion:no-preference){\n .siluetaClubPR .clubAutoPR{animation:muestraNuevaPR .26s ease-out}\n @keyframes muestraNuevaPR{from{opacity:.15;transform:translateX(-10px)}}\n}\n");}
+},"/* Club · escaparate del coche, las piezas y la suscripción */\n.tienda{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}\n.tienda:has(.socio:not([hidden])) .velo{background:#0b0f14;backdrop-filter:none}\n.tienda:has(.socio:not([hidden])) .velo:after,.tienda:has(.socio:not([hidden])) .fondo{display:none}\n.tienda nav button:focus-visible{box-shadow:none;background:none;outline:1px dashed #ffffff80;outline-offset:-6px}\n.tienda nav button[aria-pressed=false]:after{transform:scaleX(0)}\n.cuerpo main:has(.socio:not([hidden])){width:min(100%,1792px);padding:0;margin-block:auto;flex:0 0 min(100%,990px);display:grid;align-items:stretch;grid-template-rows:minmax(min-content,1fr) auto}\n.verClubPR{--separacion:clamp(22px,4.6vw,82px);--aire:clamp(14px,3.8vh,44px);--suave:#bac4ce;--linea:#d7eaff26;display:grid;grid-template-columns:60% 40%;min-height:100%;isolation:isolate;color:#fffaf0;font:500 clamp(14px,1.14vw,19px)/1.32 var(--ui)}\n.vitrinaPR{min-width:0;position:relative;display:grid;grid-template-rows:auto minmax(155px,1fr) auto auto;padding:var(--aire) var(--separacion) calc(var(--aire) * .66);isolation:isolate;overflow:hidden}\n.vitrinaPR:before,.relievePR{position:absolute;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}\n.vitrinaPR:before{content:'';background:radial-gradient(ellipse 66% 39% at 50% 56%,#34414e,transparent),linear-gradient(180deg,#141b23,transparent);background:radial-gradient(ellipse 64% 38% at 50% 54%,color-mix(in srgb,var(--tono) 19%,#242d3b),transparent),linear-gradient(165deg,#172029,#0b0f14 72%)}\n.relievePR{stroke:var(--tono);stroke-width:1;opacity:.13;mask-image:linear-gradient(to bottom,#000 5%,transparent 68%)}\n.edicionPR{text-align:left;position:relative;pointer-events:none;z-index:1}\n.fechaPR{color:var(--tono);font-size:.82em;letter-spacing:.16em;font-weight:720;text-transform:uppercase;display:flex;align-items:center;gap:.88em}\n.fechaPR:before{content:'';height:.88em;width:.3em;transform:skew(-20deg);background:currentColor;box-shadow:.49em 0 currentColor,.98em 0 currentColor;margin:0 .9em 0 .11em}\n.edicionPR h2{font-size:clamp(48px,min(7.7vw,12vh),135px);width:fit-content;margin:.04em 0 .02em;letter-spacing:.012em;line-height:1}\n.llantaPR{color:#dae4ee;letter-spacing:.025em;font-size:1.04em}\n.imagenClubPR{position:relative;touch-action:none;cursor:grab;margin:-1% -6% 1%;outline-offset:-3px}\n.imagenClubPR:active{cursor:grabbing}\n.imagenClubPR:focus:not(:focus-visible){outline:none}\n.imagenClubPR:focus-visible{outline:2px solid var(--tono);outline-offset:-3px;border-radius:4px}\n.imagenClubPR canvas,.siluetaClubPR{position:absolute;inset:0;display:block;width:100%;height:100%}\n.siluetaClubPR{display:grid;place-items:center;color:var(--suave)}\n.imagenClubPR:before{content:'';position:absolute;inset:70% 3% 0;background:radial-gradient(ellipse closest-side,#020408c9,transparent)}\n#ayudaGiroPR{position:absolute;right:var(--separacion);top:var(--aire);font-size:.86em;color:var(--suave);pointer-events:none;white-space:nowrap}\n.vitrinaPR.cenitalPR .imagenClubPR:before{display:none}\n@media(max-height:570px),(max-width:980px){#ayudaGiroPR{clip-path:inset(100%);height:1px;overflow:hidden}}\n.hitosClubPR{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1vw,18px);z-index:1}\n.hitosClubPR button{display:grid;justify-items:start;gap:.15em;position:relative;text-align:left;border-top:2px solid #ffffff36;color:var(--suave);padding:.68em .15em .3em;transition:color .2s,border-color .2s}\n.hitosClubPR button[aria-pressed=true],.hitosClubPR button:hover{border-color:var(--tono);color:var(--hueso)}\n.hitosClubPR strong{font:400 1.37em/1.14 var(--fuerte);transform:skewX(-9deg);text-transform:uppercase}\n.hitosClubPR span{font-size:.87em}\n.hitosClubPR span:first-letter{text-transform:uppercase}\n.hitosClubPR i{display:block;position:absolute;top:-2px;left:0;width:18%;height:2px;background:var(--tono)}\n.hitosClubPR .obtenidoClubPR span:after{content:' ✓';color:var(--tono)}\n.pieEdicionPR{display:flex;min-height:2.55em;justify-content:space-between;align-items:center;color:var(--suave);font-size:.9em;gap:.5em}\n.derechaClubPR{min-width:0;padding:var(--aire) var(--separacion);border-left:1px solid var(--linea);display:grid;align-content:center}\n.ofertaPR,#extrasPR{min-width:0}\n.derechaClubPR h1{display:flex;align-items:center;gap:.26em;width:fit-content;font-size:clamp(26px,min(3.9vw,6.6vh),72px);line-height:1.05;margin:0 0 clamp(16px,4.2vh,46px)}\n.derechaClubPR h1 svg{color:var(--oro);width:.77em;height:.77em;transform:skewX(10deg)}\n.ventajasPR,.listaPR{display:grid;gap:clamp(13px,2.4vh,30px)}\n:is(.ventajasPR,.listaPR)>div{display:grid;grid-template-columns:1.8em 1fr;gap:1em;align-items:center}\n:is(.ventajasPR,.listaPR) b{font-size:1.2em;line-height:1.23;font-weight:700}\n:is(.ventajasPR,.listaPR) div>div>span{display:block;color:var(--suave);margin-top:.1em}\n:is(.ventajasPR,.listaPR) :is(svg,.mon){width:1.74em;height:1.74em;color:var(--oro);margin:0}\n.masPR,.menosPR,.alTallerClubPR{color:var(--oro);display:flex;gap:.56em;align-items:center;min-height:42px;font-size:1em;font-weight:700}\n:is(.masPR,.menosPR,.alTallerClubPR) svg{width:1.24em;height:1.24em}\n.masPR{margin:clamp(5px,1.4vh,18px) 0}\n:is(.masPR,.menosPR,.alTallerClubPR):hover{color:white}\n.menosPR svg{transform:rotate(180deg)}\n#extrasPR{display:flex;flex-direction:column;max-height:calc(100dvh - clamp(70px,9.3vh,100px) - clamp(50px,7vh,81px) - 2 * var(--aire) - 5px)}\n.menosPR{flex:none;padding-bottom:.5em}\n.listaPR{overflow:auto;scrollbar-width:thin;scrollbar-color:#555 transparent;overscroll-behavior:contain;padding:1em .3em 1em 0;border-top:1px solid var(--linea);font-size:.93em}\n.listaPR p{color:var(--suave);margin:0}\n.accionClubPR{border-top:1px solid var(--linea);padding-top:clamp(12px,2.2vh,36px);display:grid;gap:clamp(7px,1.5vh,19px)}\n.tarifaPR{display:flex;align-items:baseline;justify-content:space-between;gap:.3em}\n.tarifaPR strong{font-size:1.66em;white-space:nowrap;line-height:1.12}\n.tarifaPR small{font-size:.65em;font-weight:500}\n.accionClubPR .estado,.tarifaPR span{font-size:.9em;color:var(--suave);text-align:left;text-wrap:pretty;margin:0}\n.accionClubPR .principal{width:98%;font-size:clamp(18px,min(1.9vw,3.5vh),32px);padding:.63em .12em;margin:0 auto 3px}\n.invitadoPR .inicio,.altaPR .tarifaPR{display:none}\n.altaPR .tarifaPR{justify-content:center;order:1}\n.altaPR .estado{text-align:center}\n@media(min-width:761px) and (max-width:1070px){.verClubPR{grid-template-columns:56% 44%;--separacion:3.3vw}}\n@media(max-width:760px) and (min-height:571px){\n .verClubPR{grid-template-columns:100%;--aire:24px;--separacion:6vw}\n .vitrinaPR{min-height:clamp(355px,53dvh,545px)}\n .derechaClubPR{border:0;border-top:1px solid var(--linea)}\n .derechaClubPR h1{font-size:clamp(32px,8vw,42px);margin-bottom:20px}\n .accionClubPR .principal{font-size:21px}\n .hitosClubPR strong{font-size:1.15em}\n #ayudaGiroPR span{display:none}\n .ventajasPR{gap:14px}\n .masPR{margin:6px 0}\n}\n@media(max-height:570px){\n .tienda:has(.socio:not([hidden])) footer,.tienda .atajos,#ayudaGiroPR span{display:none}\n .tienda .cabecera{height:clamp(42px,11.8dvh,55px);padding-block:0;gap:1.6vw}\n .tienda .acciones{gap:1.8vw}\n .tienda .acciones .cerrar{width:36px}\n .tienda .cuenta{min-height:40px}\n .tienda nav{height:100%;gap:2vw}\n .tienda nav button{font-size:clamp(11px,1.6vw,15px)}\n .verClubPR{--separacion:3.6vw;--aire:clamp(9px,3.6dvh,18px);grid-template-columns:56% 44%;font-size:clamp(12px,min(1.6vw,3.45dvh),16px)}\n .vitrinaPR{grid-template-rows:auto minmax(114px,1fr) auto auto}\n .edicionPR h2{font-size:clamp(32px,min(6vw,11dvh),61px)}\n .llantaPR{font-size:.95em}\n .fechaPR{font-size:.78em}\n .imagenClubPR{margin:-1.6% -3% 0}\n .pieEdicionPR{min-height:2.1em;font-size:.85em}\n .hitosClubPR button{min-height:42px;padding:.42em .02em .05em;gap:0}\n .hitosClubPR strong{font-size:1.19em}\n .alTallerClubPR{min-height:30px}\n .derechaClubPR h1{font-size:clamp(23px,min(3.74vw,7.26dvh),40px);margin-bottom:clamp(8px,2.72dvh,14px)}\n .ventajasPR,.listaPR{gap:clamp(6px,1.98dvh,12px)}\n :is(.ventajasPR,.listaPR)>div{gap:.7em}\n :is(.ventajasPR,.listaPR) b{font-size:1.1em}\n :is(.ventajasPR,.listaPR) div>div>span{font-size:.92em;line-height:1.18}\n .masPR{min-height:clamp(32px,9.1dvh,44px);margin:0}\n .accionClubPR{padding-top:clamp(6px,1.7dvh,10px);gap:clamp(4px,1.56dvh,8px)}\n .tarifaPR strong{font-size:1.33em}\n .accionClubPR .principal{font-size:clamp(15px,min(2.42vw,4.6dvh),22px);min-height:39px;padding:.5em .06em}\n #extrasPR{max-height:calc(100dvh - 2 * var(--aire) - clamp(42px,11.8dvh,55px) - 5px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}\n .menosPR{min-height:36px}\n .listaPR{font-size:1em}\n .estado,.tarifaPR span{line-height:1.17}\n}\n@media(max-height:365px),(max-width:695px) and (max-height:570px){\n .verClubPR{--aire:9px;--separacion:2.9vw;grid-template-columns:54% 46%;font-size:12px}\n .tienda .cabecera{height:42px}\n .tienda .marca span,.tienda .cuenta small,.tienda nav svg{display:none}\n .vitrinaPR{grid-template-rows:auto minmax(92px,1fr) auto auto}\n .derechaClubPR h1{margin-bottom:7px}\n .ventajasPR{gap:7px}\n .ventajasPR>div:first-child>div>span{display:none}\n .hitosClubPR strong{font-size:1.06em}\n .tarifaPR span{font-size:.84em}\n .accionClubPR .principal{min-height:37px}\n}\n@media (max-height:570px),(pointer:coarse){\n .tienda .atras kbd,.tienda .atajos{display:none}\n .tienda .atras span{display:block}\n .tienda .pie{height:40px}\n .tienda .pie button{min-height:38px}\n}\n@media (max-height:570px) and (min-width:520px){\n .tienda .cuerpo main:has(.packs:not([hidden])){margin-block:auto;padding-block:3px 4px;width:95%}\n .tienda .packs .titulo{margin-bottom:10px}\n .tienda .packs h1{font-size:clamp(20px,6.6dvh,34px)}\n .tienda .packs .lista{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.15vw}\n .tienda .packs .tarjeta{height:clamp(153px,100dvh - 177px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px),375px)}\n .tienda .packs .foto{height:51%;padding-bottom:1%}\n .tienda .packs .rango{top:7%;font-size:clamp(14px,4.2dvh,24px)}\n .tienda .packs .valor{height:25%;gap:.6dvh}\n .tienda .packs .cifra{font-size:clamp(21px,7dvh,39px)}\n .tienda .packs .mas{font-size:clamp(9px,1.35vw,13px);letter-spacing:0;gap:.32em}\n .tienda .packs .mas svg{display:none}\n .tienda .packs .p3:after{font-size:9px;padding:.32em .8em}\n .tienda .packs .precio{bottom:4%;min-height:30px;height:17%}\n .tienda .packs .precio b{font-size:clamp(18px,5.25dvh,28px)}\n\n\n .tienda .panel{width:min(490px,92vw);padding-block:14px;max-height:95dvh;overflow:auto}\n .tienda .panel :is(.resumen,.grande){display:none}\n .tienda .panel .total{font-size:29px;margin:6px auto}\n .tienda .panel p{font-size:14px;margin:7px 0}\n .tienda .panel .principal{font-size:18px;padding:10px}\n}\n@media(prefers-reduced-motion:no-preference){\n .verClubPR :is(.ofertaPR,#extrasPR):not([hidden]){animation:muestraClubPR .19s ease-out}\n @keyframes muestraClubPR{from{opacity:.42;transform:translateY(4px)}}\n}\n@media(max-width:760px) and (orientation:portrait){\n .tienda:has(.socio:not([hidden])) footer,.tienda .cabecera .marca,.tienda .cabecera nav svg{display:none}\n .tienda .cabecera{display:flex;width:94%;padding:0;height:50px;gap:8px}\n .tienda .cabecera nav{height:100%;gap:2.5vw}\n .tienda .cabecera nav button{padding-inline:1px;font-size:clamp(11px,3.2vw,15px)}\n .tienda .cabecera .acciones{gap:2.4vw}\n .tienda .cabecera .cuenta{font-size:14px}\n .tienda .cabecera .cerrar{width:36px}\n .verClubPR{grid-template-columns:100%;grid-template-rows:minmax(230px,1fr) auto;--separacion:5.2vw;--aire:clamp(10px,2dvh,20px);font-size:clamp(12px,1.72dvh,16px)}\n .vitrinaPR{min-height:0;grid-template-rows:auto minmax(94px,1fr) auto auto}\n .vitrinaPR h2{font-size:clamp(32px,5.9dvh,55px)}\n .hitosClubPR button{min-height:42px}\n .hitosClubPR strong{font-size:1.12em}\n .derechaClubPR{padding-block:var(--aire)}\n .derechaClubPR h1{font-size:clamp(26px,4.2dvh,37px);margin-bottom:1.6dvh}\n .ventajasPR{gap:1.15dvh}\n .ventajasPR b{font-size:1.11em}\n .ventajasPR div>div>span{line-height:1.12;font-size:.94em}\n .masPR{margin:0;min-height:39px}\n .accionClubPR{gap:.95dvh;padding-top:1.15dvh}\n .accionClubPR .principal{font-size:clamp(17px,2.38dvh,23px);padding-block:.56em}\n .tarifaPR strong{font-size:1.45em}\n #extrasPR{height:clamp(248px,43dvh,460px)}\n}\n@media(max-width:760px) and (orientation:portrait) and (max-height:720px){\n .ventajasPR>div:first-child>div>span{display:none}\n .pieEdicionPR{min-height:1.9em}\n .vitrinaPR{padding-bottom:0}\n .hitosClubPR button{padding-top:.37em}\n .masPR{min-height:33px}\n .derechaClubPR h1{margin-bottom:9px}\n}\n/* Una sola nota de impuestos por pantalla, debajo del mensaje de apoyo. */\n.tienda .cuerpo .apoyo{margin:clamp(14px,2.5dvh,34px) auto 0;color:#dce1e7;font:500 clamp(14px,1.08vw,18px)/1.34 var(--ui);text-align:center;text-shadow:none;text-wrap:balance}\n.tienda .apoyo strong{display:inline;color:var(--oro);font-weight:700}\n.tienda .apoyo small{display:block;color:#aab5bf;margin-top:.36em;font-size:clamp(11px,.83vw,14px);line-height:1.2}\n.tienda .socio:not([hidden])~.apoyo .textoPacksPR,.tienda .packs:not([hidden])~.apoyo .textoClubPR{display:none}\n.tienda .socio:not([hidden])~.apoyo{width:100%;margin:0;padding:clamp(11px,1.8dvh,20px) 2vw;border-top:1px solid #ffffff15;background:#0d1218}\n.tienda .socio:not([hidden]){display:grid}\n.tienda .packs .precio b{line-height:1}\n.tienda:has(.socio:not([hidden])) #extrasPR{max-height:calc(100dvh - clamp(70px,9.3vh,100px) - clamp(50px,7vh,81px) - 2 * var(--aire) - 89px)}\n@media(max-height:570px) and (orientation:landscape){\n .tienda .cuerpo .apoyo,.tienda .socio:not([hidden])~.apoyo{font-size:clamp(10.5px,1.53vw,15px);line-height:1.12;padding:0 6px;margin:6px auto 0}\n .tienda .socio:not([hidden])~.apoyo{margin:0;padding-block:6px}\n .tienda .cuerpo .apoyo small{font-size:clamp(10px,1.29vw,13px);margin-top:2px}\n .tienda:has(.socio:not([hidden])) #extrasPR{max-height:calc(100dvh - 2 * var(--aire) - clamp(42px,11.8dvh,55px) - 53px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}\n .verClubPR{--aire:clamp(7px,2.15dvh,15px)}\n .pieEdicionPR{min-height:1.85em}\n .ventajasPR>div:first-child>div>span{display:none}\n .derechaClubPR h1{margin-bottom:2dvh}\n .tienda .packs .rango{top:8%;font-size:clamp(13px,3.98dvh,23px)}\n .tienda .packs .valor{height:23%}\n .tienda .packs .cifra{font-size:clamp(20px,6.6dvh,39px)}\n .tienda .packs .precio{bottom:4%;min-height:27px}\n}\n@media(max-height:360px) and (orientation:landscape){\n .tienda .socio:not([hidden])~.apoyo{padding-block:3px}\n .verClubPR{--aire:6px}\n .ventajasPR{gap:4px}\n .masPR{min-height:31px}\n .derechaClubPR h1{font-size:21px;margin-bottom:5px}\n .accionClubPR{padding-top:4px;gap:4px}\n .accionClubPR .estado{line-height:1.13}\n}\n@media(max-width:760px) and (orientation:portrait){\n .tienda .cuerpo .apoyo,.tienda .socio:not([hidden])~.apoyo{font-size:clamp(12px,1.6dvh,15px);line-height:1.26;padding:9px 5vw}\n .tienda .apoyo small{margin-top:4px;font-size:11px}\n .tienda:has(.socio:not([hidden])) #extrasPR{max-height:42dvh}\n}\n");}
 /* pr-club-fin */
 const ncCls = c => c === 'oro' || c === 'azul' ? ' nc-' + c : '';   // nombre dorado o azul brillante (colaboradores)
 function ncPintaChip() { const el = $('accChip'); if (!el) return; el.classList.remove('nc-oro', 'nc-azul'); if (esColab() && PRTS.nc) el.classList.add('nc-' + PRTS.nc); chipClubPR(); }
@@ -13511,7 +14059,9 @@ const loader = new THREE.GLTFLoader();
   ]);
   // primero tu coche y el de serie; el resto después, de dos en dos, para que el juego esté listo cuanto antes
   let mine = 'menorca'; try { const c = JSON.parse(localStorage.getItem(nsk('prx_car')) || 'null'); if (c && c.model) mine = c.model; } catch (_) { }
-  const perezososPR = new Set(CAR_MODELS.map(m => m[0]).filter(id => GARAJE_IDS.has(id) && id !== mine));
+  const pesadosPR = new Set(['citrinak4', 'leonne360', 'pleyas']), tactilPR = matchMedia('(pointer:coarse)').matches;
+  const perezososPR = new Set(CAR_MODELS.map(m => m[0]).filter(id => id && id !== mine && id !== 'menorca' && (tactilPR || GARAJE_IDS.has(id) || pesadosPR.has(id))));
+  pedirModeloPR.fuera = new Set(perezososPR);
   const order = [...new Set([mine, 'menorca', ...CAR_MODELS.map(m => m[0]).filter(Boolean)])].filter(id => !perezososPR.has(id));
   const dirOf = (id, v) => (GARAJE_IDS.has(id) ? 'modelos_garaje_' + v : 'modelos_' + v);
   async function cargarImperaPR(loader, meta, contenido) {
@@ -13533,21 +14083,32 @@ const loader = new THREE.GLTFLoader();
   });
   return [meta, gltf];
 }
-  const nativoPR=id=>(THREE.DRACOLoader ? loadFrom(dirOf(id, 'v4'), id) : Promise.reject()).catch(() => loadFrom(dirOf(id, 'v3'), id));
+  const cargarNuevaPR = id => Promise.all([
+  fetch(`${dirOf(id, 'v4')}/${id}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  new Promise((ok, ko) => SRV_LISTO.then(() => new THREE.GLTFLoader().load('POLVO_GARAJE/' + fichasClubPR[id].archivo, ok, undefined, ko)))
+]).then(([meta, gltf]) => {
+  const f = fichasClubPR[id], goma = wheelShared().tyre; goma.computeBoundingBox();
+  const caja = new THREE.Box3().setFromObject(gltf.scene);
+  Object.assign(meta, f.meta, { id, clubPR: f.meta.id, subir: 0, largo: caja.max.z - caja.min.z, ancho: caja.max.x - caja.min.x,
+    anchoRueda: f.semiancho * RADIUS / (goma.boundingBox.max.x * f.meta.radio_rueda) });
+  return [meta, gltf];
+});
+const antiguoPR=id=>(THREE.DRACOLoader ? loadFrom(dirOf(id, 'v4'), id) : Promise.reject()).catch(() => loadFrom(dirOf(id, 'v3'), id));
+const nativoPR=id=>GARAJE_ON && Object.hasOwn(fichasClubPR,id) ? cargarNuevaPR(id).catch(e => { console.warn('Carrocería nueva', id, e); return antiguoPR(id); }) : antiguoPR(id);
   const one = id => (GARAJE_ON && id==='pleyas' ? fetch('POLVO_GARAJE/impera-pr.txt').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(c => cargarImperaPR(loader,{"id":"impreza","nombre":"Subaru Impreza 555 · Sainz","color":"#103a99","rims":"#d9aa48","rimStyle":"rally6","luces":["faro_impreza","piloto_impreza"],"ejes_z":[1.26,-1.26],"radio_rueda":0.332,"via":0.7325,"largo":4.339,"ancho":1.69,"alto":1.464,"subir":0,"fuente":"Superficies propias desde el calco GC8 Grupo A y fotografías de competición","autor":"Polvo Rally","triangulos":98103,"semivias_visuales":[0.7325,0.7275],"semianchos_neumatico":[0.102,0.102]},c)).catch(e=>{console.warn('Impera',e);return nativoPR(id)}) : nativoPR(id)).then(([meta, gltf]) => {
       const parts = [];
-      if(GARAJE_ON)cabinasPR.montar(THREE,id,gltf.scene);
+      if(GARAJE_ON)cabinasPR.montar(THREE,meta.clubPR||id,gltf.scene,!!meta.clubPR);
       gltf.scene.updateMatrixWorld(true);
       gltf.scene.traverse(o => { if (o.isMesh && !(id === 'pleyas' && o.material && o.material.name === 'BasePlateNumberLight1Mtl')) parts.push({ geo: o.geometry.clone().applyMatrix4(o.matrixWorld), mat: Array.isArray(o.material) ? o.material.map(matLigero) : matLigero(o.material) }); });   // el Kaiko Tifón trae una carcasa negra por debajo que asomaba como rayas negras por las juntas
       if (!parts.length) return;
       if (GARAJE_AJUSTE[id]) Object.assign(meta, GARAJE_AJUSTE[id]);
-      if (GARAJE_IDS.has(id) && id!=='calakit') { meta.ruedaEsc = 1.05; meta.radio_rueda = (meta.radio_rueda || RADIUS) * meta.ruedaEsc; }   // ruedas un pelín más grandes
+      if (GARAJE_IDS.has(id) && id!=='calakit' && !meta.clubPR) { meta.ruedaEsc = 1.05; meta.radio_rueda = (meta.radio_rueda || RADIUS) * meta.ruedaEsc; }   // ruedas un pelín más grandes
       MODEL_CACHE[id] = { meta, parts: splitLights(id === 'leonne360' && meta.variante !== 'Maxi' ? fixLeonneLights(parts) : parts, meta) };
-      if (GARAJE_IDS.has(id) && id!=='calakit') garajeAltura(id);   // el paso de rueda tapa un cacho del neumático, sin atravesarlo
+      if (GARAJE_IDS.has(id) && id!=='calakit' && !meta.clubPR) garajeAltura(id);   // el paso de rueda tapa un cacho del neumático, sin atravesarlo
       modelListeners.forEach(f => f(id));
       if (GARAJE_IDS.has(id) && id!=='calakit') cargaPR.accesorio('modelos_garaje_ruedas/' + id + '.glb', gl => {
         const R = ruedasDe(gl); if (!R) return; const D = R.D, T = R.T; meta.ejeY = (D.c.y + T.c.y) / 2;   // altura del buje en el modelo 3D
-        meta.ruedaD = D.g; meta.ruedaT = T.g; meta.ruedaCara = caraX(D.g); meta.via = (Math.abs(D.c.x) + Math.abs(T.c.x)) / 2; garajeAltura(id);   // vía de las ruedas diseñadas
+        meta.ruedaD = D.g; meta.ruedaT = T.g; meta.ruedaCara = caraX(D.g); meta.via = (Math.abs(D.c.x) + Math.abs(T.c.x)) / 2; if (!meta.clubPR) garajeAltura(id);   // vía de las ruedas diseñadas
         modelListeners.forEach(f => f(id));
       }, undefined, () => { });
       if (GARAJE_IDS.has(id) && RUEDA_VARIANTES[id]) RUEDA_VARIANTES[id].forEach(([k]) => { if (k) cargaPR.accesorio('modelos_garaje_ruedas/' + id + '_' + k + '.glb', gl => { const R = ruedasDe(gl); if (!R) return; (meta.ruedaVars = meta.ruedaVars || {})[k] = { d: R.D.g, t: R.T.g, cara: caraX(R.D.g) }; modelListeners.forEach(f => f(id)); }, undefined, () => { }); });
@@ -13558,9 +14119,9 @@ const loader = new THREE.GLTFLoader();
       }, undefined, () => { });
     }).catch(e => console.warn('modelo no cargado', id, e));
   const queue = order.slice(2);
-  const next = async () => { while(queue.length)await one(queue.shift()); };
+  const next = async () => { while(queue.length)await one(queue.shift()).catch(e => console.warn('Coche', e)); };
   pedirModeloPR.fn = id => { if (perezososPR.delete(id)) one(id); };
-  Promise.all([one(order[0]), order[1] && order[1] !== order[0] ? one(order[1]) : null]).then(() => Promise.all([next(),next()])).then(cargaPR.terminar);
+  Promise.all([one(order[0]).catch(e => console.warn('Coche', e)), order[1] && order[1] !== order[0] ? one(order[1]).catch(e => console.warn('Coche', e)) : null]).then(() => Promise.all([next(),next()])).then(cargaPR.terminar);
 })();
 
 const DEFAULT_CFG = { base3: 1, model: 'menorca', name: 'TÚ', number: '1', paint: '#12515e', finish: 'gloss', livery: 'tricolor', c1: '#e2a230', c2: '#c7322b', c3: '#efe6d2', rims: 'orig', rimStyle: 'orig', wing: 'big', lights: true, arches: true };
@@ -23017,7 +23578,7 @@ addEventListener('keydown', e => { if (state !== 'garage' || $('dealer').classLi
 { let x0 = null; const ov = $('dealer');   // en el móvil también se pasa deslizando el dedo
   ov.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   ov.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50 && !e.target.closest('button')) dealerPasa(dx < 0 ? 1 : -1); }); }
-if (GARAJE_ON) { $('dealerBtn').classList.remove('hidden'); $('dealerBtn').parentNode.classList.add('con3'); $('dealerCoins').textContent = monGet(); $('prtChip').hidden = false; $('prtChip').onclick = () => tiendaAbrir(true); setTimeout(()=>{if(ACC.tok)prtCargar();else reponerEquipoPR();},0); setInterval(() => { if (state !== 'race') prtCargar(); }, 60000); }   // tu saldo de PRT (lo dice el servidor)
+if (GARAJE_ON) { $('dealerBtn').classList.remove('hidden'); $('dealerBtn').parentNode.classList.add('con3'); $('dealerCoins').textContent = monGet(); $('prtChip').hidden = false; $('prtChip').onclick = () => tiendaAbrir(false); setTimeout(()=>{if(ACC.tok)prtCargar();else reponerEquipoPR();},0); setInterval(() => { if (state !== 'race') prtCargar(); }, 60000); }   // tu saldo de PRT (lo dice el servidor)
 
 function setupGrid() {
   let order = cars.slice();
@@ -23212,86 +23773,136 @@ function loadingShow(title,pista) {
   f.className = 'ld-fill'; void f.offsetWidth; f.className = 'ld-fill go';
   el.classList.remove('hidden', 'fade'); LOAD_T = performance.now();
 }
-// tutorial guiado (la primera vez): se oscurece y desenfoca todo menos la parte que se explica; se puede omitir con el botón de arriba a la izquierda
-const TUTO_ES = [
-  { t: 'BIENVENIDO', h: 'Polvo Rally', p: 'Un juego de rally: bajas tramos de montaña <b>contra el reloj</b>. Te enseñamos el menú en un momento.' },
-  { sel: '.wkrow2', t: 'TRAMO DE LA SEMANA', h: 'Un tramo nuevo cada lunes', p: 'Tócalo para correrlo. A la derecha tienes <b>los 5 más rápidos</b> de esta semana.' },
-  { sel: '#perm3', t: 'TRAMOS PERMANENTES', h: 'Tres tramos para siempre', p: 'Estos no cambian nunca y su <b>clasificación es permanente</b>: aquí se ve quién es el más rápido. Con <b>medallas</b> en ellos desbloqueas coches. Al correr persigues el fantasma del piloto que va justo por delante de ti.' },
-  { sel: '#onBtn', t: 'ONLINE', h: 'Contra gente de verdad', p: 'Carreras <b>en directo</b> contra otros pilotos. Entra en una sala pública o crea una privada y pasa el enlace a tus amigos.' },
-  { sel: '#garageBtn', t: 'TALLER', h: 'Tu coche, a tu gusto', p: 'Cambia de <b>modelo, color, llantas y decoración</b>. Cuando desbloquees un coche nuevo, te avisamos aquí.' },
-  { sel: '#accChip', t: 'INICIA SESIÓN', h: 'Que no se pierda nada', p: '<b>Inicia sesión para guardar tus tiempos</b>: sin sesión no entras en la clasificación. Y <b>para que los coches que consigas</b> queden en tu cuenta. Solo hace falta tu cuenta de Google.', login: true },
-  { keys: true, t: 'CONTROLES', h: 'Así se conduce', p: '' },
-  { t: '¡A CORRER!', h: 'Empieza por el tramo de la semana', p: 'En carrera, la <b>R</b> te devuelve a la pista si te sales.', end: true }
-];
-const TUTO_EN = [
-  { t: 'WELCOME', h: 'Polvo Rally', p: 'A rally game: you race down mountain stages <b>against the clock</b>. Let us show you the menu in a moment.' },
-  { sel: '.wkrow2', t: 'STAGE OF THE WEEK', h: 'A new stage every Monday', p: 'Tap it to race it. On the right you have <b>the 5 fastest</b> drivers this week.' },
-  { sel: '#perm3', t: 'PERMANENT STAGES', h: 'Three stages forever', p: 'These never change and their <b>leaderboard is permanent</b>: this is where you see who is fastest. Win <b>medals</b> on them to unlock cars. When you race, you chase the ghost of the driver just ahead of you.' },
-  { sel: '#onBtn', t: 'ONLINE', h: 'Against real people', p: '<b>Live</b> races against other drivers. Join a public room or create a private one and send the link to your friends.' },
-  { sel: '#garageBtn', t: 'GARAGE', h: 'Your car, your way', p: 'Change the <b>model, colour, rims and livery</b>. When you unlock a new car, we will tell you here.' },
-  { sel: '#accChip', t: 'SIGN IN', h: "Don't lose anything", p: '<b>Sign in to save your times</b>: without an account you are not on the leaderboard. It also keeps <b>the cars you unlock</b> in your account. All you need is your Google account.', login: true },
-  { keys: true, t: 'CONTROLS', h: 'How to drive', p: '' },
-  { t: "LET'S RACE!", h: 'Start with the stage of the week', p: 'While racing, <b>R</b> puts you back on the track if you go off.', end: true }
-];
-const TUTO_STEPS = LANG === 'en' ? TUTO_EN : TUTO_ES;
-function tutoShow() {
-  if(!calidadPopup.fin||edadChatPR.pendiente()||document.querySelector('dialog[open]')){setTimeout(()=>{if(state==='menu'&&!$('menu').classList.contains('hidden'))tutoShow()},500);return}
-  try { if (localStorage.getItem('prx_tuto2') === '1') return; } catch (_) { return; }
-  const box = $('tuto'), touchDev = matchMedia('(hover:none),(pointer:coarse)').matches;
-  const steps = TUTO_STEPS.filter(st => !(st.keys && touchDev)).filter(st => !(st.login && ACC.tok));
-  if (prMovil.matches) {
-    const sel = {'.wkrow2':'.mt-sem','#perm3':'.mt-perm','#onBtn':'.mt-on','#garageBtn':'.mt-tal'};
-    for(let i=0;i<steps.length;i++){
-      const s=steps[i];
-      if(sel[s.sel]) steps[i]={...s,sel:'#mTabs '+sel[s.sel]};
-      if(s.sel==='.wkrow2')steps[i].p=LANG==='en'?'Tap to see the route and the five fastest drivers.':'Toca para ver el recorrido y los cinco mejores tiempos.';
-      if(s.end)steps[i]={...s,p:LANG==='en'?'Tap the yellow flag to choose the weekly stage.':'Toca el botón amarillo para elegir el tramo de la semana.'};
+const tutoShow = (function instalarTutorialPR() {
+  const t=(es,en)=>LANG==='en'?en:es;
+  const cuadro=$('tuto'),siguiente=$('tutoNext'),atras=$('tutoBack'),omitir=$('tutoSkip');
+  const inicio=cuadro.querySelector('.tInicio'),mandos=cuadro.querySelector('.tMandos');
+  const paso=$('tutoPaso');
+  const repetir=document.createElement('button');
+  repetir.id='tutoReplay';
+  repetir.type='button';
+  repetir.hidden=true;
+  repetir.className='noi18n';
+  repetir.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg>'+t('Repetir tutorial','Replay tutorial');
+  $('setBack').before(repetir);
+  $('tutoTitulo').querySelector('span').textContent=t('Tu primer','Your first');
+  $('tutoTitulo').querySelector('em').textContent=t('Tramo','Stage');
+  $('tutoResumen').textContent=t('Corre contra el reloj. Repite el tramo semanal tantas veces como quieras.','Race the clock. Try the weekly stage as many times as you like.');
+  $('tutoControles').querySelector('span').textContent=t('Controles','Controls');
+  omitir.querySelector('span').textContent=t('Omitir','Skip');
+  atras.querySelector('span').textContent=t('Atrás','Back');
+  let segundo=false,visto=false,espera,volver;
+  function enSala(){
+    return !!(NET.ws||NET.inRace||NET.watch||document.body.classList.contains('ensala')||new URLSearchParams(location.search).get('sala'));
+  }
+  function enMenu(){
+    return state==='menu'&&!$('menu').classList.contains('hidden')&&!enSala();
+  }
+  function controles(){
+    const mando=PAD_MANUAL||padHay(),tactil=isTouch&&TOUCH_ON&&!mando;
+    cuadro.dataset.dispositivo=mando?'mando':tactil?'tactil':'teclado';
+    mandos.querySelector('small').textContent=mando?t('Mando','Controller'):tactil?t('Táctil','Touch'):t('Teclado','Keyboard');
+    const lista=mandos.querySelector('dl');
+    lista.replaceChildren();
+    const pad=accion=>{
+      const nombre=padNombre(accion);
+      return LANG==='en'?nombre.replace('STICK IZQ.','L STICK').replace('STICK DER.','R STICK')
+        .replace('CRUCETA','D-PAD').replace('BOTÓN','BUTTON').replace('EJE','AXIS'):nombre;
+    };
+    const fila=(clase,accion,teclado,movil,asignacion)=>{
+      const linea=document.createElement('div'),nombre=document.createElement('dt'),grupo=document.createElement('dd');
+      linea.className=clase;
+      nombre.textContent=accion;
+      const teclas=mando?asignacion.map(pad):tactil?movil:teclado;
+      for(const tecla of teclas){
+        if(tecla==='/'){grupo.append(t('o','or'));continue}
+        const k=document.createElement('kbd');
+        k.textContent=tecla;
+        if(['↑','↓','←','→'].includes(tecla))k.className='tDireccion';
+        grupo.append(k);
+      }
+      linea.append(nombre,grupo);
+      lista.append(linea);
+    };
+    fila('tGas',t('Acelerar','Accelerate'),['W','/','↑'],['GAS'],['gas']);
+    fila('tGiro',t('Girar','Steer'),['A','D','/','←','→'],['←','→'],['dir']);
+    fila('tFreno',t('Frenar','Brake'),['S','/','↓'],[t('FRENO','BRAKE')],['freno']);
+    fila('tMano',t('Freno de mano','Handbrake'),[t('ESPACIO','SPACE')],[t('MANO','HANDBRAKE')],['mano','mano2']);
+    fila('tPista',t('Volver a pista','Back on track'),['R'],['R'],['recolocar']);
+  }
+  function mostrarPaso(dos){
+    segundo=dos;
+    cuadro.dataset.paso=dos?'2':'1';
+    inicio.hidden=dos;
+    mandos.hidden=atras.hidden=!dos;
+    if(dos)controles();
+    cuadro.setAttribute('aria-labelledby',dos?'tutoControles':'tutoTitulo');
+    cuadro.setAttribute('aria-describedby',dos?'tutoPaso':'tutoPaso tutoResumen');
+    paso.querySelector('b').textContent=dos?'02':'01';
+    paso.setAttribute('aria-label',dos?t('Paso 2 de 2. Controles','Step 2 of 2. Controls'):t('Paso 1 de 2. Tu primer tramo','Step 1 of 2. Your first stage'));
+    siguiente.querySelector('span').textContent=dos?t('Ver tramo semanal','View weekly stage'):t('Ver controles','View controls');
+    cuadro.querySelector('.tVista').scrollTop=0;
+    if(cuadro.open)siguiente.focus({preventScroll:true});
+  }
+  function terminar(abrir){
+    if(!cuadro.open)return;
+    cuadro.close();
+    cuadro.classList.add('hidden');
+    visto=true;
+    try{localStorage.setItem('prx_tuto2','1')}catch{}
+    if(!enMenu())return;
+    if(abrir){
+      selMode='weekly';
+      openStage();
+      $('stGo').focus({preventScroll:true});
+    }else{
+      (volver?.isConnected&&volver!==document.body?volver:$('setBtn')).focus({preventScroll:true});
     }
   }
-  const Z = { t: box.querySelector('.tz.t'), b: box.querySelector('.tz.b'), l: box.querySelector('.tz.l'), r: box.querySelector('.tz.rr') }, ring = box.querySelector('.tring'), tb = box.querySelector('.tbox');
-  let k = 0;
-  const dots = box.querySelector('.tdots'); dots.innerHTML = steps.map(() => '<i></i>').join('');
-  const place = () => {
-    const st = steps[k], el = st.sel ? document.querySelector(st.sel) : null, W = innerWidth, H = innerHeight;
-    box.style.setProperty('--tb', (2 + k * 0.7).toFixed(1) + 'px');   // cada paso, el fondo un poco más borroso
-    let x0 = W / 2, y0 = H / 2, x1 = W / 2, y1 = H / 2;
-    if (el && el.getClientRects().length) { const rc = el.getBoundingClientRect(), p = 8; x0 = Math.max(0, rc.left - p); y0 = Math.max(0, rc.top - p); x1 = Math.min(W, rc.right + p); y1 = Math.min(H, rc.bottom + p); }
-    const sp = el && x1 > x0;
-    Object.assign(Z.t.style, { left: '0px', top: '0px', width: W + 'px', height: (sp ? y0 : H) + 'px' });
-    Object.assign(Z.b.style, { left: '0px', top: (sp ? y1 : H) + 'px', width: W + 'px', height: (sp ? H - y1 : 0) + 'px' });
-    Object.assign(Z.l.style, { left: '0px', top: (sp ? y0 : 0) + 'px', width: (sp ? x0 : 0) + 'px', height: (sp ? y1 - y0 : 0) + 'px' });
-    Object.assign(Z.r.style, { left: (sp ? x1 : W) + 'px', top: (sp ? y0 : 0) + 'px', width: (sp ? W - x1 : 0) + 'px', height: (sp ? y1 - y0 : 0) + 'px' });
-    Object.assign(ring.style, sp ? { display: 'block', left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' } : { display: 'none' });
-    const bw = tb.offsetWidth, bh = tb.offsetHeight;
-    let bx = W / 2 - bw / 2, by = H / 2 - bh / 2;
-    if (sp) {
-      bx = Math.min(Math.max(12, (x0 + x1) / 2 - bw / 2), W - bw - 12);
-      if (H - y1 > bh + 16) by = y1 + 12; else if (y0 > bh + 16) by = y0 - bh - 12;
-      else if (W - x1 > bw + 16) { bx = x1 + 12; by = Math.min(Math.max(12, (y0 + y1) / 2 - bh / 2), H - bh - 12); }
-      else if (x0 > bw + 16) { bx = x0 - bw - 12; by = Math.min(Math.max(12, (y0 + y1) / 2 - bh / 2), H - bh - 12); }
-      else by = H - bh - 12;
+  function mostrar(repeticion=false){
+    if(cuadro.open||!enMenu())return;
+    if(!repeticion){
+      if(visto)return;
+      try{if(localStorage.getItem('prx_tuto2')==='1')return}catch{}
     }
-    tb.style.left = bx + 'px'; tb.style.top = by + 'px';
+    clearTimeout(espera);
+    if(document.hidden||!matchMedia('(orientation:landscape)').matches||!$('loadScreen').classList.contains('hidden')||
+       !calidadPopup.fin||calidadPopup.cookies||edadChatPR.pendiente()||
+       document.querySelector('#ckBar:not(.hidden),#ckInfo:not(.hidden),#novPop:not([hidden]),.overlay:not(#menu):not(.hidden),.qsug,.rwd,dialog[open],#tiendaPop.on,#tiendaPop:not(.tiendafull),input:focus,textarea:focus,select:focus,[contenteditable=true]:focus')){
+      espera=setTimeout(()=>mostrar(repeticion),400);
+      return;
+    }
+    volver=repeticion?$('setBtn'):document.activeElement;
+    mostrarPaso(false);
+    cuadro.classList.remove('hidden');
+    cuadro.showModal();
+  }
+  $('setBtn').addEventListener('click',()=>{repetir.hidden=state!=='menu'||enSala()});
+  $('pauseSetBtn').addEventListener('click',()=>{repetir.hidden=true});
+  repetir.onclick=()=>{
+    if(repetir.hidden||setFrom!=='menu'||state!=='menu'||enSala())return;
+    $('setBack').click();
+    mostrar(true);
   };
-  const show = () => {
-    const st = steps[k], el = st.sel ? document.querySelector(st.sel) : null;
-    const step = box.querySelector('.tstep'); step.style.animation = 'none'; void step.offsetWidth; step.style.animation = '';
-    box.querySelector('.tico').textContent = st.t; box.querySelector('h3').textContent = st.h; box.querySelector('p').innerHTML = st.p;
-    box.querySelector('.tkeys').innerHTML = st.keys && LANG === 'en' ? '<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · drive</span><span><kbd class="w">SPACE</kbd> handbrake (for the hairpins)</span><span><kbd class="w">CTRL</kbd> wheelie / nose up</span><span><kbd class="w">SHIFT</kbd> nose down</span><span><kbd>F</kbd> hide or show the ghost · <kbd>R</kbd> back to the track</span>' : st.keys ? '<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas · conducir</span><span><kbd class="w">ESPACIO</kbd> freno de mano (para las horquillas)</span><span><kbd class="w">CTRL</kbd> caballito / morro arriba</span><span><kbd class="w">SHIFT</kbd> morro abajo</span><span><kbd>F</kbd> quitar o poner el fantasma · <kbd>R</kbd> volver a la pista</span>' : '';
-    dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === k));
-    $('tutoNext').textContent = LANG === 'en' ? (st.end ? 'START!' : st.login ? 'GOT IT' : 'NEXT') : (st.end ? '¡EMPEZAR!' : st.login ? 'ENTENDIDO' : 'SIGUIENTE');
-    $('tutoBack').textContent = LANG === 'en' ? 'BACK' : 'ATRÁS'; $('tutoSkip').textContent = LANG === 'en' ? 'SKIP' : 'OMITIR';
-    $('tutoBack').style.visibility = k ? 'visible' : 'hidden';
-    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    place(); setTimeout(place, 380);
-  };
-  const close = () => { box.classList.add('hidden'); removeEventListener('resize', place); try { localStorage.setItem('prx_tuto2', '1'); } catch (_) { } };
-  $('tutoNext').onclick = () => { if (k < steps.length - 1) { k++; show(); } else close(); };
-  $('tutoBack').onclick = () => { if (k > 0) { k--; show(); } };
-  $('tutoSkip').onclick = close;
-  addEventListener('resize', place);
-  box.classList.remove('hidden'); show();
-}
+  omitir.onclick=()=>terminar(false);
+  siguiente.onclick=()=>segundo?terminar(true):mostrarPaso(true);
+  atras.onclick=()=>mostrarPaso(false);
+  cuadro.oncancel=e=>{e.preventDefault();terminar(false)};
+  cuadro.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.repeat&&['Enter',' ','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();return}
+    if(e.key==='Escape'){e.preventDefault();terminar(false)}
+    if(e.key==='ArrowRight'&&!segundo){e.preventDefault();mostrarPaso(true)}
+    if(e.key==='ArrowLeft'&&segundo){e.preventDefault();mostrarPaso(false)}
+  });
+  // El juego descarta toques dobles para evitar el zoom. Aquí los botones
+  // nativos ya usan touch-action:manipulation y deben responder a cada toque.
+  cuadro.addEventListener('touchend',e=>e.stopPropagation());
+  for(const cambio of ['gamepadconnected','gamepaddisconnected']){
+    addEventListener(cambio,()=>{if(cuadro.open&&segundo)controles()});
+  }
+  return mostrar;
+})();
 // cookies: se pregunta una vez; con "solo necesarias" no se carga Google hasta que el jugador quiera iniciar sesión
 const CK = { get: () => { try { return localStorage.getItem('prx_ck2') || ''; } catch (_) { return 'ok'; } }, set: v => { try { localStorage.setItem('prx_ck2', v); } catch (_) { } $('ckBar').classList.add('hidden'); $('ckInfo').classList.add('hidden'); } };
 $('ckOk').onclick = $('ckInfoOk').onclick = () => CK.set('ok');
@@ -24974,7 +25585,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '12150de3325f';
+const BUILD = '07d222d842fb';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)
@@ -28387,7 +28998,7 @@ if(GARAJE_ON && PRT_ON) detenerInicioPR = rotarPortadasPR($('loadScreen'));
 setTimeout(() => { try { if (playerCfg.model && !isUnlocked(playerCfg.model)) { playerCfg.model = 'menorca'; localStorage.setItem(nsk('prx_car'), JSON.stringify(playerCfg)); player.setLook(playerCfg); } } catch (_) { } }, 0);
 { let mine = 'menorca'; try { const c = JSON.parse(localStorage.getItem(nsk('prx_car')) || 'null'); if (c && c.model) mine = c.model; } catch (_) { }
   // se espera a tener TODOS los coches (o 12 s como mucho) y se preparan los materiales antes de quitar la pantalla: así no hay parones justo después de cargar
-  const want = CAR_MODELS.filter(m => m[0] && !GARAJE_IDS.has(m[0])).length;
+  const want = CAR_MODELS.filter(m => m[0] && !pedirModeloPR.fuera?.has(m[0])).length;
   const t0 = performance.now(), iv = setInterval(() => { const n = Object.keys(MODEL_CACHE).length; $('ldFill').style.setProperty('--p', n / want); if (n >= want || performance.now() - t0 > 12000) { clearInterval(iv); $('ldTitle').textContent = trText('Preparando el garaje'); setTimeout(() => { bootHeavy(); warmUp(); loadingHide(); instalarTiendaPR({"packs":true,"colaborador":true,"integrada":true,"version":"pr-pagos-4-499-999-1999-4999-399","ruta":"/tienda_prt/tienda-prt.js?v=pr-pagos-4-499-999-1999-4999-399"}); }, 30); } }, 120); }
 loadTrack(DEFAULT_TRACKS[0]);
 champ = { round: 0, order: [0], pts: null };
@@ -29296,9 +29907,12 @@ function taller(datos,coche,seccion=''){
       const {tipo,id}=e.data;
       if(carga?.(e.data))return;
       if(tipo==='pr:salir'){cerrar();return;}
-      if(tipo==='pr:tienda'){tiendaAbrir.alCerrar=actualizarSaldo;tiendaAbrir();return;}
       if(state!=='menu'){cerrar();return;}
-      if(avisosGarajePR(marco,e,equivalencias))return;
+      if(tipo==='pr:abrirColaborador'){
+    if(listo&&modal.open&&!porId('tiendaPop')?.shadowRoot?.querySelector('dialog[open]')){tiendaAbrir.alCerrar=actualizarSaldo;tiendaAbrir(false);}
+    return;
+  }
+  if(avisosGarajePR(marco,e,equivalencias))return;
       if(tipo==='pr:pedirObjetivos'){marco.contentWindow.postMessage({tipo:'pr:objetivos',tramos:objetivosGarajePR()},origen);return;}
       if(tipo==='pr:reto'&&Number.isInteger(e.data.indice)&&STAGES[e.data.indice]){cerrar();abrirObjetivoPR(e.data.indice);return;}
       if(tipo==='pr:inventario'){

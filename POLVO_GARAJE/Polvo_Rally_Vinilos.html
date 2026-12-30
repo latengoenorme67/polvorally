@@ -5124,11 +5124,11 @@ const miniaturasClubPR=miniaturasVisorPR();
  let inventarioMostrado='';
  function actualizarComprados(){
   if(!actual||modal.hidden)return;
-  if(inventarioMostrado!==cuenta.vinilos.join('|'))pintarCatalogo()
+  if(inventarioMostrado!==cuenta.vinilos.join('|')+JSON.stringify(cuenta.preciosVinilosPR))pintarCatalogo()
  }
  function pintarCatalogo(){
   const rev=++generacion,t=normal(search.value),c=actual;
-  inventarioMostrado=cuenta.vinilos.join('|');
+  inventarioMostrado=cuenta.vinilos.join('|')+JSON.stringify(cuenta.preciosVinilosPR);
   const propios=estilos.filter(propio).length;
   $('totalTuyos').textContent=propios;
   $('deFabrica').hidden=tuyos()&&!propio(porClave.get(originalTramo(c)));
@@ -5145,7 +5145,7 @@ const miniaturasClubPR=miniaturasVisorPR();
    strong.append(sw,v.nombre);
    sm.textContent=(t||tuyos()?grupos[v.grupo]+' · ':'')+v.nota;
    b.setAttribute('aria-pressed',String(puesto(c)&&elegido(c)===v));
-   const precio=document.createElement('span');precio.className='vinPrecio';precio.textContent='Probar';
+   const precio=document.createElement('span');precio.className='vinPrecio';precio.textContent=propio(v)?'Tuyo':cuenta?.preciosVinilosPR?.[v.codigo]?cuenta.preciosVinilosPR[v.codigo]+' PRT':'Probar';
    b.setAttribute('aria-label',v.nombre+' · '+grupos[v.grupo]+' · '+v.nota+' · '+precio.textContent);
    b.dataset.clave=v.key;b.append(ca,strong,sm);
    if(!tuyos())b.append(precio);else b.className='vinPropio';
@@ -5232,7 +5232,7 @@ const miniaturasClubPR=miniaturasVisorPR();
   return c.deco
  }
  actualizar();
- return {mostrar,material,abrir,actualizar,actualizarComprados,miniaturasClubPR,finComparacion(){comparando=false;actualizar()},actual:()=>actual&&puesto(actual)?elegido(actual):null,alCambiar(fn){notificar=fn},contexto(taller,datos,pintura){enTaller=taller;cuenta=datos;colorCoche=pintura}}
+ return {mostrar,material,abrir,actualizar,actualizarComprados,miniaturasClubPR,finComparacion(){comparando=false;actualizar()},actual:()=>actual&&puesto(actual)?elegido(actual):null,alCambiar(fn){notificar=fn},traducir(config){for(const c of Object.values(config||{})){if(c.viniloCodigo===undefined||c.vinilo)continue;const e=estilos.find(x=>x.codigo===c.viniloCodigo);if(e)c.vinilo=e.key}},contexto(taller,datos,pintura){enTaller=taller;cuenta=datos;colorCoche=pintura}}
 }
 
 
@@ -6131,7 +6131,7 @@ function acabadosTaller(T,cambiar,escoger,solicitar){
  const hex=$('hexChapa'),pigmento=$('tonoChapa'),mod=$('catalogoRuedas');
  let coche=null,elegida='serie',opciones=[],colorAro='orig',actual='',editor=null,claveCatalogo='',inventario=null,soloDisenos=false;
  const coste=t=>t.donante&&!tieneDiseno(inventario,t.id);
- const sePuede=t=>t.donante?compatible(coche,t):inventario.llantas?.[t.id==='serie'?'orig':t.id]===true||precioLlantaPR(inventario,t.id)>0;
+ const sePuede=t=>t.donante?!!coche:inventario.llantas?.[t.id==='serie'?'orig':t.id]===true||precioLlantaPR(inventario,t.id)>0;
  function paleta(id,lista,clave){
    const el=$(id);
    for(const [color,texto] of lista){
@@ -6243,7 +6243,7 @@ function acabadosTaller(T,cambiar,escoger,solicitar){
      b.title='Ver llantas '+nombre+' en el '+c.modelo;
      if(t.donante&&!incluida){
        const meta=document.createElement('small');
-       meta.textContent=paquete?'En tu paquete':'Paquete · '+inventario.precioRuedas+' PRT';
+       meta.textContent=paquete?'Tuyas':inventario.precioRuedas+' PRT';
        b.title+=paquete?' · Paquete en propiedad':' · Opcionales, se compran en el taller';
        b.append(meta)
      }
@@ -6293,7 +6293,7 @@ function acabadosTaller(T,cambiar,escoger,solicitar){
       if(t.donante){
        const meta=document.createElement('small'),incluida=coche.nativo.disenoIncluido;
        meta.className=coste(t)?'precioDiseno':'disenoPropio';
-       rotularPRT(meta,coste(t)?'Paquete · '+inventario.precioRuedas+' PRT':incluida?'Incluidas':'Tuyas');
+       rotularPRT(meta,coste(t)?inventario.precioRuedas+' PRT':incluida?'Incluidas':'Tuyas');
        b.title=coste(t)?'Ver el paquete de ruedas de diseño en el taller':'Ruedas de diseño del '+coche.name;
        b.append(meta)
       }
@@ -6376,7 +6376,7 @@ function acabadosTaller(T,cambiar,escoger,solicitar){
    $('notaRuedas').hidden=gomas||(!precio&&!coste(t));
    if(precio)rotularPRT($('notaRuedas'),'Vista previa · '+precio+' PRT para todos tus coches');
    else
-   rotularPRT($('notaRuedas'),'Paquete de ruedas de diseño · '+inventario.precioRuedas+' PRT');
+   rotularPRT($('notaRuedas'),'Rueda de diseño · '+inventario.precioRuedas+' PRT');
    $('aroAnt').setAttribute('aria-label',gomas?'Neumático anterior':'Llanta anterior');
    $('aroSig').setAttribute('aria-label',gomas?'Neumático siguiente':'Llanta siguiente');
    $('verLlantas').title=gomas?'Ver neumáticos':'Ver todas las llantas';
@@ -6396,7 +6396,7 @@ function acabadosTaller(T,cambiar,escoger,solicitar){
    if(c!==coche||apartado!=='ruedas'||solo)gomas=false;
    if(c!==coche||rueda!==elegida||apartado!=='ruedas'||(ex?.colorLlanta||'orig')!==colorAro)pruebaAro=null;
    coche=c;inventario=cuenta;soloDisenos=solo;
-   opciones=estilosRueda.filter(t=>t.donante?compatible(c,t):!soloDisenos&&Object.hasOwn(cuenta.llantas,t.id==='serie'?'orig':t.id));
+   opciones=estilosRueda.filter(t=>t.donante?true:!soloDisenos&&Object.hasOwn(cuenta.llantas,t.id==='serie'?'orig':t.id));
    if(!c){
     if(soloDisenos&&!mod.hidden){colorAro='orig';elegida='';panelFlancos()}
     return
@@ -6539,7 +6539,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    $('lateral').hidden=!desplegado;
    document.body.classList.toggle('conOpciones',!!desplegado);
    if(desplegado){
-     $('titOpciones').textContent=soloDisenos?'De diseño':titulos[apartado]+(['vinilos','parasoles'].includes(apartado)?' · Vista previa':'');
+     $('titOpciones').textContent=soloDisenos?'De diseño':titulos[apartado]+(['parasoles'].includes(apartado)?' · Vista previa':'');
      $('lateral').dataset.apartado=apartado;
    }
    $('catalogo').hidden=!desplegado||apartado!=='vinilos';
@@ -6569,7 +6569,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    if(modo)marcarSaldoPR(boton,0,cuenta.saldo);
    boton.title='';
    if(!modo){
-     if(existe?.disponible&&Number.isFinite(existe.precio))rotularPRT(boton,'Ver compra · '+existe.precio+' PRT');
+     if(existe?.disponible&&Number.isFinite(existe.precio))rotularPRT(boton,'Comprar · '+existe.precio+' PRT');
      else {boton.textContent='No disponible';boton.disabled=true;boton.title=existe?.motivo||''}
      marcarSaldoPR(boton,boton.disabled||propio(cliente)?0:existe?.precio??cliente.precio,cuenta.saldo);
      return
@@ -6583,15 +6583,25 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    const destino=seccionPendiente(anterior);
    const guardar=$('guardarKit');
    guardar.hidden=!destino;
-   guardar.title='Confirma este cambio en el taller del juego';
+   guardar.title='Guardar este cambio en tu coche';
    const paquete=destino==='ruedas'&&modeloDiseno(rueda)&&!tieneDiseno(cuenta,rueda);
    const precio=destino==='ruedas'&&precioLlantaPR(cuenta,rueda);
    if(precio){
-     guardar.title='Abre el taller para confirmar la compra de las llantas';
-     rotularPRT(guardar,'Ver compra · '+precio+' PRT')
-   }else rotularPRT(guardar,paquete?'Ver paquete · '+cuenta.precioRuedas+' PRT':'Abrir en el juego');
+     guardar.title='Comprar estas llantas';
+     rotularPRT(guardar,'Comprar · '+precio+' PRT')
+   }else rotularPRT(guardar,paquete?'Comprar · '+cuenta.precioRuedas+' PRT':'Guardar');
    if(apartado==='club')$('guardarKit').hidden=true;
-   marcarSaldoPR($('guardarKit'),$('guardarKit').hidden?0:precio||(paquete?cuenta.precioRuedas:0),cuenta.saldo);
+   let precioVin=0;
+   if(apartado==='vinilos'){
+     const v=tunear.actual(),cod=v?.codigo||'';
+     const cambia=v?.grupo!=='club'&&cod!==(cuenta.config[cliente.id]?.viniloCodigo||'');
+     precioVin=cambia&&cod&&!cuenta.vinilos.includes(cod)?cuenta.preciosVinilosPR?.[cod]||0:0;
+     guardar.hidden=!cambia||(!!cod&&!cuenta.vinilos.includes(cod)&&!precioVin);
+     guardar.title=precioVin?'Comprar este vinilo para todos tus coches':'Guardar el vinilo en tu coche';
+     if(precioVin)rotularPRT(guardar,'Comprar vinilo · '+precioVin+' PRT');
+     else guardar.textContent=cod?'Poner vinilo':'Quitar vinilo';
+   }
+   marcarSaldoPR($('guardarKit'),$('guardarKit').hidden?0:precioVin||precio||(paquete?cuenta.precioRuedas:0),cuenta.saldo);
    if(destino==='parasoles'){guardar.textContent=extras.parasol==='founderS1'?'Equipar FOUNDER S1':'Quitar FOUNDER S1';guardar.title='Guardar el parasol en este coche';}
    for(const el of $('franjas').children)el.setAttribute('aria-pressed',String(el.dataset.estilo===extras.parasol));
  }
@@ -6606,7 +6616,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    if(pendientes.includes('ruedas')&&(precioLlantaPR(cuenta,rueda)||(modeloDiseno(rueda)&&!tieneDiseno(cuenta,rueda))))return 'ruedas';
    return pendientes.includes(ultimaAccion)?ultimaAccion:pendientes[0]||''
  }
- $('saldo').onclick=()=>aviso(Number.isInteger(cuenta.saldo)?'Saldo de tu cuenta de Polvo Rally':'Saldo de cuenta no disponible');
+ $('saldo').onclick=()=>parent.postMessage({tipo:'pr:tienda'},location.origin);
  $('usar').onclick=()=>{
    if(faltaSaldoPR($('usar'),aviso))return;
     if(!modo&&esPremioPR(cliente)){
@@ -6627,10 +6637,16 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
  $('guardarKit').onclick=()=>{
    if(faltaSaldoPR($('guardarKit'),aviso))return;
    if(!tallerActivo())return;
+   if(apartado==='vinilos'){
+     const v=tunear.actual(),cod=v?.codigo||'';
+     if(v?.grupo==='club'||cod===(cuenta.config[cliente.id]?.viniloCodigo||''))return;
+     parent.postMessage({tipo:cod&&!cuenta.vinilos.includes(cod)?'pr:comprarVinilo':'pr:vinilo',id:cliente.id,codigo:cod,colorCoche:esTono(extras.color)?extras.color:pinturaSerie[cliente.id]},location.origin);
+     return;
+   }
    const seccion=seccionPendiente(kit(cliente));
    if(!seccion)return;
    if(seccion==='parasoles'){parent.postMessage({tipo:'pr:clubPieza',id:cliente.id,pieza:'parasol',valor:extras.parasol==='founderS1'?'ponerS1':'quitarS1'},location.origin);return;}
-   puente.taller({id:cliente.id,seccion,rueda,ruedas:modeloDiseno(rueda),color:extras.color,
+   puente.taller({id:cliente.id,seccion,rueda,ruedas:modeloDiseno(rueda),color:extras.color,colorCoche:esTono(extras.color)?extras.color:pinturaSerie[cliente.id],
      colorLlanta:extras.colorLlanta,rampa:extras.rampa,defensa:extras.defensa})
  };
  function elegirExtra(k,valor){
@@ -6736,6 +6752,9 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    cuenta.coches=Object.keys(inventario.coches).filter(k=>inventario.coches[k].propio);
    cuenta.config=inventario.config||{};
    if(modo&&cliente&&apartado==='club'){rueda=kit(cliente).rueda;iniciarExtras();tunear.mostrar(cliente)}
+   cuenta.vinilos=inventario.vinilos||[];
+   cuenta.preciosVinilosPR=inventario.preciosVinilosPR||{};
+   tunear.traducir(cuenta.config);
    cuenta.llantas=inventario.llantas||{};
    cuenta.preciosLlantasPR=inventario.preciosLlantasPR||{};
    cuenta.disenos=(inventario.disenos||[]).filter(modeloDiseno);
@@ -6743,9 +6762,18 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    cuenta.activo=inventario.activo||null;
    cuenta.ruedas=!!inventario.ruedas;
    cuenta.saldo=inventario.saldo;
+   const pieza=inventario.entregaPR;
+   if(pieza?.tipo&&cliente?.id===pieza.id)queueMicrotask(()=>celebrar(pieza));
    if(primera){primera=false;panel();return}
    if(prev!==cuenta.coches.join(',')){
-     queueMicrotask(()=>{if(!modo&&cliente&&propio(cliente))irTaller(cliente);else volver(modo,false)})
+     const car=cliente,alta=inventario.entregaPR;
+    const entrega=car&&alta?.id===car.id&&alta.precio===car.precio&&propio(car);
+    queueMicrotask(()=>{
+      if(!modo&&cliente===car&&car&&propio(car)){
+        irTaller(car,!!entrega);
+        if(entrega)celebrar({...presentacion(car),precio:alta.precio});
+      }else volver(modo,false);
+    })
    }else{
      if(anterior!==cuenta.activo&&modo&&cliente){rueda=kit(cliente).rueda;iniciarExtras()}
      if(inventario.sinSaldoPR===cliente?.id&&cliente){panel();faltaSaldoPR($(modo?'guardarKit':'usar'),aviso);solicitar();return}

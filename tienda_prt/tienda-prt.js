@@ -211,7 +211,8 @@ function pagoStripePR(sku) {
     $('.cerrar').onclick=salir;$('.atras').onclick=salir;$('.cuenta').onclick=cuenta;$('.ayuda').onclick=info;
     $('.inicio').onclick=()=>{
       const gestionar=!!venta?.portal;
-      if(!gestionar&&(!venta?.colaborador||opciones.colaborador?.())){vista('packs');$('.pack').focus();return}
+      if(!gestionar&&opciones.colaborador?.()){vista('packs');$('.pack').focus();return}
+      if(!gestionar&&!venta?.colaborador){modal('<h2 id="dTit">Colaborador</h2><p>'+(opciones.aviso||'No se ha podido preparar el pago. Cierra la tienda y vuelve a abrirla.')+'</p><button data-fin class="principal">Entendido</button>');return}
       const detalle=gestionar?'Consulta tu suscripción, actualiza el método de pago o cancela la renovación.':'3,99 € al mes, '+impuestosPR+'. Recibes 500 PRT por cada mensualidad pagada. La suscripción se renueva cada mes hasta que la canceles en Stripe.';
       modal('<h2 id="dTit">'+(gestionar?'Gestionar suscripción':'Colaborador')+'</h2><p>'+detalle+'</p>'+accionesStripe);
       pagoStripePR(gestionar?'portal':'colaborador');

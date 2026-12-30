@@ -125,7 +125,7 @@ function pagoStripePR(sku) {
         venta?.acceso&&venta.suscripcion===null?'No se pudo consultar la suscripción. Vuelve a abrir la tienda.':
         socio&&venta?.suscripcion===false?'Acceso gratuito de Colaborador. Sin renovación automática.':
         socio?'Ya eres colaborador.':alta?'Renovación mensual. Cancela cuando quieras desde Stripe.':opciones.aviso||'Próximamente en Polvo Rally';
-      $('.inicio').textContent=venta?.portal?'Gestionar suscripción':alta?'Suscribirme por 3,99 € al mes':'Ver packs de PRT';
+      $('.inicio').textContent=venta?.portal?'Gestionar suscripción':alta?'3,99 € al mes':'Ver packs de PRT';
     }
         const actualizar=()=>{
       if(venta&&!opciones.vigente()){if(panel.open)panel.close();salir();return;}

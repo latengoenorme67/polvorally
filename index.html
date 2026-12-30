@@ -14068,8 +14068,8 @@ const loader = new THREE.GLTFLoader();
   const flotaIdsPR = new Set(["calakit","citrinak4","leonne360"]);
   let flotaPR = null; const flotaDatosPR = () => flotaPR ??= fetch('POLVO_GARAJE/flota-pr.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const loadFrom = (dir, id) => GARAJE_ON && flotaIdsPR.has(id) ? flotaDatosPR().then(fl => cargarCarroceriaPR(loader, fl[id])) : Promise.all([
-    fetch(`${dir}/${id}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    cargaPR.glb(`${dir}/${id}.glb`)
+    fetch(`${dir}/${id}.json${id === 'citrinaxenia' ? '?c=2' : ''}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    cargaPR.glb(`${dir}/${id}.glb${id === 'citrinaxenia' ? '?c=2' : ''}`)
   ]);
   // primero tu coche y el de serie; el resto después, de dos en dos, para que el juego esté listo cuanto antes
   let mine = 'menorca'; try { const c = JSON.parse(localStorage.getItem(nsk('prx_car')) || 'null'); if (c && c.model) mine = c.model; } catch (_) { }
@@ -25554,7 +25554,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = 'd1da426bbf10';
+const BUILD = '18f71c9ea864';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

@@ -12882,8 +12882,13 @@ function medalPoints() {   // medalla (nueva) de cada uno de los 3 tramos fijos
 const newCarsGet = () => { try { return JSON.parse(localStorage.getItem(nsk('prx_newcars')) || '[]'); } catch (_) { return []; } };
 const newCarsSet = a => { try { localStorage.setItem(nsk('prx_newcars'), JSON.stringify(a)); } catch (_) { } };
 function garBadge() { const b = $('garBadge'); if (!b) return; const n = newCarsGet().filter(id => isUnlocked(id)).length; b.textContent = n === 1 ? '1 COCHE NUEVO' : n + ' COCHES NUEVOS'; b.classList.toggle('hidden', !n); }
-const isUnlocked = id => id==='menorca' || (GARAJE_IDS.has(id) ? dealerOwned(id) :
-    !!(PRTS.uid && ACC.tok && ACC.uid===PRTS.uid && PRTS.medallasUid===PRTS.uid && PRTS.desbloqueadosPR?.includes(id) && Object.hasOwn(UNLOCK,id)));
+const isUnlocked = (id, st) => {
+  if (GARAJE_IDS.has(id)) return dealerOwned(id);
+  const u = UNLOCK[id]; if (!u) return true;
+  if (PRTS.uid && ACC.tok && ACC.uid===PRTS.uid && PRTS.medallasUid===PRTS.uid && PRTS.desbloqueadosPR?.includes(id)) return true;
+  st = st || medalPoints();
+  return MRANK(st[u[0]]) >= MRANK(u[1]);
+};
 const unlockTxt = id => { if (GARAJE_IDS.has(id)) return 'comprarlo en el concesionario (' + DEAL_PRICE[id] + ' PRT)'; const u = UNLOCK[id]; return u ? u[1][0].toUpperCase() + u[1].slice(1) + ' en ' + (u[0] < 0 ? 'los 3 tramos' : STAGES[u[0]].name) : ''; };
 const ICO = {
   lock: '<svg class="ico" viewBox="0 0 16 16"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2.5" y="7" width="11" height="8" rx="1.5" fill="currentColor"/></svg>',
@@ -24897,7 +24902,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = 'dfd3ee90e5cd';
+const BUILD = '0314197d6db5';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

@@ -2,6 +2,33 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  if (!/Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|BytedanceWebview|TikTok|Snapchat|\bLine\//i.test(ua)) return;
+  if (window.top !== window || /[?&]marco=1/.test(location.search)) return;
+  if (!(('ontouchstart' in window) || navigator.maxTouchPoints > 0)) return;
+  if (innerWidth > innerHeight) return;
+  var url = location.pathname + location.search + (location.search ? '&' : '?') + 'marco=1' + location.hash;
+  var giro = 90, f = null;
+  function pinta() {
+    if (!f) return;
+    var w = document.documentElement.clientWidth || innerWidth, h = document.documentElement.clientHeight || innerHeight;
+    if (w > h) { f.style.cssText = 'position:fixed;left:0;top:0;width:' + w + 'px;height:' + h + 'px;border:0;transform:none;background:#000'; return; }
+    f.style.cssText = 'position:fixed;left:0;top:0;width:' + h + 'px;height:' + w + 'px;border:0;background:#000;transform-origin:0 0;transform:' + (giro === 90 ? 'translateX(' + w + 'px) rotate(90deg)' : 'translateY(' + h + 'px) rotate(-90deg)');
+  }
+  window.stop && window.stop();
+  document.documentElement.innerHTML = '<head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Polvo Rally</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;overscroll-behavior:none}</style></head><body></body>';
+  f = document.createElement('iframe'); f.src = url; f.setAttribute('allow', 'autoplay; fullscreen; clipboard-write; vibrate'); f.setAttribute('allowfullscreen', '');
+  document.body.appendChild(f); pinta();
+  addEventListener('resize', function () { pinta(); setTimeout(pinta, 300); });
+  addEventListener('devicemotion', function (e) {
+    var g = e.accelerationIncludingGravity; if (!g || g.x == null) return;
+    var x = /iPhone|iPad|iPod/i.test(ua) ? -g.x : g.x, n = x > 4 ? 90 : x < -4 ? -90 : giro;
+    if (n !== giro) { giro = n; pinta(); }
+  });
+})();
+</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7894,7 +7921,6 @@ function mkRace(seed, name, sub, legacy, fixHp) { const d = genStage(seed, 'rx',
 function mkLoop(seed, o) { return Object.assign(genStage(seed, 'rx', { loop: true }), { hw: 5.4, rmin: 14, ver: 'u', legacy: false, fixHp: false, cliffs: 2, villages: 2, narrows: 1 }, o); }   // dos pueblos y dos barrancos por vuelta (si caben)
 TRACKS[0] = mkLoop(317, { name: 'Pinar de Valdeosa', sub: 'Tierra y pinar · horquillas, pueblos y barrancos', theme: 'forest', road: 2, off: 0, edge: 3, noff: 119 });
 TRACKS[2] = mkLoop(379, { name: 'Puerto del Águila', sub: 'Grava y roca · puerto, pueblos y precipicios', theme: 'rock', road: 2, off: 0, edge: 3, noff: 114 });
-TRACKS[3] = mkLoop(203, { name: 'Cantera Roja', sub: 'Grava y roca · curvas enlazadas, pueblos y barrancos', theme: 'rock', road: 2, off: 0, edge: 3, noff: 112 });
 const LLANOS = mkLoop(170, { name: 'Los Llanos', sub: 'Tierra y pinar · horquillas, pueblos y barrancos', theme: 'forest', road: 2, off: 0, edge: 3, noff: 164 });
 const HERRERO = mkLoop(371, { name: 'Barranco del Herrero', sub: 'Grava y roca · revirado, pueblos y precipicios', theme: 'rock', road: 2, off: 0, edge: 3, noff: 115 });
 const RACE_NEW = [TRACKS.push(LLANOS) - 1, TRACKS.push(HERRERO) - 1];
@@ -7912,16 +7938,17 @@ const RATONERA = {
 const RATONERA_IDX = TRACKS.push(RATONERA) - 1;
 // Circuito Guadalope (Alcañiz, configuración 1992-2003): el trazado real por las calles (OpenStreetMap) a escala 1:2 y su desnivel real (EU-DEM). De momento solo en local
 const ALCANIZ = {
-  name: 'Circuito Guadalope', sub: 'Urbano · Alcañiz, años 90 · Embudo, Vuelta de los Puentes y Subida del Corcho', theme: 'city', hw: 5.0, noff: 500, laps: 3, ver: 'g',
+  cliffAt: [0.278, 0.592], cliffZonas: [[0.262, 0.39, -1]], casasAlBorde: [[0.40, 0.46], [0.50, 0.555], [0.875, 0.915]],
+  name: 'El Ñizcal', sub: 'Urbano · Alcañiz, años 90 · puentes, castillo y Subida del Corcho · © OpenStreetMap', theme: 'city', hw: 5.0, noff: 500, ver: 'g',
   ctrl: [[82.4,136.6],[81.5,130.7],[80.6,124.7],[79.7,118.8],[78.8,112.9],[77.9,106.9],[77.1,101],[76.3,95],[75.6,89.1],[74.8,83.1],[74.1,77.2],[73.3,71.2],[72.6,65.3],[71.7,59.3],[70.9,53.4],[69.9,47.5],[69,41.5],[68.1,35.6],[67.2,29.7],[66.2,23.8],[65.3,17.8],[64.4,11.9],[63.4,6],[62.5,0.1],[61.5,-5.9],[60.6,-11.8],[59.7,-17.7],[58.7,-23.6],[57.7,-29.6],[56.8,-35.5],[55.9,-41.4],[55.1,-47.4],[54.9,-53.3],[56.5,-58.9],[61.5,-60.6],[66.9,-58.2],[71.8,-54.7],[76.4,-50.9],[81,-47],[85.7,-43.2],[90.3,-39.4],[94.9,-35.6],[99.6,-31.8],[104.2,-28],[108.9,-24.2],[113.7,-20.7],[119,-17.9],[124.8,-16.5],[130.6,-17.1],[136.2,-19.2],[141.2,-22.5],[146.1,-26],[150.8,-29.7],[155.6,-33.4],[160.3,-37.1],[165,-40.7],[169.7,-44.5],[174.4,-48.3],[178.8,-52.3],[182.9,-56.7],[186.6,-61.4],[190.1,-66.2],[193.5,-71.2],[196.6,-76.4],[199.4,-81.7],[201.9,-87.1],[204.3,-92.6],[206.6,-98.1],[208.9,-103.7],[211.2,-109.3],[213.4,-114.8],[215.7,-120.4],[217.9,-125.9],[220.2,-131.5],[222.5,-137],[224.8,-142.6],[227,-148.1],[229.3,-153.7],[231.5,-159.3],[233.8,-164.8],[236.1,-170.3],[238.3,-175.9],[240.3,-181.6],[241.8,-187.4],[242.6,-193.3],[242.4,-199.3],[241,-205.1],[238.7,-210.6],[236.9,-216.6],[234.3,-222.3],[230,-226.5],[225.4,-230.7],[222.1,-236],[220.2,-241.6],[217.3,-246.7],[213.5,-251.4],[209.3,-255.6],[204.8,-259.6],[200.1,-263.4],[195.3,-267],[190.4,-270.4],[185.4,-273.8],[180.5,-277.1],[175.4,-280.4],[170.2,-283.4],[165,-286.3],[159.7,-289.1],[154.3,-291.7],[148.8,-294.1],[143.3,-296.5],[137.7,-298.8],[132.2,-301],[126.6,-303.2],[120.8,-304.8],[114.9,-305.8],[108.9,-306.1],[103,-305.4],[97.1,-304.1],[91.4,-302.5],[85.6,-300.7],[79.9,-298.8],[74.3,-296.8],[68.6,-294.9],[62.9,-293],[57.2,-291.1],[51.5,-289.1],[45.8,-287.3],[40.1,-285.5],[34.4,-283.7],[28.6,-282],[22.9,-280.3],[17.2,-278.5],[11.5,-276.6],[5.7,-274.8],[0,-273],[-5.7,-271.3],[-11.5,-269.6],[-17.3,-268.2],[-23.2,-266.9],[-29.1,-265.8],[-35,-264.8],[-40.9,-263.8],[-46.8,-262.8],[-52.7,-261.6],[-58.6,-260.3],[-64.4,-259.1],[-70.3,-257.8],[-76.2,-256.5],[-82,-255.1],[-87.8,-253.6],[-93.6,-252],[-99.4,-250.5],[-105.1,-248.7],[-110.9,-247],[-116.6,-245.2],[-122.3,-243.4],[-128,-241.4],[-133.5,-239.1],[-138.9,-236.4],[-144,-233.3],[-148.8,-229.7],[-153.3,-225.7],[-157.7,-221.6],[-161.9,-217.4],[-166.3,-213.2],[-170.6,-209.1],[-175.1,-205.1],[-179.6,-201.2],[-184.3,-197.4],[-189.2,-193.9],[-194.2,-190.6],[-199.2,-187.3],[-204.2,-183.9],[-208.9,-180.3],[-213.5,-176.4],[-217.7,-172.2],[-221.6,-167.6],[-225.1,-162.7],[-228.4,-157.7],[-231.6,-152.6],[-234.7,-147.5],[-237.4,-142.2],[-239.6,-136.6],[-241.2,-130.8],[-242.2,-124.9],[-242.7,-118.9],[-242.9,-112.9],[-242.3,-107],[-240.6,-101.3],[-236.7,-96.8],[-231.3,-94.2],[-225.5,-92.6],[-219.6,-91.5],[-213.7,-90.4],[-207.8,-89.4],[-201.9,-88.4],[-196,-87.4],[-190,-86.4],[-184.2,-85.2],[-178.5,-83.2],[-173.5,-80.1],[-169.5,-75.7],[-166.9,-70.3],[-165.6,-64.5],[-165.1,-58.5],[-164.9,-52.5],[-164.8,-46.5],[-164.7,-40.5],[-164.5,-34.5],[-164.2,-28.5],[-163.8,-22.5],[-163.3,-16.6],[-162.6,-10.6],[-161.8,-4.7],[-160.9,1.3],[-159.7,7.2],[-158.3,13],[-156.6,18.7],[-154.6,24.4],[-152.2,29.9],[-149.5,35.2],[-146.6,40.5],[-143.7,45.7],[-140.6,50.9],[-137.6,56.1],[-134.6,61.2],[-131.5,66.4],[-128.5,71.6],[-125.4,76.8],[-122.3,81.9],[-119.1,87],[-115.8,92],[-112.5,97],[-109.2,102],[-105.8,106.9],[-102.3,111.8],[-98.9,116.7],[-95.4,121.6],[-91.9,126.5],[-88.3,131.3],[-84.8,136.1],[-81.1,140.9],[-77.4,145.6],[-73.5,150.2],[-69.4,154.5],[-64.9,158.5],[-60.2,162.3],[-55.2,165.6],[-50,168.6],[-44.8,171.6],[-39.7,174.6],[-34.6,177.8],[-30,181.7],[-26.1,186.2],[-23.2,191.4],[-21.2,197],[-20.2,203],[-19.6,208.9],[-19.1,214.9],[-18.6,220.9],[-18.1,226.9],[-17.5,232.8],[-16.6,238.8],[-15.5,244.7],[-13.7,250.4],[-11.3,255.9],[-8.3,261.1],[-4.9,266],[-1.1,270.6],[3,275],[7.1,279.3],[11.4,283.6],[15.8,287.7],[20.3,291.6],[24.9,295.4],[29.8,299],[34.8,302.2],[40.3,304.5],[46.2,305.8],[52.1,306.1],[58.1,305.5],[63.9,304],[69.5,301.9],[75,299.4],[80.4,296.8],[85.7,294.1],[91,291.2],[96.1,288.1],[100,283.7],[100.9,278.2],[101.3,272.5],[102.8,266.9],[103.8,260.6],[102.6,254.4],[100.3,248.9],[99,243.1],[98,237.2],[97.1,231.3],[96.2,225.4],[95.3,219.4],[94.4,213.5],[93.5,207.6],[92.5,201.6],[91.6,195.7],[90.7,189.8],[89.8,183.9],[88.8,177.9],[87.9,172],[87,166.1],[86.1,160.1],[85.2,154.2],[84.3,148.3],[83.4,142.3]],
   elev: [[0,0],[0.013,0.4],[0.026,1.4],[0.039,3],[0.052,3.8],[0.066,3.4],[0.079,2.1],[0.092,0.5],[0.105,-1.9],[0.118,-3.4],[0.131,-3.4],[0.144,-3.9],[0.157,-6.6],[0.17,-9.7],[0.184,-11.3],[0.197,-12.1],[0.21,-13.2],[0.223,-14.6],[0.236,-16.5],[0.249,-18.9],[0.262,-19.5],[0.275,-19.2],[0.288,-18.8],[0.302,-17.9],[0.315,-17.7],[0.328,-17.3],[0.341,-16.4],[0.354,-15.6],[0.367,-15.4],[0.38,-16.1],[0.393,-17.2],[0.406,-18.2],[0.42,-18.5],[0.433,-18.8],[0.446,-18.7],[0.459,-18.5],[0.472,-17.9],[0.485,-17],[0.498,-16.8],[0.511,-16.4],[0.524,-16.3],[0.538,-16],[0.551,-14.6],[0.564,-14.2],[0.577,-13.3],[0.59,-12.8],[0.603,-12.8],[0.616,-15.8],[0.629,-17.7],[0.642,-17.2],[0.656,-17.8],[0.669,-17.7],[0.682,-17.2],[0.695,-17.3],[0.708,-16.2],[0.721,-14.2],[0.734,-12.7],[0.747,-10],[0.76,-7.2],[0.774,-6.2],[0.787,-5.9],[0.8,-4.5],[0.813,-3.8],[0.826,-2.9],[0.839,-0.8],[0.852,2],[0.865,4.2],[0.878,4.3],[0.892,4.5],[0.905,4.5],[0.918,3.6],[0.931,2],[0.944,1.4],[0.957,1.2],[0.97,1],[0.983,0.6],[0.996,0]],
   asph: [[0, 1.01]], road: 1, off: 1, edge: 1, bumps: false, narrows: 0, bank: 0.05, jumps: [],
   narrowAt: [0.288,0.93],   // las dos chicanes de bloques de hormigón de 1992: El Apeadero y El Hospital
-  thOver: { skyTop: 0x1273ee, skyHor: 0xa8e2ff, sunCol: 0xfff6d8, sunInt: 1.5, sunDir: [-0.35, 0.72, -0.45], hemi: [0xdcecff, 0xffa860, 0.55], fog: [0x8fd4ff, 650, 2300], clouds: 0.65, exposure: 0.73, sat: 1.3, vib: 0.34, contrast: 1.17,   // estilo arcade: muy vivo
-    low: 0xcc9848, high: 0x86992c, verge: 0xe8bf72, rock: 0xb86c30, mount: 0xb86224, mountSnow: 0xdc9638, barrier: { colors: [0xdc1400, 0xffffff], h: 1.05, w: 0.5, y: 0.52 }, poles: 0xf2f2f2, poleTop: 0xdc1400 }
+  thOver: { skyTop: 0x1273ee, skyHor: 0xa8e2ff, sunCol: 0xffe4b4, sunInt: 1.95, sunDir: [-0.55, 0.55, -0.4], hemi: [0xdbe8ff, 0x8aa45a, 0.66], fog: [0x8fd4ff, 650, 2300], clouds: 0.65, exposure: 0.65, sat: 1.24, vib: 0.3, contrast: 1.14,   // estilo arcade: muy vivo
+    low: 0x4c9a2c, high: 0x72b436, verge: 0xaaa69c, rock: 0x8c8c86, mount: 0x3f8a38, mountSnow: 0x86b84c, barrier: { colors: [0xdc1400, 0xffffff], h: 1.05, w: 0.5, y: 0.52 }, poles: 0xf2f2f2, poleTop: 0xdc1400 }
 };
-const ALCANIZ_IDX = -1;
-if (ALCANIZ_IDX >= 0) fetch('alcaniz/edif.json').then(r => r.json()).then(d => { ALCANIZ.edif = d.b; ALCANIZ.hitos = d.hitos; ALCANIZ.rio = d.rio; }).catch(e => console.warn('alcaniz', e));   // edificios reales de Alcañiz (OpenStreetMap)
+TRACKS[3] = ALCANIZ; const ALCANIZ_IDX = -1;
+fetch('alcaniz/edif.json').then(r => r.json()).then(d => { ALCANIZ.edif = d.b; ALCANIZ.hitos = d.hitos; ALCANIZ.rio = d.rio; }).catch(e => console.warn('alcaniz', e));   // edificios reales de Alcañiz (OpenStreetMap)
 function stageLength(def) { return new THREE.CatmullRomCurve3(def.ctrl.map(p => new V3(p[0], 0, p[1])), !def.open, 'centripetal').getLength() - (def.open ? 76 : 0); }
 // el progreso (récords, medallas, fantasmas, vueltas, racha) es de la cuenta: cada una tiene sus claves, y sin sesión se usa el del invitado
 var NSFX = (() => { try { const u = localStorage.getItem('prx_acc_u'), t = localStorage.getItem('prx_tok'); return u && t ? '@' + u : ''; } catch (e) { return ''; } })();
@@ -8085,7 +8112,7 @@ function wallCheck(x, z, y) {
   // barranco: en el exterior de esa curva no hay muro (te puedes caer)
   const side = Math.sign(dx * stz[ii] - dz * stx[ii]);
   if (JK) { const jw = jokerWall(par, x, z); if (jw) return jw; }   // la isla del joker tiene valla por los dos lados
-  if (CLIFF && CLIFF[ii] && side === CLIFF[ii]) return null;
+  if (CLIFF && CLIFF[ii] && side === CLIFF[ii] && !(TR && TR.edif && CLW[ii] <= 0.05)) return null;   // en las puntas del precipicio de Alcañiz la valla se ve, así que también se choca
   if (d <= W) return null;
   // sin valla dibujada no hay pared (nada de paredes invisibles); y por encima de la valla se pasa
   if (BAR_L && !(side > 0 ? BAR_L : BAR_R)[ii]) return null;
@@ -8347,7 +8374,7 @@ function setQuality(q,guardar=true) {
   PR=qualPR(q);efectosGraficosPR();ajustarEscenaPR();dimensionarJuegoPR();
   if (typeof sun !== 'undefined') { const ms = TOUCHDEV && q !== 'alta' ? 1024 : 2048; if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }   // al cambiar a alta: sombras nítidas al momento
   if (composer) { const sm = q === 'alta' ? 4 : TOUCHDEV || q === 'baja' || q === 'rend' ? 2 : 4; for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t && t.samples !== undefined && t.samples !== sm) { t.samples = sm; t.dispose(); } }
-  if (typeof sun !== 'undefined') { const w = q === 'rend' ? 24 : 42, c = sun.shadow.camera; if (c.right !== w) { Object.assign(c, { left: -w, right: w, top: w, bottom: -w }); c.updateProjectionMatrix(); } }   // en rendimiento solo dan sombra los coches: zona de sombra más pequeña, la del coche más nítida
+  if (typeof sun !== 'undefined') { const w = q === 'rend' ? 24 : sun.userData.ancho || 42, c = sun.shadow.camera; if (c.right !== w) { Object.assign(c, { left: -w, right: w, top: w, bottom: -w }); c.updateProjectionMatrix(); } }   // en rendimiento solo dan sombra los coches: zona de sombra más pequeña, la del coche más nítida
   rendAplica();
   document.querySelectorAll('#qualBtns button').forEach(b => b.classList.toggle('sel', b.dataset.v === q));
 }
@@ -9092,176 +9119,108 @@ function jokerAI(car, ti) {
   if (car.par > JK.a - 25 && car.par < JK.b) car.jkOn = true;
   const k = ti - JK.a; return k >= 0 && k <= JK.L ? JK.side * JK.bo[k] : 0;
 }
-// Alcañiz: casas sobre la planta real de cada edificio, con fachadas detalladas, balcones de hierro, toldos, aleros, tejas, chimeneas y antenas
-function alcCasas(def, blds, free) {
-  const R = () => rnd();
-  const lienzo = (w, h, fn) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; fn(cv.getContext('2d'), w, h); const t = srgbTex(new THREE.CanvasTexture(cv)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
-  const grano = (x, w, h, n, a) => { for (let i = 0; i < n; i++) { x.fillStyle = R() < 0.5 ? 'rgba(0,0,0,' + a * R() + ')' : 'rgba(255,255,255,' + a * R() + ')'; const s = 1 + R() * 3; x.fillRect(R() * w, R() * h, s, s); } };
-  const ESTILOS = [
-    { muro: '#f7ae14', marco: '#fff6e0', hoja: '#12705e' }, { muro: '#f07010', marco: '#fff1d6', hoja: '#12705e' },
-    { muro: '#e4482a', marco: '#fff1d6', hoja: '#1d6673' }, { muro: '#fbe09c', marco: '#c8702f', hoja: '#1d6673' },
-    { muro: '#c8361a', marco: '#f8e2ae', hoja: '#12705e', ladrillo: true }, { muro: '#e89a2e', marco: '#fbe7bd', hoja: '#6d3b22', piedra: true },
-    { muro: '#f68c1c', marco: '#fff6e0', hoja: '#1d6673' }, { muro: '#fdcc3c', marco: '#c4512c', hoja: '#12705e' }];
-  const fondo = (x, w, h, e) => {
-    x.fillStyle = e.muro; x.fillRect(0, 0, w, h);
-    if (e.ladrillo) { for (let y = 0, f = 0; y < h; y += 8, f++) { for (let k = (f % 2) * -11; k < w; k += 22) { x.fillStyle = 'rgba(' + (R() < 0.5 ? '0,0,0,' : '255,200,160,') + R() * 0.16 + ')'; x.fillRect(k + 1, y + 1, 20, 6); } x.fillStyle = 'rgba(225,205,180,.45)'; x.fillRect(0, y, w, 1); } }
-    else if (e.piedra) { for (let y = 0; y < h; y += 24) for (let k = R() * -30; k < w;) { const a = 26 + R() * 34; x.fillStyle = 'rgba(' + (R() < 0.5 ? '60,40,20,' : '255,240,210,') + R() * 0.2 + ')'; x.fillRect(k + 1, y + 1, a - 2, 22); x.strokeStyle = 'rgba(80,60,35,.35)'; x.strokeRect(k + 0.5, y + 0.5, a, 24); k += a; } }
-    grano(x, w, h, w * h / 160, 0.06);
-    for (let i = 0; i < 14; i++) { const px = R() * w, py = R() * h, g = x.createLinearGradient(0, py, 0, py + 60); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(px, py, 3 + R() * 9, 60); }   // chorretones
-  };
-  // planta alta: 2 huecos x 2 pisos (6 m x 5,8 m)
-  const texAlta = e => lienzo(512, 512, (x, w, h) => {
-    fondo(x, w, h, e);
-    for (let f = 0; f < 2; f++) for (let q = 0; q < 2; q++) {
-      const cx = 128 + q * 256, suelo = (f + 1) * 256 - 8, aw = 92, ah = 184, x0 = cx - aw / 2, y0 = suelo - ah;
-      x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(x0 - 10, y0 - 12, aw + 26, ah + 16);
-      x.fillStyle = e.marco; x.fillRect(x0 - 12, y0 - 16, aw + 24, ah + 18); x.fillRect(x0 - 18, y0 - 26, aw + 36, 12);
-      const g = x.createLinearGradient(x0, y0, x0 + aw, y0 + ah); g.addColorStop(0, '#7fdcff'); g.addColorStop(0.5, '#1d6fc4'); g.addColorStop(1, '#0d3f86'); x.fillStyle = g; x.fillRect(x0, y0, aw, ah);
-      x.fillStyle = '#efe9dc'; x.fillRect(cx - 3, y0, 6, ah); x.fillRect(x0, y0, aw, 5); x.fillRect(x0, y0, 5, ah); x.fillRect(x0 + aw - 5, y0, 5, ah); for (let k = 1; k < 4; k++) x.fillRect(x0, y0 + k * ah / 4, aw, 3);
-      const t = R();
-      if (t < 0.3) { x.fillStyle = e.hoja; for (const ox of [x0 - 40, x0 + aw + 12]) { x.fillRect(ox, y0, 28, ah); x.fillStyle = 'rgba(0,0,0,.28)'; for (let k = 6; k < ah - 4; k += 8) x.fillRect(ox + 3, y0 + k, 22, 3); x.fillStyle = e.hoja; } }
-      else if (t < 0.55) { const hh = ah * (0.25 + R() * 0.55); x.fillStyle = R() < 0.5 ? '#c9bfa6' : e.hoja; x.fillRect(x0 + 3, y0 + 3, aw - 6, hh); x.fillStyle = 'rgba(0,0,0,.2)'; for (let k = 8; k < hh; k += 9) x.fillRect(x0 + 3, y0 + k, aw - 6, 3); }
-      else if (t < 0.7) { x.fillStyle = 'rgba(240,235,220,.75)'; x.fillRect(x0 + 8, y0 + 8, aw * 0.3, ah - 14); x.fillRect(x0 + aw * 0.62, y0 + 8, aw * 0.3, ah - 14); }
-      x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.beginPath(); x.moveTo(x0 - 12, suelo - 70); x.lineTo(x0 + aw + 12, suelo - 70); x.stroke(); x.lineWidth = 2; for (let k = x0 - 10; k <= x0 + aw + 10; k += 11) { x.beginPath(); x.moveTo(k, suelo - 70); x.lineTo(k, suelo - 2); x.stroke(); }
-      x.fillStyle = e.marco; x.fillRect(x0 - 20, suelo - 2, aw + 40, 10); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(x0 - 20, suelo + 8, aw + 40, 5);
-    }
+function alcSinValla(def, i) { return (def.casasAlBorde || []).some(([a, b]) => i >= a * NS && i <= b * NS); }
+function alcCerca(x, z) { let d = 1e18, bi = 0; for (let i = 0; i < NS; i += 2) { const q = (sx[i] - x) ** 2 + (sz[i] - z) ** 2; if (q < d) { d = q; bi = i; } } return [Math.sqrt(d), bi]; }
+function alcVeto(def, x, z) {   // ni casas ni árboles en la caída de un precipicio ni donde va la fila de casas sin valla
+  const [d, i] = alcCerca(x, z), lado = Math.sign((x - sx[i]) * stz[i] - (z - sz[i]) * stx[i]);
+  if ((d < 55 && CLIFF[i] === lado && CLW[i] > 0.05) || (d < WALL + 8.5 && alcSinValla(def, i))) return true;
+  return (window.BOARDS || []).some(b => {   // delante de los carteles, nada: se tienen que ver enteros
+    if (Math.hypot(b[0] - x, b[1] - z) < 15) return true;
+    const [db, ib] = alcCerca(b[0], b[1]), antes = (ib - i + NS) % NS, mismo = Math.sign((b[0] - sx[ib]) * stz[ib] - (b[1] - sz[ib]) * stx[ib]) === lado;
+    return mismo && (antes <= 24 || antes >= NS - 3) && d < db + 8;
   });
-  // planta baja: 4 huecos (12 m): portal, comercio, cochera, ventana con reja
-  const ROTULOS = [['PANADERÍA', '#a8231a'], ['BAR EL PUENTE', '#0f6b4c'], ['FARMACIA', '#0f7a3c'], ['ULTRAMARINOS', '#1c4f86'], ['FERRETERÍA', '#8a3b18'], ['ESTANCO', '#8f1f24'], ['CAFÉ CENTRAL', '#5a2f1c'], ['HELADOS', '#1d6673']];
-  const texBaja = (e, v) => lienzo(1024, 256, (x, w, h) => {
-    fondo(x, w, h, e);
-    x.fillStyle = '#9c6b42'; x.fillRect(0, h - 42, w, 42); x.strokeStyle = 'rgba(0,0,0,.3)'; for (let k = 0; k < w; k += 56) x.strokeRect(k + 0.5, h - 42.5, 56, 42); grano(x, w, h, 1200, 0.08);
-    const orden = [['puerta', 'tienda', 'cochera', 'reja'], ['tienda', 'puerta', 'tienda', 'reja'], ['cochera', 'reja', 'puerta', 'tienda']][v % 3];
-    orden.forEach((tipo, q) => {
-      const cx = 128 + q * 256;
-      if (tipo === 'puerta') { x.fillStyle = e.marco; x.beginPath(); x.arc(cx, 92, 62, Math.PI, 0); x.fill(); x.fillRect(cx - 62, 92, 124, 164); x.fillStyle = e.hoja; x.beginPath(); x.arc(cx, 92, 48, Math.PI, 0); x.fill(); x.fillRect(cx - 48, 92, 96, 164); x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 3; x.beginPath(); x.moveTo(cx, 46); x.lineTo(cx, 256); x.stroke(); for (const ox of [-36, 10]) for (let k = 0; k < 3; k++) x.strokeRect(cx + ox, 108 + k * 46, 26, 36); x.fillStyle = '#d6b45a'; x.fillRect(cx - 9, 170, 5, 14); x.fillRect(cx + 4, 170, 5, 14); }
-      else if (tipo === 'tienda') { const r = ROTULOS[Math.floor(R() * ROTULOS.length)]; x.fillStyle = r[1]; x.fillRect(cx - 118, 34, 236, 222); x.fillStyle = '#efe6d2'; x.font = 'bold ' + (r[0].length > 12 ? 24 : 30) + 'px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(r[0], cx, 58); const g = x.createLinearGradient(cx - 100, 80, cx + 100, 240); g.addColorStop(0, '#5a7482'); g.addColorStop(1, '#161d22'); x.fillStyle = g; x.fillRect(cx - 104, 82, 140, 148); x.fillRect(cx + 46, 82, 58, 174); x.fillStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.moveTo(cx - 90, 230); x.lineTo(cx - 30, 82); x.lineTo(cx - 6, 82); x.lineTo(cx - 66, 230); x.fill(); for (let k = 0; k < 16; k++) { x.fillStyle = 'hsl(' + R() * 360 + ',45%,' + (35 + R() * 30) + '%)'; x.fillRect(cx - 98 + R() * 116, 196 + R() * 22, 8 + R() * 10, 10 + R() * 12); } }
-      else if (tipo === 'cochera') { x.fillStyle = e.marco; x.fillRect(cx - 108, 48, 216, 208); x.fillStyle = v % 2 ? '#1d6673' : '#a8462a'; x.fillRect(cx - 96, 60, 192, 196); x.fillStyle = 'rgba(0,0,0,.28)'; for (let k = 68; k < 256; k += 13) x.fillRect(cx - 96, k, 192, 4); }
-      else { x.fillStyle = e.marco; x.fillRect(cx - 62, 66, 124, 132); x.fillStyle = '#1d6fc4'; x.fillRect(cx - 50, 78, 100, 108); x.strokeStyle = '#151515'; x.lineWidth = 4; for (let k = -50; k <= 50; k += 20) { x.beginPath(); x.moveTo(cx + k, 72); x.lineTo(cx + k, 192); x.stroke(); } for (const yy of [96, 132, 168]) { x.beginPath(); x.moveTo(cx - 58, yy); x.lineTo(cx + 58, yy); x.stroke(); } }
-    });
-  });
-  const texTeja = lienzo(256, 256, (x, w, h) => { x.fillStyle = '#e6e6e6'; x.fillRect(0, 0, w, h); for (let c = 0; c < 8; c++) { const g = x.createLinearGradient(c * 32, 0, c * 32 + 32, 0); g.addColorStop(0, 'rgba(0,0,0,.4)'); g.addColorStop(0.35, 'rgba(255,255,255,.6)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.4)'); x.fillStyle = g; x.fillRect(c * 32, 0, 32, h); for (let y = (c % 2) * 6; y < h; y += 32) { x.fillStyle = 'rgba(' + (R() < 0.5 ? '255,255,255,' : '0,0,0,') + R() * 0.22 + ')'; x.fillRect(c * 32 + 2, y, 28, 30); x.fillStyle = 'rgba(0,0,0,.4)'; x.fillRect(c * 32, y + 29, 32, 3); } } grano(x, w, h, 900, 0.12); });
-  const altas = ESTILOS.map(texAlta), bajas = ESTILOS.map((e, i) => texBaja(e, i)), lisas = ESTILOS.map(e => lienzo(256, 256, (x, w, h) => fondo(x, w, h, e)));
-  const mat = t => std(0xffffff, { map: t, vertexColors: true, roughness: 0.92, side: THREE.DoubleSide });
-  const mA = altas.map(mat), mB = bajas.map(mat), mL = lisas.map(mat), mT = mat(texTeja), mX = std(0xffffff, { vertexColors: true, roughness: 0.9, side: THREE.DoubleSide });
-  // geometría juntada por material y por zona (para que la cámara descarte lo que no ve)
-  const lotes = new Map(), col = new THREE.Color();
-  const lote = (m, x, z) => { const k = m.uuid + ':' + Math.floor(x / 150) + ',' + Math.floor(z / 150); let l = lotes.get(k); if (!l) lotes.set(k, l = { m, p: [], u: [], c: [] }); return l; };
-  const tri = (l, a, b, c, ua, ub, uc, k) => { l.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); l.u.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); col.copy(k); for (let n = 0; n < 3; n++) l.c.push(col.r, col.g, col.b); };
-  const quad = (l, a, b, c, d, u0, u1, v0, v1, k) => { tri(l, a, b, c, [u0, v0], [u1, v0], [u1, v1], k); tri(l, a, c, d, [u0, v0], [u1, v1], [u0, v1], k); };
-  const balc = [], toldos = [], chim = [], ant = [], bajantes = [];
-  const reales = blds.filter(b => b[8]);
-  const B = 3.0, PISO = 2.9, BAJA = 3.3, BLANCO = new THREE.Color(1, 1, 1);
-  let n = 0;
-  for (const b of blds) {
-    const bx = b[0], bz = b[1];
-    let P = b[8];
-    if (!P) {   // relleno junto a la pista: solo donde no hay un edificio de verdad
-      if (reales.some(r => Math.hypot(r[0] - bx, r[1] - bz) < (r[3] + r[5]) * 0.3 + 5)) continue;
-      const c = Math.cos(b[2]), s = Math.sin(b[2]), hx = b[5] / 2, hz = b[3] / 2;   // ancho a lo largo de la calle
-      P = [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([u, v]) => [bx + u * c + v * s, bz - u * s + v * c]);
-    }
-    // nada dentro de la pista: los vértices que se meten se echan atrás hasta la línea de fachada
-    P = P.map(([x, z]) => {
-      if (gDist[cellIdx(x, z)] > WALL + 1.2) return [x, z];
-      let bi = 0, bd = 1e9; for (let i = 0; i < NS; i++) { const d = (sx[i] - x) ** 2 + (sz[i] - z) ** 2; if (d < bd) { bd = d; bi = i; } }
-      if (bd >= (WALL + 1.2) ** 2) return [x, z];
-      const nx = stz[bi], nz = -stx[bi], lado = (bx - sx[bi]) * nx + (bz - sz[bi]) * nz > 0 ? 1 : -1, t = (x - sx[bi]) * stx[bi] + (z - sz[bi]) * stz[bi];
-      return [sx[bi] + nx * lado * (WALL + 1.2) + stx[bi] * t, sz[bi] + nz * lado * (WALL + 1.2) + stz[bi] * t];
-    });
-    let A = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; }
-    if (Math.abs(A) < 12) continue;
-    if (A < 0) P.reverse();
-    let cx = 0, cz = 0; for (const p of P) { cx += p[0]; cz += p[1]; } cx /= P.length; cz /= P.length;
-    if (gDist[cellIdx(cx, cz)] < WALL + 2 || P.some((p, i) => { const q = P[(i + 1) % P.length]; return gDist[cellIdx((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)] < WALL + 0.5; })) continue;
-    n++;
-    const tipo = b[7] || 0, h = tipo === 1 ? Math.max(11, b[4]) : tipo === 2 ? 3.6 : Math.min(19, Math.max(6.2, b[4] * 0.95));
-    const st = tipo === 1 ? 5 : [0, 1, 2, 3, 4, 6, 7][Math.floor(R() * 7) % 7];
-    const g = P.map(p => groundH(p[0], p[1])), gMax = Math.max(...g);
-    const pisos = Math.max(1, Math.round((h - BAJA) / PISO)), yB = gMax + (tipo === 2 ? h : BAJA), yT = tipo === 2 ? yB : yB + pisos * PISO;
-    const tinte = new THREE.Color().setScalar(0.98 + R() * 0.12);
-    for (let i = 0; i < P.length; i++) {
-      const a = P[i], c = P[(i + 1) % P.length], dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.3) continue;
-      const ox = dz / L, oz = -dx / L, mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2;   // normal hacia fuera
-      const A0 = [a[0], g[i] - 0.4, a[1]], C0 = [c[0], g[(i + 1) % P.length] - 0.4, c[1]], A1 = [a[0], yB, a[1]], C1 = [c[0], yB, c[1]], A2 = [a[0], yT, a[1]], C2 = [c[0], yT, c[1]];
-      const nb = Math.floor(L / B + 0.35), corto = nb < 1 || tipo === 2;
-      const of = Math.floor(R() * 4);
-      if (corto) { quad(lote(mL[st], bx, bz), A0, C0, C2, A2, 0, L / 6, 0, (yT - gMax) / 6, tinte); continue; }
-      quad(lote(tipo === 1 ? mL[st] : mB[st], bx, bz), A0, C0, C1, A1, (of + nb) / 4, of / 4, 0, 1, tinte);   // (de derecha a izquierda: así los rótulos se leen)
-      quad(lote(mA[st], bx, bz), A1, C1, C2, A2, of / 2, (of + nb) / 2, 0, pisos / 2, tinte);
-      // cornisa de piedra entre la planta baja y las viviendas
-      const e = 0.16; quad(lote(mX, bx, bz), [a[0] + ox * e, yB - 0.12, a[1] + oz * e], [c[0] + ox * e, yB - 0.12, c[1] + oz * e], [c[0] + ox * e, yB + 0.14, c[1] + oz * e], [a[0] + ox * e, yB + 0.14, a[1] + oz * e], 0, 1, 0, 1, col.setHex(0xffffff).clone());
-      quad(lote(mX, bx, bz), [a[0], yB + 0.14, a[1]], [c[0], yB + 0.14, c[1]], [c[0] + ox * e, yB + 0.14, c[1] + oz * e], [a[0] + ox * e, yB + 0.14, a[1] + oz * e], 0, 1, 0, 1, col.setHex(0xffffff).clone());
-      // detalles en 3D solo en las fachadas que se ven desde la pista
-      let cerca = gDist[cellIdx(mx + ox * 6, mz + oz * 6)];
-      if (cerca < WALL + 17 && tipo === 0) {
-        const yaw = Math.atan2(ox, oz), paso = L / nb, corrido = R() < 0.14;
-        for (let f = 0; f < pisos; f++) {
-          const y = yB + f * PISO;
-          if (corrido && f === 0) { balc.push([mx, y, mz, yaw, L - 0.5]); continue; }
-          for (let q = 0; q < nb; q++) if (R() < 0.5) { const t = (q + 0.5) * paso / L; balc.push([a[0] + dx * t, y, a[1] + dz * t, yaw, Math.min(2.0, paso * 0.75)]); }
-        }
-        if (R() < 0.45) for (let q = 0; q < nb; q++) if (R() < 0.6) { const t = (q + 0.5) * paso / L; toldos.push([a[0] + dx * t + ox * 0.55, yB - 0.62, a[1] + dz * t + oz * 0.55, yaw, paso * 0.86]); }
-        bajantes.push([a[0] + ox * 0.12 + dx / L * 0.25, (gMax + yT) / 2, a[1] + oz * 0.12 + dz / L * 0.25, yT - gMax]);
-      }
-    }
-    // tejado: a cuatro aguas sobre la planta; si la planta es muy quebrada, azotea con pretil
-    const ex = P.map(p => { const d = Math.hypot(p[0] - cx, p[1] - cz) || 1, k = 1 + 0.42 / d; return [cx + (p[0] - cx) * k, cz + (p[1] - cz) * k]; });
-    const aguas = tipo !== 2 && P.every((p, i) => { const q = P[(i + 1) % P.length]; return (p[0] - cx) * (q[1] - cz) - (q[0] - cx) * (p[1] - cz) > 0; });
-    const tt = new THREE.Color([0xe83c14, 0xd83214, 0xf4501a, 0xcc2e14][Math.floor(R() * 4) % 4]);
-    if (aguas) {
-      let rmin = 1e9; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; rmin = Math.min(rmin, Math.abs((p[0] - cx) * (q[1] - p[1]) - (p[1] - cz) * (q[0] - p[0])) / L); }
-      const hr = Math.min(3, Math.max(0.8, rmin * 0.55)), apex = [cx, yT + hr, cz];
-      for (let i = 0; i < ex.length; i++) {
-        const a = ex[i], c = ex[(i + 1) % ex.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.3) continue;
-        const s = Math.hypot((a[0] + c[0]) / 2 - cx, (a[1] + c[1]) / 2 - cz, hr) / 2.4;
-        const t = ((cx - a[0]) * (c[0] - a[0]) + (cz - a[1]) * (c[1] - a[1])) / (L * L);
-        tri(lote(mT, bx, bz), [a[0], yT, a[1]], [c[0], yT, c[1]], apex, [0, 0], [L / 2.4, 0], [t * L / 2.4, s], tt);
-        quad(lote(mX, bx, bz), [a[0], yT - 0.22, a[1]], [c[0], yT - 0.22, c[1]], [c[0], yT, c[1]], [a[0], yT, a[1]], 0, 1, 0, 1, col.setHex(0xffffff).clone());   // alero de madera
-        quad(lote(mX, bx, bz), [P[i][0], yT - 0.22, P[i][1]], [P[(i + 1) % P.length][0], yT - 0.22, P[(i + 1) % P.length][1]], [c[0], yT - 0.22, c[1]], [a[0], yT - 0.22, a[1]], 0, 1, 0, 1, col.setHex(0xffd9a0).clone());
-      }
-      if (R() < 0.7) chim.push([cx + (P[0][0] - cx) * 0.4, yT + hr * 0.6, cz + (P[0][1] - cz) * 0.4]);
-      if (R() < 0.6) ant.push([cx + (P[1][0] - cx) * 0.3, yT + hr * 0.7, cz + (P[1][1] - cz) * 0.3, R() * 3]);
-    } else {
-      const tris = THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), []);
-      const gris = col.setHex(tipo === 2 ? 0xb8a488 : 0xc9603a).clone();
-      for (const [i, j, k] of tris) tri(lote(mX, bx, bz), [P[i][0], yT, P[i][1]], [P[j][0], yT, P[j][1]], [P[k][0], yT, P[k][1]], [0, 0], [1, 0], [0, 1], gris);
-      for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length]; quad(lote(mL[st], bx, bz), [a[0], yT, a[1]], [c[0], yT, c[1]], [c[0], yT + 0.6, c[1]], [a[0], yT + 0.6, a[1]], 0, Math.hypot(c[0] - a[0], c[1] - a[1]) / 6, 0, 0.1, tinte); }
-      if (R() < 0.6) ant.push([cx, yT + 0.6, cz, R() * 3]);
-    }
-  }
-  for (const l of lotes.values()) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(l.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(l.u, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(l.c, 3));
-    geo.computeVertexNormals(); geo.computeBoundingSphere();
-    const me = new THREE.Mesh(geo, l.m); me.castShadow = true; me.receiveShadow = true; trackGroup.add(me);
-  }
-  // piezas repetidas
-  const M = new THREE.Matrix4(), q = new Q(), s = new V3(), p = new V3(), up = new V3(0, 1, 0);
-  const inst = (geo, m, list, fn, sombra) => { if (!list.length) return; const im = new THREE.InstancedMesh(geo, m, list.length); list.forEach((o, i) => { fn(o, i); M.compose(p, q, s); im.setMatrixAt(i, M); }); im.castShadow = !!sombra; trackGroup.add(im); return im; };
-  const forja = std(0x2b2420, { roughness: 0.6, metalness: 0.5, side: THREE.DoubleSide });
-  const losa = new THREE.BoxGeometry(1, 0.14, 0.62); losa.translate(0, 0.02, 0.31);
-  inst(losa, std(0xffffff, { roughness: 0.9 }), balc, o => { p.set(o[0], o[1], o[2]); q.setFromAxisAngle(up, o[3]); s.set(o[4], 1, 1); }, true);
-  const rejaTex = lienzo(128, 64, x => { x.clearRect(0, 0, 128, 64); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 128, 7); x.fillRect(0, 56, 128, 5); for (let k = 2; k < 128; k += 13) x.fillRect(k, 0, 4, 64); });
-  const reja = std(0xffffff, { map: rejaTex, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.4 });
-  const frente = new THREE.PlaneGeometry(1, 0.95); frente.translate(0, 0.56, 0.62);
-  inst(frente, reja, balc, o => { p.set(o[0], o[1], o[2]); q.setFromAxisAngle(up, o[3]); s.set(o[4], 1, 1); });
-  const lados = balc.flatMap(o => [-1, 1].map(k => [o[0] + Math.cos(o[3]) * o[4] / 2 * k, o[1], o[2] - Math.sin(o[3]) * o[4] / 2 * k, o[3]]));
-  const lado = new THREE.PlaneGeometry(0.62, 0.95); lado.rotateY(Math.PI / 2); lado.translate(0, 0.56, 0.31);
-  inst(lado, reja, lados, o => { p.set(o[0], o[1], o[2]); q.setFromAxisAngle(up, o[3]); s.set(1, 1, 1); });
-  const tol = new THREE.PlaneGeometry(1, 1.25); tol.rotateX(-Math.PI / 2 + 0.55);
-  const rayas = ['#dc1400', '#067a60', '#dc1400', '#f09000'].map(c => std(0xffffff, { side: THREE.DoubleSide, roughness: 0.85, map: lienzo(128, 32, x => { x.fillStyle = c; x.fillRect(0, 0, 128, 32); x.fillStyle = '#eee4cc'; for (let k = 8; k < 128; k += 32) x.fillRect(k, 0, 16, 32); }) }));
-  rayas.forEach((m, c) => inst(tol, m, toldos.filter((_, i) => i % 4 === c), o => { p.set(o[0], o[1], o[2]); q.setFromAxisAngle(up, o[3]); s.set(o[4], 1, 1); }, true));
-  const cg = new THREE.BoxGeometry(0.55, 1.3, 0.55); cg.translate(0, 0.45, 0);
-  inst(cg, std(0xc8683f), chim, o => { p.set(o[0], o[1], o[2]); q.set(0, 0, 0, 1); s.set(1, 1, 1); }, true);
-  const mastil = new THREE.CylinderGeometry(0.035, 0.035, 2.4, 4); mastil.translate(0, 1.2, 0);
-  const hierro = std(0x55585c, { metalness: 0.7, roughness: 0.4 });
-  inst(mastil, hierro, ant, o => { p.set(o[0], o[1], o[2]); q.set(0, 0, 0, 1); s.set(1, 1, 1); });
-  for (const [dy, w] of [[2.35, 1.1], [2.05, 0.9], [1.75, 0.7]]) inst(new THREE.BoxGeometry(1, 0.04, 0.04), hierro, ant, o => { p.set(o[0], o[1] + dy, o[2]); q.setFromAxisAngle(up, o[3]); s.set(w, 1, 1); });
-  inst(new THREE.CylinderGeometry(0.07, 0.07, 1, 5), std(0x6f6a62, { metalness: 0.4, roughness: 0.5 }), bajantes, o => { p.set(o[0], o[1], o[2]); q.set(0, 0, 0, 1); s.set(1, o[3], 1); });
-  trackGroup.userData.casas = { n, balcones: balc.length, toldos: toldos.length };
 }
-// Alcañiz: dónde van las gradas (meta, Embudo, Monegal, Barbería, Corcho, Hospital) y los boxes (detrás de la Plaza de Toros)
+function alcApartar(def, p) {   // mueve un monumento lo justo para que no se meta en la pista
+  for (let r = 0; r < 120; r += 2) for (let k = 0; k < 32; k++) { const x = p[0] + Math.cos(k / 32 * 6.2832) * r, z = p[1] + Math.sin(k / 32 * 6.2832) * r; if (alcCerca(x, z)[0] >= WALL + 39 && !(def.rio || []).some(w => Math.hypot(w[0] - x, w[1] - z) < 28)) return [x, z]; }
+  return p;
+}
+function alcUne(piezas) {   // junta varias piezas de colores en una sola geometría
+  const pos = [], nor = [], col = [], c = new THREE.Color();
+  for (const [g0, hex] of piezas) { const g = g0.index ? g0.toNonIndexed() : g0; c.set(hex); const P = g.attributes.position.array, N = g.attributes.normal.array; for (let k = 0; k < P.length; k += 3) { pos.push(P[k], P[k + 1], P[k + 2]); nor.push(N[k], N[k + 1], N[k + 2]); col.push(c.r, c.g, c.b); } }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return out;
+}
+function alcPianos() {   // Alcañiz: cuánto mide el piano en cada punto (0 = no hay, 1 = entero); empieza y acaba en punta
+  const curva = new Uint8Array(NS), PUNTA = 7, ancho = new Float32Array(NS);
+  for (let i = 0; i < NS; i++) { const a = (i - 5 + NS) % NS, b = (i + 5) % NS; if (Math.abs(stx[a] * stz[b] - stz[a] * stx[b]) >= 0.16) curva[i] = 1; }
+  for (let i = 0; i < NS; i++) if (curva[i] && !curva[(i + 1) % NS]) { let n = 1; while (n <= 8 && !curva[(i + n) % NS]) n++; if (n <= 8) for (let q = 1; q < n; q++) curva[(i + q) % NS] = 1; }   // sin cortes sueltos
+  for (let i = 0; i < NS; i++) if (curva[i]) { let n = 0; while (n < PUNTA && curva[(i - n - 1 + NS) % NS]) n++; let f = 0; while (f < PUNTA && curva[(i + f + 1) % NS]) f++; ancho[i] = Math.min(1, Math.min(n, f) / PUNTA); }
+  return ancho;
+}
+function alcEncoge(desde, x, y, z, e) {   // encoge una señal entera (poste, placa y luces) alrededor de su pie
+  const pie = new V3(x, y, z);
+  for (const o of trackGroup.children.slice(desde)) { o.position.sub(pie).multiplyScalar(e).add(pie); o.scale.multiplyScalar(e); }
+}
+function alcVallas(mesh, items) {   // la valla cambia a lo largo de la vuelta: hormigón, neumáticos, paja, guardarraíl, muro y seto
+  const L = SP * 1.08, caja = (w, h, l, x, y, z) => new THREE.BoxGeometry(w, h, l).translate(x, y, z);
+  const rueda = (y, z) => new THREE.CylinderGeometry(0.3, 0.3, 0.26, 10).translate(0, y, z);
+  const neum = [], paja = [], rail = [], muro = [], seto = [];
+  for (let k = 0; k < 4; k++) { const z = -L / 2 + (k + 0.5) * L / 4; for (let f = 0; f < 4; f++) neum.push([rueda(-0.38 + f * 0.27, z), f === 2 ? (k % 2 ? 0xf2f2f2 : 0xd81a08) : 0x22242a]); }
+  for (let k = 0; k < 2; k++) { const z = -L / 2 + (k + 0.5) * L / 2; paja.push([caja(0.62, 0.5, L / 2 - 0.08, 0, -0.27, z), 0xe8c04a], [caja(0.56, 0.46, L / 2 - 0.2, 0, 0.21, z), 0xf2d066], [caja(0.64, 0.98, 0.07, 0, -0.03, z), 0x8a6a2a]); }
+  rail.push([caja(0.1, 0.24, L, 0, 0.22, 0), 0xd5dbe0], [caja(0.1, 0.24, L, 0, -0.1, 0), 0xc3cad1], [caja(0.14, 0.95, 0.14, 0.04, -0.07, -L / 2 + 0.1), 0x6d747c]);
+  for (let f = 0; f < 3; f++) for (let k = 0; k < 3; k++) muro.push([caja(0.5, 0.28, L / 3 - 0.04, 0, -0.38 + f * 0.3, -L / 2 + (k + 0.5) * L / 3), [0xb8a47e, 0xa08c68, 0xc9b890, 0x948266][(f * 2 + k) % 4]]);
+  muro.push([caja(0.62, 0.12, L, 0, 0.5, 0), 0xd8cbb0]);
+  seto.push([caja(0.55, 0.8, L, 0, -0.12, 0), 0x2f7a2a]);
+  for (let k = 0; k < 4; k++) seto.push([new THREE.IcosahedronGeometry(0.34, 0).translate(0, 0.3, -L / 2 + (k + 0.5) * L / 4), k % 2 ? 0x3f9434 : 0x55a83c], [new THREE.IcosahedronGeometry(0.09, 0).translate(k % 2 ? 0.3 : -0.3, 0.2, -L / 2 + (k + 0.5) * L / 4), [0xff4f86, 0xffffff, 0xffd500, 0xd81a08][k]]);
+  const tipos = [null, alcUne(neum), alcUne(paja), alcUne(rail), alcUne(muro), alcUne(seto)], orden = [0, 4, 1, 3, 5, 0, 2, 4, 1, 5, 3, 2];
+  const mat = std(0xffffff, { vertexColors: true, roughness: 0.85 }), listas = tipos.map(() => []), m = new THREE.Matrix4(), c = new THREE.Color();
+  items.forEach((b, n) => { mesh.getMatrixAt(n, m); const t = orden[Math.floor(b[3] / 42) % orden.length]; listas[t].push([m.clone(), b[3]]); });
+  tipos.forEach((g, t) => {
+    const l = listas[t]; if (!l.length) return;
+    const im = new THREE.InstancedMesh(g || mesh.geometry, g ? mat : mesh.material, l.length);
+    l.forEach(([mm, i], n) => { im.setMatrixAt(n, mm); if (!g) im.setColorAt(n, c.setHex((i >> 1) & 1 ? 0xffffff : 0xd81a08)); });
+    im.castShadow = true; im.receiveShadow = true; trackGroup.add(im);
+  });
+}
+function alcEntorno(def, ocupado) {   // aceras, hierba, matas y árboles
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
+    x.fillStyle = '#c9c4b8'; x.fillRect(0, 0, 128, 128);
+    for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) { x.fillStyle = 'rgba(' + (rnd() < 0.5 ? '0,0,0,' : '255,255,255,') + rnd() * 0.12 + ')'; x.fillRect(k * 32, j * 32, 32, 32); }
+    x.strokeStyle = 'rgba(80,72,60,.45)'; x.lineWidth = 2; for (let k = 0; k <= 128; k += 32) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k, 128); x.moveTo(0, k); x.lineTo(128, k); x.stroke(); }
+    const t = srgbTex(new THREE.CanvasTexture(cv)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    const sp = [], uv = [];
+    for (let i = 0; i < NS; i++) for (const side of [-1, 1]) {
+      const q = [], u = [];
+      for (const [ii, o] of [[i, 0], [i, 1], [i + 1, 1], [i + 1, 0]]) {
+        const j = ii % NS, off = side * (o ? SWALL[j] + 0.6 : SHW[j] + 0.85), x3 = sx[j] + stz[j] * off, z3 = sz[j] - stx[j] * off;
+        q.push([x3, groundH(x3, z3) + 0.09, z3]); u.push([o, ii * SP / 4]);
+      }
+      if (CLIFF[i] === side || q.some(p => gDist[cellIdx(p[0], p[2])] < HW + 0.4)) continue;
+      for (const k of [0, 1, 2, 0, 2, 3]) { sp.push(...q[k]); uv.push(...u[k]); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+    const me = new THREE.Mesh(g, std(0xffffff, { map: t, roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); me.receiveShadow = true; trackGroup.add(me);
+  }
+  const rejilla = new Map(), clave = (x, z) => Math.floor(x / 12) + ',' + Math.floor(z / 12);
+  const apunta = (x, z, r) => { const k = clave(x, z); let l = rejilla.get(k); if (!l) rejilla.set(k, l = []); l.push([x, z, r]); };
+  for (const [x, z, r] of ocupado) apunta(x, z, r);
+  const libre = (x, z, r) => {
+    if (gDist[cellIdx(x, z)] < WALL + 0.9 + r || alcVeto(def, x, z)) return false;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const o of rejilla.get(clave(x + a * 12, z + b * 12)) || []) if (Math.hypot(o[0] - x, o[1] - z) < o[2] + r) return false;
+    if ((def.grd || []).some(g => Math.hypot(g.x - x, g.z - z) < g.r)) return false;
+    const H = def.hitos || {};
+    if ([[H.castillo, 48], [H.toros, 23], [H.hospital, 22]].some(([p, q]) => p && Math.hypot(p[0] - x, p[1] - z) < q)) return false;
+    return !(def.rio || []).some(p => Math.hypot((p[0] !== undefined ? p[0] : p.x) - x, (p[1] !== undefined ? p[1] : p.z) - z) < 8 + r);
+  };
+  const punto = (lejos) => { const i = Math.floor(rnd() * NS), side = rnd() < 0.5 ? -1 : 1, off = side * (WALL + 1 + rnd() * lejos); return [sx[i] + stz[i] * off + (rnd() - 0.5) * 3, sz[i] - stx[i] * off + (rnd() - 0.5) * 3]; };
+  const m = new THREE.Matrix4(), c = new THREE.Color(), q = new Q(), v = new V3(), e = new V3(), arriba = new V3(0, 1, 0);
+  const planta = (geo, mat, lista, tono) => {
+    const im = new THREE.InstancedMesh(geo, mat, lista.length);
+    lista.forEach(([x, z, k, dy], n) => { q.setFromAxisAngle(arriba, n * 1.7); m.compose(v.set(x, groundH(x, z) + dy * k, z), q, e.set(k, k, k)); im.setMatrixAt(n, m); if (tono) im.setColorAt(n, c.setHSL(tono[0] + rnd() * 0.07, tono[1], tono[2] + rnd() * 0.1)); });
+    im.castShadow = tono !== null && geo.userData.sombra !== false; im.receiveShadow = false; trackGroup.add(im);
+  };
+  const arboles = [], matas = [], hierba = [];
+  for (let n = 0; n < 9000 && arboles.length < 520; n++) { const [x, z] = punto(n % 3 ? 26 : 110); if (libre(x, z, 1.8)) { arboles.push([x, z, 0.8 + rnd() * 0.6]); apunta(x, z, 1.6); } }
+  for (let n = 0; n < 6000 && matas.length < 900; n++) { const [x, z] = punto(20); if (libre(x, z, 0.6)) matas.push([x, z, 0.5 + rnd() * 0.6]); }
+  for (let n = 0; n < 14000 && hierba.length < 5000; n++) { const [x, z] = punto(24); if (gDist[cellIdx(x, z)] > WALL + 0.9 && !alcVeto(def, x, z)) hierba.push([x, z, 0.6 + rnd() * 0.7]); }
+  const hoja = std(0xffffff, { roughness: 0.9, flatShading: true });
+  planta(new THREE.CylinderGeometry(0.16, 0.24, 2.2, 6), std(0x6a4a2c, { roughness: 1 }), arboles.map(a => [a[0], a[1], a[2], 1.1]));
+  planta(new THREE.IcosahedronGeometry(1.7, 1), hoja, arboles.map(a => [a[0], a[1], a[2], 3.3]), [0.25, 0.62, 0.27]);
+  planta(new THREE.IcosahedronGeometry(1.15, 1), hoja, arboles.map(a => [a[0] + 0.7, a[1] + 0.4, a[2], 4.2]), [0.24, 0.65, 0.33]);
+  planta(new THREE.IcosahedronGeometry(0.75, 0), hoja, matas.map(a => [a[0], a[1], a[2], 0.45]), [0.26, 0.58, 0.28]);
+  const tallo = new THREE.ConeGeometry(0.16, 0.34, 4); tallo.userData.sombra = false;
+  planta(tallo, hoja, hierba.map(a => [a[0], a[1], a[2], 0.14]), [0.23, 0.68, 0.34]);
+}
 function alcSitios(def) {
   const out = [], at = f => ((Math.round(f * NS) % NS) + NS) % NS;
   const kAt = i => { const a = (i - 8 + NS) % NS, b = (i + 8) % NS; return (stx[b] - stx[a]) * stz[i] - (stz[b] - stz[a]) * stx[i]; };
@@ -9279,30 +9238,48 @@ function alcSitios(def) {
 // gradas tubulares llenas de gente, pancartas y los boxes con sus carpas
 function alcGradasYBoxes(def, GRD) {
   const m = new THREE.Matrix4(), qq = new Q(), sc = new V3(), pp = new V3(), c = new THREE.Color(), up = new V3(0, 1, 0);
-  const tubo = std(0x9aa0a6, { metalness: 0.6, roughness: 0.45 }), tabla = std(0x6e7378, { roughness: 0.8 });
-  const gente = [], postes = [], escalones = [];
-  const txt = ['GRAN PREMIO GUADALOPE', 'ALCAÑIZ', 'BAJO ARAGÓN', 'POLVO RALLY', 'CIRCUITO GUADALOPE', 'TURISMOS · 1992'];
-  const bcol = [['#c7322b', '#efe6d2'], ['#12515e', '#efe6d2'], ['#e2a230', '#15171b'], ['#efe6d2', '#c7322b'], ['#2d6a4f', '#efe6d2']];
-  let nb = 0;
+  const gente = [], cubos = [], cv3 = new THREE.Color();
+  const cubo = (p, yaw, sx0, sy, sz0, hex) => { qq.setFromAxisAngle(up, yaw); m.compose(p, qq, sc.set(sx0, sy, sz0)); cubos.push([m.clone(), hex]); };   // (z del giro = a lo largo de la calle)
+  const asientos = [0x1d5fa8, 0xc7322b, 0xe2a230, 0x1d5fa8];
+  const tela = (w, h, fn) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; fn(cv.getContext('2d')); return srgbTex(new THREE.CanvasTexture(cv)); };
+  const toldo = tela(256, 32, x => { for (let k = 0; k < 16; k++) { x.fillStyle = k % 2 ? '#f4f1ea' : '#c7322b'; x.fillRect(k * 16, 0, 16, 32); } }); toldo.wrapS = toldo.wrapT = THREE.RepeatWrapping;
+  const rotulos = [['#15233f', '#f4f1ea', 'POLVO RALLY'], ['#e2a230', '#15171b', 'CIRCUITO GUADALOPE'], ['#c7322b', '#ffffff', 'GRAN PREMIO']].map(([fondo, letra, t]) => new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide, map: tela(512, 80, x => {
+    x.fillStyle = fondo; x.fillRect(0, 0, 512, 80); x.strokeStyle = letra; x.lineWidth = 4; x.strokeRect(6, 6, 500, 68); x.fillStyle = letra; x.font = 'italic 900 56px "Barlow Condensed", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 256, 43, 470); }) }));
   for (const g of GRD) {
     const i = g.i, yaw = Math.atan2(stx[i], stz[i]), lx = stz[i] * g.side, lz = -stx[i] * g.side, fx = stx[i], fz = stz[i];
-    const base = groundH(g.x, g.z), P = (a, o, y) => pp.set(sx[i] + lx * (WALL + 1.4 + o) + fx * a, base + y, sz[i] + lz * (WALL + 1.4 + o) + fz * a);
+    const punto = (a, o) => [sx[i] + lx * (WALL + 1.4 + o) + fx * a, sz[i] + lz * (WALL + 1.4 + o) + fz * a];
+    let alto = -1e9, bajo = 1e9; for (let a = -g.len / 2; a <= g.len / 2; a += 3) for (let o = 0; o <= 5; o += 1.25) { const y = groundH(...punto(a, o)); alto = Math.max(alto, y); bajo = Math.min(bajo, y); }
+    const base = g.tipo === 'grada' ? alto : groundH(g.x, g.z), P = (a, o, y) => { const [x, z] = punto(a, o); return pp.set(x, base + y, z); };
     if (g.tipo === 'grada') {
-      const N = 6;
-      for (let k = 0; k < N; k++) {   // escalones que suben hacia atrás
-        qq.setFromAxisAngle(up, yaw); m.compose(P(0, 0.6 + k * 0.95, 0.35 + k * 0.6), qq, sc.set(0.95, 0.12, g.len));   // (z del giro = a lo largo de la calle) escalones.push(m.clone());
-        for (let a = -g.len / 2 + 0.4; a < g.len / 2 - 0.3; a += 0.62) if (Math.random() < 0.88) gente.push([P(a + (Math.random() - 0.5) * 0.15, 0.6 + k * 0.95, 0.42 + k * 0.6).clone(), yaw]);
+      const N = 6, mira = yaw + (g.side > 0 ? -Math.PI / 2 : Math.PI / 2), L = g.len, sect = L / 4, pie = bajo - base - 0.4;
+      for (let k = 0; k < N; k++) {   // graderío macizo de hormigón, con los asientos de colores por sectores
+        const h = 0.5 + k * 0.55, o = 0.4 + k * 0.75;
+        cubo(P(0, o, (h + pie) / 2), yaw, 0.75, h - pie, L, k % 2 ? 0xb9b4a8 : 0xc9c4b8);
+        for (let q = 0; q < 4; q++) {
+          const c0 = -L / 2 + q * sect + 0.55, c1 = c0 + sect - 1.1;
+          cubo(P((c0 + c1) / 2, o + 0.14, h + 0.09), yaw, 0.34, 0.18, c1 - c0, asientos[q]);
+          for (let a = c0 + 0.3; a < c1 - 0.2; a += 0.68) if (Math.random() < 0.82) gente.push([P(a + (Math.random() - 0.5) * 0.12, o + 0.06, h + 0.05).clone(), mira, Math.random()]);
+        }
+        for (let q = 0; q <= 4; q++) cubo(P(-L / 2 + q * sect + (q === 0 ? 0.3 : q === 4 ? -0.3 : 0), o, h + 0.02), yaw, 0.75, 0.04, q % 4 ? 0.95 : 0.55, 0xe6dfcd);   // escaleras entre sectores
       }
-      for (let a = -g.len / 2; a <= g.len / 2 + 0.01; a += 3) for (const o of [0.15, 0.6 + (N - 1) * 0.95]) { const h = 0.35 + (o > 1 ? (N - 1) * 0.6 + 2.2 : 0.4); qq.set(0, 0, 0, 1); m.compose(P(a, o, h / 2), qq, sc.set(0.09, h, 0.09)); postes.push(m.clone()); }
-      // pancarta delante de la grada
-      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const x2 = cv.getContext('2d'), bc = bcol[nb % bcol.length];
-      x2.fillStyle = bc[0]; x2.fillRect(0, 0, 512, 64); x2.fillStyle = bc[1]; x2.font = 'italic 900 44px "Barlow Condensed", sans-serif'; x2.textAlign = 'center'; x2.fillText(txt[nb % txt.length], 256, 48);
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(g.len, 16), 1.1), std(0xffffff, { map: srgbTex(new THREE.CanvasTexture(cv)), side: THREE.DoubleSide }));
-      pl.position.copy(P(0, -0.05, 0.75)); pl.rotation.y = yaw + (g.side > 0 ? -Math.PI / 2 : Math.PI / 2); trackGroup.add(pl); nb++;
+      const cima = 0.5 + (N - 1) * 0.55, fondo = 0.4 + N * 0.75, techo = cima + 2.5;
+      cubo(P(0, fondo, (techo + pie) / 2), yaw, 0.18, techo - pie, L + 0.4, 0x5b6470);   // pared del fondo
+      for (let a = -L / 2; a <= L / 2 + 0.01; a += sect) { cubo(P(a, fondo - 0.2, (techo + pie) / 2), yaw, 0.2, techo - pie, 0.2, 0xe8e4dc); cubo(P(a, 0.02, 0.62), yaw, 0.08, 1.24, 0.08, 0xf2f2f2); }
+      for (const a of [-L / 2 - 0.1, L / 2 + 0.1]) for (let k = 0; k < N; k++) cubo(P(a, 0.4 + k * 0.75, (0.5 + k * 0.55 + 0.9 + pie) / 2), yaw, 0.75, 0.5 + k * 0.55 + 0.9 - pie, 0.2, 0x15233f);   // cierres laterales
+      cubo(P(0, 0.02, 1.24), yaw, 0.09, 0.09, L, 0xf2f2f2);   // barandilla
+      cubo(P(0, -0.02, (1 + Math.min(0, pie)) / 2), yaw, 0.08, 1 - Math.min(0, pie), L + 0.4, 0x15233f); cubo(P(0, -0.07, 0.9), yaw, 0.04, 0.16, L + 0.4, 0xe2a230);   // faldón liso
+      for (let a = -L / 2 + 3.4, k = 0; a < L / 2 - 2; a += 6.6, k++) {   // pancartas colgadas del borde del toldo, con su proporción
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 0.97), rotulos[k % rotulos.length]); pl.position.copy(P(a, 1.05, techo - 0.12)); pl.rotation.y = mira; trackGroup.add(pl);
+      }
+      const tt = toldo.clone(); tt.needsUpdate = true; tt.repeat.set(L / 9, 1);
+      const cub = new THREE.Mesh(new THREE.BoxGeometry(fondo - 1.2, 0.12, L + 1), std(0xffffff, { map: tt, roughness: 0.8 }));
+      const uv = cub.geometry.attributes.uv; for (let k = 8; k < 16; k++) uv.setXY(k, uv.getY(k), uv.getX(k));   // rayas a lo ancho del toldo
+      cub.position.copy(P(0, (fondo + 1.2) / 2 + 0.3, techo + 0.25)); cub.rotation.set(0, yaw, 0); cub.rotateZ(g.side * -0.1); cub.castShadow = true; cub.receiveShadow = true; trackGroup.add(cub);
+      for (let a = -L / 2, k = 0; a <= L / 2 + 0.01; a += sect, k++) { cubo(P(a, fondo, techo + 1), yaw, 0.07, 1.5, 0.07, 0xd9d9d9); cubo(P(a + 0.45, fondo, techo + 1.5), yaw, 0.04, 0.45, 0.85, [0xc7322b, 0xe2a230, 0x1d5fa8, 0x2d6a4f, 0xf2f2f2][k % 5]); }   // banderas
     } else {   // boxes: fila de carpas abiertas hacia la calle, con un coche dentro y el cartel
       const cols = [0xc7322b, 0x12515e, 0xe2a230, 0x2d6a4f, 0xefe6d2, 0x3b5ba5, 0x8a3b6b];
       for (let a = -g.len / 2 + 2.5, n = 0; a < g.len / 2; a += 5, n++) {
-        const tg = new THREE.Group(); tg.position.copy(P(a, 3.2, 0)); tg.rotation.y = yaw + (g.side > 0 ? Math.PI / 2 : -Math.PI / 2);   // abierta hacia la calle, la lona del fondo detrás
+        const tg = new THREE.Group(); tg.position.copy(P(a, 3.2, 0)); tg.position.y = groundH(tg.position.x, tg.position.z); tg.rotation.y = yaw + (g.side > 0 ? Math.PI / 2 : -Math.PI / 2);   // abierta hacia la calle, la lona del fondo detrás
         const lona = std(cols[n % cols.length], { roughness: 0.85, side: THREE.DoubleSide });
         const techo = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.12, 5), lona); techo.position.y = 3; tg.add(techo);
         const fondo = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3), lona); fondo.position.set(0, 1.5, 2.5); tg.add(fondo);
@@ -9314,16 +9291,23 @@ function alcGradasYBoxes(def, GRD) {
       x2.fillStyle = '#15171b'; x2.fillRect(0, 0, 256, 64); x2.fillStyle = '#e2a230'; x2.font = 'italic 900 50px "Barlow Condensed", sans-serif'; x2.textAlign = 'center'; x2.fillText('BOXES', 128, 50);
       const sg = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), new THREE.MeshBasicMaterial({ map: srgbTex(new THREE.CanvasTexture(cv)), side: THREE.DoubleSide, toneMapped: false }));
       sg.position.copy(P(-g.len / 2 - 1, 1.2, 4.2)); sg.rotation.y = yaw + (g.side > 0 ? -Math.PI / 2 : Math.PI / 2); trackGroup.add(sg);
-      for (let a = -g.len / 2; a < g.len / 2; a += 1.1) if (Math.random() < 0.5) gente.push([P(a, 0.6 + Math.random() * 1.5, 0).clone(), yaw]);   // mecánicos y curiosos
+      for (let a = -g.len / 2; a < g.len / 2; a += 1.1) if (Math.random() < 0.5) { const p = P(a, 0.7, 0).clone(); p.y = groundH(p.x, p.z) - 0.1; gente.push([p, yaw, Math.random() * 0.7]); }   // mecánicos y curiosos
     }
   }
-  const inst = (geo, mat, list) => { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((mm, n) => im.setMatrixAt(n, mm)); im.castShadow = true; trackGroup.add(im); return im; };
-  inst(new THREE.BoxGeometry(1, 1, 1), tabla, escalones); inst(new THREE.BoxGeometry(1, 1, 1), tubo, postes);
-  const body = new THREE.InstancedMesh(new THREE.BoxGeometry(0.46, 0.62, 0.32), std(0xffffff), gente.length), head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.14, 7, 5), std(0xffffff, { roughness: 0.7 }), gente.length);
+  const bloques = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), std(0xffffff, { roughness: 0.85 }), cubos.length);
+  cubos.forEach(([mm, hex], n) => { bloques.setMatrixAt(n, mm); bloques.setColorAt(n, cv3.setHex(hex)); }); bloques.castShadow = true; bloques.receiveShadow = true; trackGroup.add(bloques);
+  // público: cuerpo redondeado, cabeza, algunos con gorra y otros animando con los brazos en alto
   const camis = [0xc7322b, 0xefe6d2, 0x12515e, 0xe2a230, 0xf2f2f2, 0x3b5ba5, 0x2d6a4f, 0x8a3b6b, 0x222428, 0xd9d0bd];
-  gente.forEach(([p, yw], n) => { qq.setFromAxisAngle(up, yw); m.compose(pp.set(p.x, p.y + 0.42, p.z), qq, sc.set(1, 1, 1)); body.setMatrixAt(n, m); body.setColorAt(n, c.setHex(camis[n * 7 % camis.length]));
-    m.compose(pp.set(p.x, p.y + 0.9, p.z), qq, sc); head.setMatrixAt(n, m); head.setColorAt(n, c.setHSL(0.07, 0.4, 0.42 + (n * 37 % 30) / 100)); });
-  body.userData.detallePR = head.userData.detallePR = true; body.castShadow = true; trackGroup.add(body, head);
+  const gorras = gente.filter((_, n) => n % 3 === 0), animan = gente.filter(p => p[2] > 0.78);
+  const nueva = (geo, mat, num) => { const im = new THREE.InstancedMesh(geo, mat, num); trackGroup.add(im); return im; };
+  const body = nueva(new THREE.CylinderGeometry(0.17, 0.23, 0.58, 7), std(0xffffff), gente.length), head = nueva(new THREE.SphereGeometry(0.15, 8, 6), std(0xffffff, { roughness: 0.7 }), gente.length);
+  const caps = nueva(new THREE.CylinderGeometry(0.11, 0.16, 0.1, 8), std(0xffffff), gorras.length), brazos = nueva(new THREE.BoxGeometry(0.09, 0.48, 0.09), std(0xffffff), animan.length * 2);
+  const salto = p => p[2] > 0.78 ? 0.12 : 0;
+  gente.forEach((p, n) => { const [v, yw] = p; qq.setFromAxisAngle(up, yw); m.compose(pp.set(v.x, v.y + 0.34 + salto(p), v.z), qq, sc.set(1, 1, 0.75)); body.setMatrixAt(n, m); body.setColorAt(n, cv3.setHex(camis[n * 7 % camis.length]));
+    m.compose(pp.set(v.x, v.y + 0.78 + salto(p), v.z), qq, sc.set(1, 1, 1)); head.setMatrixAt(n, m); head.setColorAt(n, cv3.setHSL(0.07, 0.4, 0.42 + (n * 37 % 30) / 100)); });
+  gorras.forEach((p, n) => { const [v] = p; qq.set(0, 0, 0, 1); m.compose(pp.set(v.x, v.y + 0.91 + salto(p), v.z), qq, sc.set(1, 1, 1)); caps.setMatrixAt(n, m); caps.setColorAt(n, cv3.setHex(camis[(n * 3 + 1) % camis.length])); });
+  animan.forEach((p, n) => { const [v, yw] = p; for (const d of [-1, 1]) { qq.setFromEuler(new THREE.Euler(0, yw, -d * 0.45, 'YXZ')); m.compose(pp.set(v.x + Math.cos(yw) * d * 0.27, v.y + 0.78, v.z - Math.sin(yw) * d * 0.27), qq, sc.set(1, 1, 1)); const k = n * 2 + (d > 0 ? 1 : 0); brazos.setMatrixAt(k, m); brazos.setColorAt(k, cv3.setHex(camis[(n * 7 + 3) % camis.length])); } });
+  body.userData.detallePR = head.userData.detallePR = caps.userData.detallePR = brazos.userData.detallePR = true; body.castShadow = true;
 }
 // Alcañiz: tejados de teja árabe a cuatro aguas, el castillo de los Calatravos en su cerro, la Plaza de Toros y el Hospital
 function alcTejadosYMonumentos(def, blds, free) {
@@ -9340,14 +9324,22 @@ function alcTejadosYMonumentos(def, blds, free) {
   const H = def.hitos || {};
   const piedra = std(0xcdb48a, { roughness: 0.95 }), piedraO = std(0xb39a72, { roughness: 0.95 });
   if (H.castillo) {   // el cerro y el castillo de los Calatravos (se ve desde casi todo el circuito)
-    const [x, z] = H.castillo, y = groundH(x, z), g = new THREE.Group(); g.position.set(x, y, z);
+    const [x, z] = H.castillo; let y = groundH(x, z); for (let r = 10; r <= 42; r += 8) for (let k = 0; k < 24; k++) y = Math.min(y, groundH(x + Math.cos(k / 24 * 6.2832) * r, z + Math.sin(k / 24 * 6.2832) * r));   // apoyado en el punto más bajo (antes flotaba por un lado)
+    const g = new THREE.Group(); g.position.set(x, y, z);
     const sill = document.createElement('canvas'); sill.width = sill.height = 256; const k2 = sill.getContext('2d'); k2.fillStyle = '#e8a43c'; k2.fillRect(0, 0, 256, 256);
     for (let f = 0; f < 12; f++) for (let a = -(f % 2) * 20; a < 256;) { const w = 28 + rnd() * 28; k2.fillStyle = 'rgba(' + (rnd() < 0.5 ? '80,55,25,' : '255,238,200,') + rnd() * 0.28 + ')'; k2.fillRect(a + 1, f * 21.3 + 1, w - 2, 19); k2.strokeStyle = 'rgba(70,48,22,.5)'; k2.strokeRect(a + 0.5, f * 21.3 + 0.5, w, 21.3); a += w; }
     const sillar = (ru, rv) => { const t = srgbTex(new THREE.CanvasTexture(sill)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(ru, rv); return std(0xffffff, { map: t, roughness: 0.95 }); };
     const hueco = std(0x2a2018, { roughness: 1 });
     const pon = (geo, mat, px, py, pz) => { const me = new THREE.Mesh(geo, mat); me.position.set(px, py, pz); g.add(me); return me; };
-    pon(new THREE.CylinderGeometry(24, 36, 20, 28, 3), std(0x9a8440, { roughness: 1, flatShading: true }), 0, 9.5, 0);
-    for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, f = rnd(), r = 36 - 12 * f; const mata = pon(new THREE.IcosahedronGeometry(1.2 + rnd() * 1.6, 0), std([0x3f6a24, 0x55802c, 0x2f5a20][i % 3], { flatShading: true }), Math.cos(a) * r, f * 19, Math.sin(a) * r); mata.scale.y = 0.7; }
+    { const geo = new THREE.CylinderGeometry(25, 43, 28, 36, 7), p = geo.attributes.position, col = [], cc = new THREE.Color();   // cerro rocoso: hierba abajo y roca arriba
+      for (let k = 0; k < p.count; k++) {
+        const vx = p.getX(k), vy = p.getY(k), vz = p.getZ(k), t = (vy + 14) / 28, r = Math.hypot(vx, vz);
+        if (r > 1 && t < 0.98) { const f = 1 + 0.09 * Math.sin(Math.atan2(vz, vx) * 7 + vy * 0.45) + 0.06 * Math.sin(Math.atan2(vz, vx) * 13 - vy * 0.9); p.setXYZ(k, vx * f, vy, vz * f); }
+        cc.setHex(t < 0.45 ? 0x5f9a32 : t < 0.62 ? 0x8a9440 : t < 0.82 ? 0xa08a5c : 0xb59a6c).convertSRGBToLinear().multiplyScalar(0.55 + 0.14 * Math.abs(Math.sin(k * 12.9898))); col.push(cc.r, cc.g, cc.b);
+      }
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
+      pon(geo, std(0xffffff, { vertexColors: true, roughness: 1, flatShading: true }), 0, 5.5, 0); }
+    for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, f = rnd(), r = 43 - (f * 19 + 8.5) * 0.643; const mata = pon(new THREE.IcosahedronGeometry(1.2 + rnd() * 1.6, 0), std([0x3f6a24, 0x55802c, 0x2f5a20][i % 3], { flatShading: true }), Math.cos(a) * r, f * 19, Math.sin(a) * r); mata.scale.y = 0.7; }
     const bloque = (w, h, d, px, pz, base) => {   // cuerpo de piedra con almenas, cornisa y ventanas
       pon(new THREE.BoxGeometry(w, h, d), sillar(Math.max(1, w / 7), Math.max(1, h / 7)), px, base + h / 2, pz);
       pon(new THREE.BoxGeometry(w + 0.7, 0.45, d + 0.7), sillar(w / 4, 0.2), px, base + h - 0.2, pz);
@@ -9369,13 +9361,13 @@ function alcTejadosYMonumentos(def, blds, free) {
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); trackGroup.add(g);
   }
   if (H.toros) {   // Plaza de Toros: anillo de ladrillo con arcos
-    const [x, z] = H.toros, y = groundH(x, z);
+    const [x, z] = H.toros; let y = groundH(x, z); for (let k = 0; k < 24; k++) y = Math.min(y, groundH(x + Math.cos(k / 24 * 6.2832) * 15.5, z + Math.sin(k / 24 * 6.2832) * 15.5));
     const ac = document.createElement('canvas'); ac.width = 256; ac.height = 64; const a2 = ac.getContext('2d');
     a2.fillStyle = '#ff6a2b'; a2.fillRect(0, 0, 256, 64); a2.fillStyle = '#3b2a20'; for (let k = 0; k < 8; k++) { a2.beginPath(); a2.arc(16 + k * 32, 34, 10, Math.PI, 0); a2.fillRect(6 + k * 32, 34, 20, 22); a2.fill(); }
     a2.fillStyle = '#efe0c4'; a2.fillRect(0, 0, 256, 6);
     const at = srgbTex(new THREE.CanvasTexture(ac)); at.wrapS = THREE.RepeatWrapping; at.repeat.set(5, 1);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(15.5, 15.5, 9, 40, 1, true), std(0xffffff, { map: at, side: THREE.DoubleSide })); ring.position.set(x, y + 4.5, z); ring.castShadow = true; trackGroup.add(ring);
-    const ruedo = new THREE.Mesh(new THREE.CircleGeometry(10.5, 32), std(0xa88a5e, { roughness: 1 })); ruedo.rotation.x = -Math.PI / 2; ruedo.position.set(x, y + 0.15, z); trackGroup.add(ruedo);
+    const ruedo = new THREE.Mesh(new THREE.CircleGeometry(10.5, 32), std(0xa88a5e, { roughness: 1 })); ruedo.rotation.x = -Math.PI / 2; let alto = y; for (let r = 0; r <= 10; r += 2.5) for (let k = 0; k < 16; k++) alto = Math.max(alto, groundH(x + Math.cos(k / 16 * 6.2832) * r, z + Math.sin(k / 16 * 6.2832) * r)); ruedo.position.set(x, alto + 0.25, z); trackGroup.add(ruedo);
     const grada = new THREE.Mesh(new THREE.CylinderGeometry(15.1, 10.9, 6, 40, 1, true), std(0x6f675c, { side: THREE.DoubleSide })); grada.position.set(x, y + 3, z); trackGroup.add(grada);
   }
   if (def.rio) {   // río Guadalope: agua, orillas de hierba y chopos (bajo la pista donde están los puentes)
@@ -9404,9 +9396,12 @@ function alcTejadosYMonumentos(def, blds, free) {
   }
   {   // fiesta arcade: banderines cruzando la calle y globos en el cielo
     const COL = [0xdc1400, 0xffc000, 0xffffff].map(h => new THREE.Color(h));
-    const pos = [], cl = [], cuerda = [];
+    const pos = [], cl = [], cuerda = [], palos = [];
     for (let i = 30; i < NS - 6; i += 55) {
-      const lx = stz[i], lz = -stx[i], W = WALL + 0.8, y0 = sh[i] + 7.2;
+      if (CLIFF[i]) continue;
+      const casas = alcSinValla(def, i), lx = stz[i], lz = -stx[i], W = WALL + (casas ? 0.15 : 0.8), y0 = sh[i] + (casas ? 5.4 : 6.4);
+      if ([-1, 1].some(d => gDist[cellIdx(sx[i] + lx * W * d, sz[i] + lz * W * d)] < WALL - 0.6)) continue;
+      if (!casas) for (const d of [-1, 1]) palos.push([sx[i] + lx * W * d, sz[i] + lz * W * d, y0]);
       const pt = t => [sx[i] + lx * W * (t * 2 - 1), y0 - Math.sin(Math.PI * t) * 1.1, sz[i] + lz * W * (t * 2 - 1)];
       for (let k = 0; k < 16; k++) {
         const a = pt((k + 0.1) / 16), b = pt((k + 0.9) / 16), m2 = pt((k + 0.5) / 16), col = COL[(k + i) % COL.length];
@@ -9416,6 +9411,8 @@ function alcTejadosYMonumentos(def, blds, free) {
     }
     const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
     trackGroup.add(new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+    { const pm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.12, 1, 8), std(0xf2f2f2, { metalness: 0.3, roughness: 0.5 }), palos.length), mm = new THREE.Matrix4();
+      palos.forEach(([x, z, y0], n) => { const g = groundH(x, z) - 0.2, h = y0 + 0.25 - g; mm.makeScale(1, h, 1); mm.setPosition(x, g + h / 2, z); pm.setMatrixAt(n, mm); }); pm.castShadow = true; trackGroup.add(pm); }
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(cuerda, 3)); trackGroup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xffffff })));
     const bola = new THREE.SphereGeometry(1, 16, 12), cono = new THREE.CylinderGeometry(0.55, 0.14, 0.75, 16, 1, true).translate(0, -1.1, 0), cesta = new THREE.BoxGeometry(0.28, 0.22, 0.28).translate(0, -1.75, 0);
     for (let n = 0; n < 4; n++) {
@@ -9611,6 +9608,10 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
       for (let k = -16; k <= 16; k++) { const i = (c + k + NS) % NS; CLIFF[i] = out; CLW[i] = Math.max(CLW[i], 1 - smooth(10, 16, Math.abs(k))); vc[i] = Math.min(vc[i], 30); }
     }
   }
+  for (const [fa, fb, lado] of def.cliffZonas || []) {   // precipicio largo: sin valla en todo ese lado
+    const a = Math.round(fa * NS), b = Math.round(fb * NS);
+    for (let k = a; k <= b; k++) { const i = k % NS; CLIFF[i] = lado; CLW[i] = Math.max(CLW[i], smooth(0, 6, Math.min(k - a, b - k))); vc[i] = Math.min(vc[i], 34); }
+  }
   jokerPlan(def, PARA);   // joker: el desvío (en los circuitos, no en los tramos de rally)
   vProf.set(vc);
   for (let pass = 0; pass < 3; pass++)
@@ -9686,6 +9687,10 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
     // barranco: el terreno del exterior de la curva cae en picado
     if (d < 1e8) { const pi = Math.floor(gPar[k]) % NS; if (CLIFF[pi] && gSide[k] === CLIFF[pi] && d > HW + 1) gH[k] -= 20 * CLW[pi] * smooth(HW + 1.2, HW + 26, d);   // ladera muy empinada que baja desde el borde (el coche rueda por ella, no vuela)
       if (NOPEN && NOPEN[pi] > 0 && d > SHW[pi] + 0.4) gH[k] -= 3.2 * NOPEN[pi] * smooth(SHW[pi] + 0.4, SHW[pi] + 4.5, d); }   // estrechamiento abierto: el firme queda en alto, como un terraplén, y a los dos lados cae
+    else if (def.edif) {   // Alcañiz: la caída del precipicio sigue valle abajo (sin pared enfrente, que parecía una zanja)
+      let m2 = 1e9, j = -1; for (let i = 0; i < NS; i += 2) { if (!CLIFF[i]) continue; const dd2 = (sx[i] - px) ** 2 + (sz[i] - pz) ** 2; if (dd2 < m2) { m2 = dd2; j = i; } }
+      if (j >= 0 && m2 < 110 * 110 && ((px - sx[j]) * stz[j] - (pz - sz[j]) * stx[j]) * CLIFF[j] > 0) gH[k] -= 20 * CLW[j] * (1 - smooth(65, 110, Math.sqrt(m2)));
+    }
   }
   jokerGrid(def);
   // terreno fuera de la pista suavizado: sin picos ni paredes cortadas donde dos partes del trazado pasan cerca
@@ -9712,6 +9717,8 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
   SUN_OFF.set(...TH.sunDir).normalize();
   skyMat.uniforms.sunDir.value.copy(SUN_OFF);
   SUN_OFF.multiplyScalar(200);
+  sun.userData.ancho = def.edif ? 70 : 0;
+  { const w = def.edif ? 70 : sun.shadow.camera.right > 42 ? 42 : sun.shadow.camera.right, c = sun.shadow.camera; if (c.right !== w) { Object.assign(c, { left: -w, right: w, top: w, bottom: -w }); c.updateProjectionMatrix(); } }
   hemi.color.setHex(TH.hemi[0]); hemi.groundColor.setHex(TH.hemi[1]); hemi.intensity = TH.hemi[2];
   if (!HEAD.parent) scene.add(HEAD, HEAD.target, HEAD2, HEAD2.target);
   HEAD.visible = HEAD2.visible = !!TH.nightMt; HEAD.intensity = TH.nightMt ? 12 : 0; HEAD2.intensity = TH.nightMt ? 4 : 0;
@@ -9785,8 +9792,9 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
     const fogC = new THREE.Color(TH.fog[0]).convertSRGBToLinear();
     const rocaPR=new THREE.MeshLambertMaterial({vertexColors:true,fog:false});
     for (let n = 0; n < 46; n++) {
-      const a = n / 46 * Math.PI * 2 + rnd() * 0.1, R = WORLD * 0.55 + 120 + rnd() * 420;
+      const a = n / 46 * Math.PI * 2 + rnd() * 0.1; let R = WORLD * 0.55 + 120 + rnd() * 420;
       const h = def.edif ? 50 + rnd() * 90 : 140 + rnd() * 260, rb = def.edif ? 230 + rnd() * 160 : 160 + rnd() * 200;   // Alcañiz: cerros bajos de tierra
+      if (def.edif) R = WORLD * 0.55 + rb * 0.8 + 150 + (R - WORLD * 0.55 - 120) * 0.45;   // Alcañiz: los cerros, lejos (uno caía encima de la pista como una bola gigante)
       const geo = TH.urban && !def.edif ? new THREE.BoxGeometry(rb * 0.45, h * 0.9, rb * 0.45, 1, 4, 1).toNonIndexed() : def.edif ? new THREE.SphereGeometry(rb, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, h / rb, 1).translate(0, -h / 2, 0).toNonIndexed() : new THREE.ConeGeometry(rb, h, 6 + Math.floor(rnd() * 3), 4).toNonIndexed();   // ciudad: rascacielos lejanos
       const p = geo.attributes.position, cc = new Float32Array(p.count * 3), c = new THREE.Color();
       for (let i = 0; i < p.count; i++) {
@@ -9839,9 +9847,10 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
     roadDetail(road.material);materialLigeroPR(road.material,true);
     if(apoyoPR)apoyoPR.firme(posA, ACR);
     trackGroup.add(road);
-    const lp = [];
+    const lp = [], piano = def.edif ? alcPianos() : null;
     for (let i = 0; i < NS; i++) {
       const j = (i + 1) % NS; if (ssurf[i] !== 1 || ssurf[j] !== 1 || (OPEN && i === NS - 1)) continue;
+      if (piano && Math.max(piano[i], piano[j]) >= 0.6) continue;   // donde hay piano no se pinta la línea blanca
       for (const side of [-1, 1]) {
         const q = [];
         for (const [ii, o2] of [[i, -0.08], [i, 0.08], [j, 0.08], [j, -0.08]]) {
@@ -9864,8 +9873,9 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
     for (let i = 0; i < NS; i++) for (const side of [-1, 1]) {
       const lx = stz[i], lz = -stx[i];
       if (VIL[i]) { (side > 0 ? BAR_L : BAR_R)[i] = 1; continue; }   // pueblo: fachadas y tapias
+      if (def.edif && alcSinValla(def, i) && CLIFF[i] !== side) { (side > 0 ? BAR_L : BAR_R)[i] = 1; continue; }   // Alcañiz: aquí no hay valla, hay casas
       if (def.narrowOpen && NARROWS.some(c => Math.min(Math.abs(c - i), NS - Math.abs(c - i)) <= 21)) continue;   // estrechamientos abiertos: ni muro ni valla (el firme va en alto y a los lados cae)
-      if (SWALL[i] < WALL - 0.5 && NARROWS.some(c => Math.min(Math.abs(c - i), NS - Math.abs(c - i)) <= 21)) { (side > 0 ? BAR_L : BAR_R)[i] = 1; continue; }   // en los estrechamientos van muros de piedra
+      if (SWALL[i] < WALL - 0.5 && !(def.edif && CLIFF[i] === side) && NARROWS.some(c => Math.min(Math.abs(c - i), NS - Math.abs(c - i)) <= 21)) { (side > 0 ? BAR_L : BAR_R)[i] = 1; continue; }   // en los estrechamientos van muros de piedra
       if (CLIFF[i] === side && CLW[i] > 0.05) continue;   // barranco: sin valla
       if (side === (JK && JK.side) && jkIn(i, 3)) continue;   // joker: por ese lado no hay valla (por ahí se sale al desvío)
       const W = SWALL[i];   // la valla va justo donde está el muro de verdad (nada de paredes invisibles por delante de ella)
@@ -9874,12 +9884,30 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
         var stretch = !(def.legacy && !def.fixHp) && Math.sign(kL) === -side && Rc < 300 ? Math.min(1.6, (Rc + W) / Rc) : 1; }   // por fuera de la curva, piezas más largas (sin huecos entre ellas)   // por dentro de una curva muy cerrada (horquillas) la valla se amontonaría en abanico: ahí no hay valla ni pared
       const x = sx[i] + lx * side * (W + B.w * 0.5), z = sz[i] + lz * side * (W + B.w * 0.5);
       if (gDist[cellIdx(x, z)] < W - 1.0) continue;
+      if (def.edif && alcCerca(x, z)[0] < W - 0.05) continue;   // Alcañiz: la pieza se metería por donde se circula y se atravesaría
       items.push([x, z, Math.atan2(stx[i], stz[i]), i, stretch, side]);
       (side > 0 ? BAR_L : BAR_R)[i] = 1;
     }
     // un hueco suelto de una muestra entre vallas cuenta como valla (sin agujeros raros)
     for (const A of [BAR_L, BAR_R]) { const t = A.slice(); for (let i = 1; i < NS - 1; i++) if (!t[i] && t[i - 1] && t[i + 1]) A[i] = 1; }
     if (TH.urban) { BAR_L.fill(1); BAR_R.fill(1); }
+    if (def.edif) for (const side of [-1, 1]) {   // Alcañiz: sin huecos en las curvas cerradas; la valla sigue la línea donde choca el coche
+      const hay = new Map(); for (const b of items) if (b[5] === side) hay.set(b[3], b);
+      for (let k = 0; k < NS; k++) {
+        if (hay.has(k) || !hay.has((k - 1 + NS) % NS)) continue;
+        let n = 0; while (n <= 14 && !hay.has((k + n) % NS)) n++;
+        if (n > 14 || Array.from({ length: n }, (_, q) => (k + q) % NS).some(i => (CLIFF[i] === side && CLW[i] > 0.05) || alcSinValla(def, i))) continue;
+        const p = hay.get((k - 1 + NS) % NS), f = hay.get((k + n) % NS), L = Math.hypot(f[0] - p[0], f[1] - p[1]), num = Math.max(L > 1.6 ? 1 : 0, Math.round(L / (SP * 1.02)) - 1);
+        const pts = [[p[0], p[1]]];
+        for (let q = 1; q <= num; q++) {
+          const t = q / (num + 1); let x = lerp(p[0], f[0], t), z = lerp(p[1], f[1], t);
+          for (let it = 0; it < 3; it++) { const [d, j] = alcCerca(x, z), m = SWALL[j] + 0.3; if (d < m && d > 0.1) { x = sx[j] + (x - sx[j]) * m / d; z = sz[j] + (z - sz[j]) * m / d; } }
+          pts.push([x, z]);
+        }
+        pts.push([f[0], f[1]]);
+        for (let q = 1; q <= num; q++) { const u = pts[q - 1], v = pts[q + 1], i = (k + Math.floor((q - 1) * n / num)) % NS; items.push([pts[q][0], pts[q][1], Math.atan2(v[0] - u[0], v[1] - u[1]), i, 1.05, side]); (side > 0 ? BAR_L : BAR_R)[i] = 1; }
+      }
+    }
     const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(B.w, B.h, SP * 1.08), std(0xffffff, { roughness: B.posts ? 0.35 : 0.9, metalness: B.posts ? 0.8 : 0 }), items.length);
     const m = new THREE.Matrix4(), qq = new Q(), c = new THREE.Color(), sc = new V3();
     const eul = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -9896,7 +9924,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
       mesh.setColorAt(n, c.setHex(B.colors[(b[3] >> 1) & 1]));
     });
     mesh.castShadow = true; mesh.receiveShadow = true;
-    trackGroup.add(mesh);
+    if (def.edif) { alcVallas(mesh, items); } else trackGroup.add(mesh);
     // muros de piedra de los estrechamientos (con franjas rojas y blancas en la entrada)
     // muro continuo que entra en diagonal desde la valla hasta el paso estrecho (no bloques sueltos)
     {
@@ -9907,6 +9935,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
         const ring = [];
         for (let k = -21; k <= 21; k++) {
           const i = (c0 + k + NS) % NS, lx = stz[i], lz = -stx[i];
+          if (def.edif && CLIFF[i] === side) { ring.push({ k, skip: true }); continue; }   // Alcañiz: en el precipicio no hay muro
           const oi = side * SWALL[i], oo = side * (SWALL[i] + 0.8);
           const xi = sx[i] + lx * oi, zi = sz[i] + lz * oi, xo = sx[i] + lx * oo, zo = sz[i] + lz * oo;
           const yi = groundH(xi, zi), yo = groundH(xo, zo), hgt = 1.15;
@@ -9943,7 +9972,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
       const signMat = std(0xffffff, { map: srgbTex(new THREE.CanvasTexture(sc2)), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5 });
       const postMat = std(0x8a8f96, { metalness: 0.6, roughness: 0.4 });
       for (const c0 of NARROWS) for (const side of [-1, 1]) {
-        const i = (c0 - 42 + NS) % NS, off = side * (HW + 1.4), x = sx[i] + stz[i] * off, z = sz[i] - stx[i] * off, y = groundH(x, z);
+        const i = (c0 - 42 + NS) % NS, off = side * (def.edif ? HW + 0.55 : HW + 1.4), x = sx[i] + stz[i] * off, z = sz[i] - stx[i] * off, y = groundH(x, z), desde = trackGroup.children.length;
         if(jkIn(i,2)&&side===JK.side)continue;
         const bx0 = stx[i] * 0.09, bz0 = stz[i] * 0.09;   // el poste va detrás de la placa (visto desde el coche)
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.95, 6), postMat); post.position.set(x + bx0, y + 1.475, z + bz0); post.castShadow = true;
@@ -9956,11 +9985,12 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
           const ox = Math.cos(pl.rotation.y) * 0.42 * s, oz = -Math.sin(pl.rotation.y) * 0.42 * s;
           lamp.position.set(x + ox + bx0 * 0.2, y + 3.0, z + oz + bz0 * 0.2); trackGroup.add(lamp);
         }
+        if (def.edif) alcEncoge(desde, x, y, z, 0.7);
       }
       // balizas de entrada: tres postes por lado con luces que se encienden en secuencia hacia el estrechamiento
       const bp = new THREE.CylinderGeometry(0.06, 0.06, 1.3, 6), bh = new THREE.BoxGeometry(0.34, 0.34, 0.34);
       for (const c0 of NARROWS) for (const side of [-1, 1]) [28, 21, 14].forEach((k, n) => {
-        const i = (c0 - 14 - k + NS) % NS, off = side * (HW + 0.9), x = sx[i] + stz[i] * off, z = sz[i] - stx[i] * off, y = groundH(x, z);
+        const i = (c0 - 14 - k + NS) % NS, off = side * (def.edif ? HW + 0.45 : HW + 0.9), x = sx[i] + stz[i] * off, z = sz[i] - stx[i] * off, y = groundH(x, z);
         if(jkIn(i,2)&&side===JK.side)return;
         const post = new THREE.Mesh(bp, postMat); post.position.set(x, y + 0.65, z);
         const head = new THREE.Mesh(bh, BLINK.seq[n]); head.position.set(x, y + 1.47, z);
@@ -9994,7 +10024,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
         const out = CLIFF[c0], st = c0 - 16, sMat = mkSign(out), cMat = chev(out);
         // dos señales grandes (a los dos lados) unos 80 m antes, con dos luces rojas alternas
         for (const side of [-1, 1]) {
-          const i = (st - 40 + NS) % NS, [x, y, z] = at(i, side * (HW + 1.6)), yaw = Math.atan2(stx[i], stz[i]) + Math.PI;
+          const i = (st - 40 + NS) % NS, [x, y, z] = at(i, side * (def.edif ? HW + 0.65 : HW + 1.6)), yaw = Math.atan2(stx[i], stz[i]) + Math.PI, desde = trackGroup.children.length;
           const bx0 = stx[i] * 0.1, bz0 = stz[i] * 0.1;   // poste y barra detrás de la placa
           post(x + bx0, y, z + bz0, 4.0);
           const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.06), sMat); pl.position.set(x, y + 2.75, z); pl.rotation.y = yaw; trackGroup.add(pl);
@@ -10003,6 +10033,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
             const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), s2 < 0 ? BLINK.r1 : BLINK.r2);
             lamp.position.set(x + Math.cos(yaw) * 0.55 * s2 + bx0 * 0.2, y + 4.05, z - Math.sin(yaw) * 0.55 * s2 + bz0 * 0.2); trackGroup.add(lamp);
           }
+          if (def.edif) alcEncoge(desde, x, y, z, 0.68);
         }
         // balizas rojas intermitentes en el lado peligroso antes del barranco
         [30, 24, 18, 12, 6].forEach((k, n) => {
@@ -10167,8 +10198,14 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
         // la valla no puede quedar encima de otra parte de la pista ni pegada a otra valla
         const okEdge = [-5.8, -3, 0, 3, 5.8].every(e => gDist[cellIdx(cx + ux * e, cz + uz * e)] > SWALL[i] + 2.5);
         if (!okEdge || inVil(cx, cz) || placed.some(p => Math.hypot(p[0] - cx, p[1] - cz) < 70)) continue;
+        if (def.edif) {   // Alcañiz: nunca en precipicios, filas de casas, gradas, boxes ni monumentos
+          if (def.hitos && def.hitos.toros) def.hitos.toros = alcApartar(def, def.hitos.toros);
+          if ([-18, -9, 0, 6].some(q => CLIFF[(i + q + NS) % NS] || alcSinValla(def, (i + q + NS) % NS))) continue;
+          if (alcSitios(def).some(g => Math.hypot(g.x - cx, g.z - cz) < g.r + 9)) continue;
+          if (Object.values(def.hitos || {}).some(p => Math.hypot(p[0] - cx, p[1] - cz) < 40)) continue;
+        }
         const gy = Math.min(groundH(cx - ux * 5, cz - uz * 5), groundH(cx, cz), groundH(cx + ux * 5, cz + uz * 5));
-        const b = new THREE.Group(); b.position.set(cx, gy, cz); b.rotation.y = Math.atan2(fx, fz);
+        const b = new THREE.Group(); b.position.set(cx, gy, cz); b.rotation.y = Math.atan2(fx, fz); if (def.edif) b.position.y += 0.7;
         for (const px of [-4.9, 0, 4.9]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.24, 6.6, 0.24), wood); p.position.set(px, 2.6, -0.14); p.castShadow = true; b.add(p); }
         const back = new THREE.Mesh(new THREE.BoxGeometry(11.4, 4.7, 0.14), frame); back.position.set(0, 4.3, -0.06); back.castShadow = true; b.add(back);
         const front = new THREE.Mesh(new THREE.PlaneGeometry(11, 4.3), face); front.position.set(0, 4.3, 0.1); b.add(front);
@@ -10181,12 +10218,12 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
       if (rnd() > TH.treeNear) continue;
       const lx = stz[i], lz = -stx[i], off = WALL + 3 + Math.pow(rnd(), 1.6) * 34;
       const x = sx[i] + lx * side * off + (rnd() - 0.5) * 4, z = sz[i] + lz * side * off + (rnd() - 0.5) * 4;
-      if (gDist[cellIdx(x, z)] < WALL + 2.5 || inVil(x, z) || nearBoard(x, z)) continue;
+      if (gDist[cellIdx(x, z)] < WALL + 2.5 || inVil(x, z) || nearBoard(x, z) || (def.edif && (CLIFF[i] === side || alcSinValla(def, i)))) continue;
       trees.push([x, z, 0.7 + rnd() * 0.9]);
     }
     for (let n = 0; n < TH.trees * 2 && trees.length < TH.trees + NS; n++) {
       const x = gx0 + 80 + rnd() * (WORLD - 160), z = gz0 + 80 + rnd() * (WORLD - 160);
-      if (gDist[cellIdx(x, z)] < WALL + 6 || inVil(x, z) || nearBoard(x, z)) continue;
+      if (gDist[cellIdx(x, z)] < WALL + 6 || inVil(x, z) || nearBoard(x, z) || (def.edif && (CLIFF[i] === side || alcSinValla(def, i)))) continue;
       if (groundH(x, z) > TH.snowLine - 4 && TH.snowLine > 0) continue;
       trees.push([x, z, 0.7 + rnd() * 0.9]);
     }
@@ -10219,7 +10256,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
       const i = Math.floor(rnd() * NS), side = rnd() < 0.5 ? -1 : 1, lx = stz[i], lz = -stx[i];
       const off = WALL + 2 + Math.pow(rnd(), 1.3) * 50;
       const x = sx[i] + lx * side * off, z = sz[i] + lz * side * off;
-      if (gDist[cellIdx(x, z)] < WALL + 1.5 || inVil(x, z) || nearBoard(x, z)) continue;
+      if (gDist[cellIdx(x, z)] < WALL + 1.5 || inVil(x, z) || nearBoard(x, z) || (def.edif && (CLIFF[i] === side || alcSinValla(def, i)))) continue;
       rocks.push([x, z, 0.6 + Math.pow(rnd(), 2) * 3.4]);
     }
     const rm = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), std(0xffffff, { flatShading: true, roughness: 0.95 }), rocks.length);
@@ -10293,6 +10330,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
     const winTex = srgbTex(new THREE.CanvasTexture(wc)); winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping; winTex.repeat.set(1, def.edif ? 0.5 : 2);
     const bMat = std(0xffffff, night ? { map: winTex, emissiveMap: winTex, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: 0.9, roughness: 0.8 } : { map: winTex, roughness: 0.85 });
     const blds = [];
+    if (def.edif && def.hitos && def.hitos.toros) def.hitos.toros = alcApartar(def, def.hitos.toros);
     const GRD = def.edif ? alcSitios(def) : [];   // Alcañiz: gradas y boxes (se dejan libres de casas)
     const free = (x, z, r) => gDist[cellIdx(x, z)] > r && !GRD.some(g => Math.hypot(g.x - x, g.z - z) < g.r + r * 0.4);
     // frente de edificios a lo largo de la pista
@@ -10305,7 +10343,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
       blds.push([x, z, Math.atan2(stx[i], stz[i]), wid, h, dep, true]);
     }
     // relleno: manzanas por dentro y por fuera del circuito
-    const HT = def.hitos ? [[def.hitos.castillo, 36], [def.hitos.toros, 18], [def.hitos.hospital, 22]].filter(h => h[0]) : [];   // sitio libre para el castillo, la plaza de toros y el hospital
+    const HT = def.hitos ? [[def.hitos.castillo, 48], [def.hitos.toros, 24], [def.hitos.hospital, 22]].filter(h => h[0]) : [];   // sitio libre para el castillo, la plaza de toros y el hospital
     if (def.edif) for (const b of def.edif) {   // Alcañiz: cada edificio donde está de verdad (planta real, a escala), con sus plantas
       if (!free(b[0], b[1], WALL + 1 + Math.min(b[3], b[4]) * 0.45)) continue;
       if (HT.some(([p, r]) => Math.hypot(p[0] - b[0], p[1] - b[1]) < r + Math.max(b[3], b[4]) * 0.4)) continue;
@@ -10326,7 +10364,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
       bm.setColorAt(n, c.setHex(pal[n % pal.length]).multiplyScalar(0.85 + 0.25 * rnd()));
     });
     bm.castShadow = true; bm.receiveShadow = true; if (!def.edif) trackGroup.add(bm);
-    if (def.edif) { try { alcCasas(def, blds, free); alcTejadosYMonumentos(def, blds, free); alcGradasYBoxes(def, GRD); } catch (e) { console.warn('alcaniz', e); } }
+    if (def.edif) { def.blds = blds; def.grd = GRD; try { alcTejadosYMonumentos(def, blds, free); alcGradasYBoxes(def, GRD); } catch (e) { console.warn('alcaniz', e); } }
     // neones (de noche) en las fachadas que dan a la pista
     if (night) {
       const neon = blds.filter(b => b[6] && rnd() < 0.55);
@@ -10346,7 +10384,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
     }
     // farolas
     const lamps = [];
-    for (let i = 0; i < NS; i += 12) { const side = (i / 12) % 2 ? 1 : -1, off = side * (WALL + 0.7), x = sx[i] + stz[i] * off, z = sz[i] - stx[i] * off; lamps.push([x, z, i, side]); }
+    for (let i = 0; i < NS; i += 12) { const side = (i / 12) % 2 ? 1 : -1, off = side * (WALL + 0.7), x = sx[i] + stz[i] * off, z = sz[i] - stx[i] * off; if (def.edif && (alcSinValla(def, i) || alcVeto(def, x, z))) continue; lamps.push([x, z, i, side]); }
     const pm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.12, 7.5, 6), std(0x55595f, { metalness: 0.7, roughness: 0.4 }), lamps.length);
     const am = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.12, 2.2), std(0x55595f, { metalness: 0.7, roughness: 0.4 }), lamps.length);
     const hm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.18, 0.9), new THREE.MeshBasicMaterial({ color: night ? new THREE.Color(3, 2.6, 1.8) : new THREE.Color(1.4, 1.35, 1.2) }), lamps.length);
@@ -10359,7 +10397,25 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
     });
     pm.castShadow = true; trackGroup.add(pm, am, hm);
     // pianos rojos y blancos en los bordes de las curvas
-    {
+    if (def.edif) {   // Alcañiz: ceñidos al borde del asfalto, y empiezan y acaban en punta (triángulo)
+      const ancho = alcPianos();
+      const pos = [], col = [], cR = new THREE.Color(0xc7322b), cW = new THREE.Color(0xf2f2f2);
+      const punto = (i, o, side) => { const off = side * o, x = sx[i] + stz[i] * off, z = sz[i] - stx[i] * off; return [x, groundH(x, z) + 0.07, z]; };
+      for (let i = 0; i < NS; i++) {
+        const j = (i + 1) % NS, k = ((i >> 1) & 1) ? cR : cW;
+        if (!ancho[i] && !ancho[j]) continue;
+        for (const side of [-1, 1]) {
+          const oi = SHW[i] + 0.2, oj = SHW[j] + 0.2;
+          const q = [punto(i, oi - 0.95 * ancho[i], side), punto(j, oj - 0.95 * ancho[j], side), punto(j, oj, side), punto(i, oi, side)];
+          for (const p of [q[0], q[1], q[2], q[0], q[2], q[3]]) pos.push(p[0], p[1], p[2]);
+          for (let n = 0; n < 6; n++) col.push(k.r, k.g, k.b);
+        }
+      }
+      if (pos.length) {
+        const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g2.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g2.computeVertexNormals();
+        trackGroup.add(new THREE.Mesh(g2, std(0xffffff, { vertexColors: true, roughness: 0.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })));
+      }
+    } else {
       const pos = [], col = [], cR = new THREE.Color(0xc7322b), cW = new THREE.Color(0xf2f2f2);
       for (let i = 0; i < NS; i++) {
         const a = (i - 5 + NS) % NS, b = (i + 5) % NS, cr = Math.abs(stx[a] * stz[b] - stz[a] * stx[b]);
@@ -10472,13 +10528,16 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
     }
 
     // --- pueblos: casas de dos plantas (6-7 m), tejados de teja, contraventanas, balcones, una iglesia y aceras ---
-    if (VILR.length) {
-      const pos = [], nor = [], col = [], C = new THREE.Color();
+    if (VILR.length || def.edif) {
+      let pos = [], nor = [], col = [], lejos = false; const C = new THREE.Color();
       const addGeo = (g, m, hexc) => {
         const geo = g.index ? g.toNonIndexed() : g; geo.applyMatrix4(m);
         const P = geo.attributes.position.array, N = geo.attributes.normal.array; C.set(hexc);
         for (let k = 0; k < P.length; k++) { pos.push(P[k]); nor.push(N[k]); }
-        for (let k = 0; k < P.length / 3; k++) col.push(C.r, C.g, C.b);
+        for (let k = 0; k < P.length; k += 3) {
+          const f = def.edif && Math.abs(N[k + 1]) < 0.5 ? 0.66 + 0.34 * smooth(0, 4.5, P[k + 1] - base.elements[13]) : 1;   // Alcañiz: la pared se oscurece hacia el suelo
+          col.push(C.r * f, C.g * f, C.b * f);
+        }
       };
       const M = new THREE.Matrix4(), T = new THREE.Matrix4(), Rm = new THREE.Matrix4();
       let base = null;   // matriz del edificio que se está montando (origen: centro de la fachada a ras de calle, +z hacia la calle)
@@ -10489,7 +10548,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
         addGeo(g, M.copy(base).multiply(T.makeTranslation(0, y, zc)), hexc);
       };
       // paleta según la zona: nieve = piedra y pizarra; roca = adobe y ocres; bosque = encalado y madera
-      const PAL = def.theme === 'snow' ? { wall: ['#a39a8b', '#8f8676', '#b3ab9c', '#cfc8ba', '#e6e1d6'], roof: ['#4b4f57', '#565a62', '#3f434a'], stone: true }
+      const PAL = def.edif ? { wall: ['#e8b04a', '#d68438', '#f0d288', '#c4603a', '#ece2c8', '#dc8a5c', '#d4b070'], roof: ['#a83418', '#bc4420', '#962c14', '#84301c'] } : def.theme === 'snow' ? { wall: ['#a39a8b', '#8f8676', '#b3ab9c', '#cfc8ba', '#e6e1d6'], roof: ['#4b4f57', '#565a62', '#3f434a'], stone: true }
         : def.theme === 'rock' ? { wall: ['#d9bf94', '#cfae80', '#e3d3b0', '#c79f74', '#ece6d8', '#bfa27c'], roof: ['#a5462e', '#b45a3c', '#9c5034', '#8a4a32'] }
         : { wall: ['#ece6d8', '#f2eee4', '#e6dcc4', '#e4c9b6', '#d9c7a3', '#cbb79c'], roof: ['#a5462e', '#b45a3c', '#8f3f2a', '#7f3b2b'] };
       const ROOFC = PAL.roof, WALLC = PAL.wall;
@@ -10508,7 +10567,27 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
         const g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4); g.scale(w + 0.7, h, d + 0.7);
         addGeo(g, M.copy(base).multiply(T.makeTranslation(0, y + h / 2, -d / 2)), hexc);
       };
+      let prof = 8;
+      const hueco = (x, y, z, giro, ww, wh, hexc) => addGeo(new THREE.PlaneGeometry(ww, wh), M.copy(base).multiply(T.makeTranslation(x, y, z)).multiply(Rm.makeRotationY(giro)), hexc);
+      const fachadas = (w, fl, seed, frente, desde) => {   // Alcañiz: ventanas sencillas en los costados y detrás (y delante en las casas lejanas), para que de lejos no sean cubos
+        const hoja = pick(SHUT, seed, 3), H = fl * 2.9 + 0.4;
+        const cara = (cx, cz, giro, ancho, conPuerta) => {
+          const n = Math.max(1, Math.floor((ancho - 0.6) / 2.6)), ux = Math.cos(giro), uz = -Math.sin(giro), nx = Math.sin(giro), nz = Math.cos(giro);
+          for (let f = desde; f < fl; f++) for (let k = 0; k < n; k++) {
+            const u = -ancho / 2 + (k + 0.5) * ancho / n, y = 1.5 + f * 2.9, x = cx + ux * u, z = cz + uz * u, puerta = conPuerta && f === 0 && k === 0;
+            const P = (du, off, yy, ww, wh, col2) => hueco(x + ux * du + nx * off, yy, z + uz * du + nz * off, giro, ww, wh, col2);
+            if (puerta) { P(0, 0.025, 1.2, 1.35, 2.4, '#d8d0bf'); P(0, 0.04, 1.1, 1.05, 2.2, WOOD); continue; }
+            P(0, 0.025, y, 1.08, 1.38, '#efe8d8'); P(0, 0.04, y, 0.8, 1.14, '#2c3f63');
+            if (h01(seed + k, f + 50 + giro * 7) < 0.6) { P(-0.74, 0.035, y, 0.38, 1.2, hoja); P(0.74, 0.035, y, 0.38, 1.2, hoja); }
+          }
+        };
+        if (frente) cara(0, 0, 0, w, true);
+        cara(0, -prof, Math.PI, w, false); cara(w / 2, -prof / 2, Math.PI / 2, prof, false); cara(-w / 2, -prof / 2, -Math.PI / 2, prof, false);
+        if (h01(seed, 61) < 0.7) { const x = (h01(seed, 62) - 0.5) * w * 0.6; part(0.55, 1.5, 0.55, x, H + 1.5, -prof * 0.65, '#c9a07a'); part(0.75, 0.14, 0.75, x, H + 2.3, -prof * 0.65, '#8a4a32'); }
+      };
       const windows = (w, fl, seed, opts) => {   // huecos, alféizares, contraventanas, balcones y puerta
+        if (def.edif) fachadas(w, fl, seed, lejos, (opts && opts.from) || 0);
+        if (lejos) return;
         const o = opts || {}, shut = pick(SHUT, seed, 3), n = Math.max(1, Math.floor((w - 0.6) / (o.gap || 2.4))), door = Math.floor(h01(seed, 7) * n);
         for (let f = o.from || 0; f < fl; f++) for (let k = 0; k < n; k++) {
           const x = -w / 2 + (k + 0.5) * (w / n), y = 1.15 + f * 2.9;
@@ -10524,6 +10603,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
         }
       };
       const house = (w, d, seed) => {
+        prof = d;
         const t = h01(seed, 30), wallc = pick(WALLC, seed, 2), rc = pick(ROOFC, seed, 4);
         part(w, 3.5, d, 0, -1.7, -d / 2, STONE);   // zócalo (baja hasta el terreno)
         if (t < 0.28) {
@@ -10570,6 +10650,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
           part(Math.min(3.2, w - 1.2), 3.0, 0.1, 0, 1.5, 0.04, WOOD2);             // portón
           part(0.06, 3.0, 0.12, 0, 1.5, 0.08, WOOD);
           part(0.9, 0.7, 0.06, 0, 3.8, 0.03, DARK);
+          if (def.edif) fachadas(w, 1, seed, false, 0);
         } else {
           // casa alta y estrecha de tres plantas con alero de madera
           const fl = 3, H = fl * 2.9 + 0.4;
@@ -10665,9 +10746,83 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
         const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.computeVertexNormals();
         const sw = new THREE.Mesh(sg, std(0xb3ab9c, { roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); sw.receiveShadow = true; trackGroup.add(sw);
       });
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-      const vm = new THREE.Mesh(g, std(0xffffff, { vertexColors: true, roughness: 0.85 })); vm.castShadow = true; vm.receiveShadow = true; trackGroup.add(vm);
+      const vMat = std(0xffffff, { vertexColors: true, roughness: 0.85 });
+      const montar = (p, n, c) => {
+        if (!p.length) return;
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+        const vm = new THREE.Mesh(g, vMat); vm.castShadow = true; vm.receiveShadow = true; trackGroup.add(vm);
+      };
+      if (def.edif && def.blds) {   // Alcañiz: las casas del juego sobre la planta real de cada edificio
+        const ocupado = [], puestas = [];
+        const choca = (px, pz, fnx, fnz, w, d) => {   // ¿se mete dentro de otra casa ya puesta? (si no, la apunta)
+          const A = { x: px - fnx * d / 2, z: pz - fnz * d / 2, ax: [[fnx, fnz], [fnz, -fnx]], h: [d / 2, w / 2], r: Math.hypot(w, d) / 2 };
+          const dentro = puestas.some(B => {
+            const dx = B.x - A.x, dz = B.z - A.z; if (dx * dx + dz * dz > (A.r + B.r) ** 2) return false;
+            return [...A.ax, ...B.ax].every(([ux, uz]) => { const ra = A.h[0] * Math.abs(A.ax[0][0] * ux + A.ax[0][1] * uz) + A.h[1] * Math.abs(A.ax[1][0] * ux + A.ax[1][1] * uz), rb = B.h[0] * Math.abs(B.ax[0][0] * ux + B.ax[0][1] * uz) + B.h[1] * Math.abs(B.ax[1][0] * ux + B.ax[1][1] * uz); return Math.abs(dx * ux + dz * uz) < ra + rb - 0.3; });
+          });
+          if (!dentro) puestas.push(A);
+          return dentro;
+        };
+        const celdas = new Map(), sp = [], su = [], reales = def.blds.filter(b => !b[6]);
+        const cerca = (x, z) => { let d = 1e18, bi = 0; for (let i = 0; i < NS; i += 2) { const q = (sx[i] - x) ** 2 + (sz[i] - z) ** 2; if (q < d) { d = q; bi = i; } } return [Math.sqrt(d), bi]; };
+        const celda = (x, z) => { const k = Math.floor(x / 150) + ',' + Math.floor(z / 150); let c = celdas.get(k); if (!c) celdas.set(k, c = [[], [], []]); [pos, nor, col] = c; };
+        def.blds.forEach((b, nb) => {
+          const [x, z, a, W, , D, frente, tipo] = b;
+          if (frente && reales.some(r => Math.hypot(r[0] - x, r[1] - z) < 9)) return;
+          const [dist, it] = cerca(x, z), ux = sx[it] - x, uz = sz[it] - z, ca = Math.cos(a), sa = Math.sin(a);
+          const caras = [[sa, ca, W, D], [-sa, -ca, W, D], [ca, -sa, D, W], [-ca, sa, D, W]];
+          caras.sort((p, q) => (q[0] * ux + q[1] * uz) - (p[0] * ux + p[1] * uz));
+          const [nx, nz, ancho, fondo] = caras[0], tx = nz, tz = -nx;
+          const iglesia = tipo === 1, k = iglesia ? 1 : Math.max(1, Math.round(ancho / 8.5)), sw = iglesia ? 9.5 : ancho / k;
+          const filas = !iglesia && fondo > 13 ? 2 : 1, d = iglesia ? 15 : clamp(filas === 2 ? fondo / 2 : fondo, 5, 12);
+          for (let fila = 0; fila < filas; fila++) for (let i = 0; i < k; i++) {
+            const s2 = fila ? -1 : 1, fnx = nx * s2, fnz = nz * s2, ftx = tx * s2, ftz = tz * s2, along = (-ancho / 2 + (i + 0.5) * ancho / k) * s2, half = Math.max(fondo, 5) / 2;
+            let px = 0, pz = 0, libre = false;
+            for (let atras = 0; atras <= 5 && !libre; atras++) {
+              px = x + fnx * (half - atras) + ftx * along; pz = z + fnz * (half - atras) + ftz * along; libre = true;
+              for (const dep of [-0.4, d * 0.5, d]) for (const al of [-sw / 2 + 0.3, 0, sw / 2 - 0.3]) { const qx = px - fnx * dep + ftx * al, qz = pz - fnz * dep + ftz * al; if (gDist[cellIdx(qx, qz)] < WALL + 1 || alcVeto(def, qx, qz)) libre = false; }
+            }
+            if (!libre) continue;
+            const suelos = []; for (const dep of [0, d]) for (const al of [-sw / 2, 0, sw / 2]) suelos.push(groundH(px - fnx * dep + ftx * al, pz - fnz * dep + ftz * al));
+            if (Math.max(...suelos) - Math.min(...suelos) > 3.6) continue;   // en plena ladera quedaría colgada
+            const y = Math.min(...suelos.slice(0, 3)) - 0.05;
+            if (choca(px, pz, fnx, fnz, iglesia ? 9.5 : Math.max(4, sw - 0.04), d)) continue;
+            const seed = nb * 31 + i * 7 + fila * 13 + 1;
+            ocupado.push([px - fnx * d / 2, pz - fnz * d / 2, Math.max(sw, d) / 2 + 1.2]);
+            lejos = dist > 60 || fila > 0;
+            celda(px, pz);
+            base = new THREE.Matrix4().compose(new V3(px, y, pz), new Q().setFromEuler(new THREE.Euler(0, Math.atan2(fnx, fnz), 0)), new V3(1, 1, 1));
+            if (iglesia) church(seed); else house(Math.max(4, sw - 0.04), d, seed);
+            if (!lejos) {   // sombra suave al pie de la fachada
+              const q = (al, dep) => { const vx = px + ftx * al + fnx * dep, vz = pz + ftz * al + fnz * dep; return [vx, groundH(vx, vz) + 0.17, vz]; };
+              const A = q(-sw / 2, 0), B = q(sw / 2, 0), Cq = q(sw / 2, 1.8), Dq = q(-sw / 2, 1.8);
+              sp.push(...A, ...Dq, ...Cq, ...A, ...Cq, ...B); su.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
+            }
+          }
+        });
+        for (const [fa, fb] of def.casasAlBorde || []) for (const side of [-1, 1]) {   // tramos sin valla: fila de casas justo en el borde
+          const a = Math.round(fa * NS), L = Math.round(fb * NS - a) * SP;
+          for (let cur = 0; cur < L - 2.5;) {
+            const seed = Math.floor(a * 7 + cur * 13 + side * 101), w = Math.min(L - cur, 5 + h01(seed, 11) * 4.5), d = 7, ic = a + (cur + w / 2) / SP, p = at(ic, side, 0, 0.15);
+            cur += w;
+            if (CLIFF[p.i] === side) continue;
+            let atrasLibre = true; for (const dep of [2, d]) { const q = at(ic, side, 0, dep); if (gDist[cellIdx(q.x, q.z)] < WALL + dep - 1.5) atrasLibre = false; }
+            celda(p.x, p.z); setBase(p, Math.min(groundH(p.x, p.z), groundH(at(ic - w / 2 / SP, side, 0, 0.3).x, at(ic - w / 2 / SP, side, 0, 0.3).z), groundH(at(ic + w / 2 / SP, side, 0, 0.3).x, at(ic + w / 2 / SP, side, 0, 0.3).z)) - 0.05);
+            lejos = false;
+            { const q = at(ic, side, 0, d / 2), nx = p.x - q.x, nz = p.z - q.z, l = Math.hypot(nx, nz) || 1; if (atrasLibre && choca(p.x, p.z, nx / l, nz / l, w, d)) atrasLibre = false; }
+            if (!atrasLibre || h01(seed, 13) < 0.08 || w < 4) tapia(w); else { house(w - 0.02, d, seed); const q = at(ic, side, 0, d / 2); ocupado.push([q.x, q.z, Math.max(w, d) / 2 + 1.2]); }
+          }
+        }
+        for (const c of celdas.values()) montar(c[0], c[1], c[2]);
+        alcEntorno(def, ocupado);
+        pos = []; nor = []; col = []; lejos = false;
+        const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const x2 = cv.getContext('2d'), gr = x2.createLinearGradient(0, 0, 0, 64);
+        gr.addColorStop(0, 'rgba(20,14,40,.55)'); gr.addColorStop(1, 'rgba(20,14,40,0)'); x2.fillStyle = gr; x2.fillRect(0, 0, 4, 64);
+        const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(su, 2));
+        trackGroup.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })));
+      }
+      montar(pos, nor, col);
     }
     const spots = [];
     const curvAt = i => { const a = (i - 6 + NS) % NS, b = (i + 6) % NS; return stx[a] * stz[b] - stz[a] * stx[b]; };
@@ -10685,7 +10840,7 @@ function buildTrack(def) {   TR = def; TH = (def.night || (NOCHE_SALA && !THEMES
       for (let n = 0; n < 34; n++) {
         const along = (rnd() - 0.5) * 22, off = WALL + 2.5 + rnd() * 6;
         const x = sx[i] + lx * side * off + stx[i] * along, z = sz[i] + lz * side * off + stz[i] * along;
-        if (gDist[cellIdx(x, z)] < WALL + 1.5 || inVil(x, z) || nearBoard(x, z)) continue;
+        if (gDist[cellIdx(x, z)] < WALL + 1.5 || inVil(x, z) || nearBoard(x, z) || (def.edif && (CLIFF[i] === side || alcSinValla(def, i)))) continue;
         people.push([x, z]);
       }
     }
@@ -12389,7 +12544,7 @@ function instalarTiendaPR(config) {
       try { destino = new URL(datos?.url); } catch { return 'Enlace de Stripe no válido.'; }
       if (destino.protocol !== 'https:' || destino.origin !== origen || destino.username || destino.password)
         return 'Enlace de Stripe no válido.';
-      if (abierto()) location.assign(destino.href);
+      if (abierto()) (/[?&]marco=1/.test(location.search) ? window.top : window).location.assign(destino.href);
     } catch { return 'No se pudo conectar con Stripe. Vuelve a intentarlo.'; }
   }
   function cargar() {
@@ -20681,7 +20836,7 @@ function makeStagePhoto(def) {
 // foto de un circuito: la curva más vistosa de la vuelta, con tu coche (pequeña: 480x240)
 const circPhotoKey = i => 'prx_cphoto3_' + i + (TRACKS[i] && TRACKS[i].ver || '');
 const circFotos = () => DEFAULT_TRACKS.concat(typeof RATONERA_IDX === 'number' ? [RATONERA_IDX] : []);   // circuitos con foto (los 5 de carreras y la Ratonera)
-const fotosVotoPR=["cargas-movil/pr-foto-3.jpg","cargas-movil/pr-foto-4.jpg","cargas-movil/pr-foto-5.jpg","cargas-movil/pr-foto-6.jpg","cargas-movil/pr-foto-7.jpg","cargas-movil/pr-foto-8.jpg"];
+const fotosVotoPR=["cargas-movil/pr-foto-3.jpg","cargas-movil/pr-foto-4.jpg","cargas-movil/pr-foto-nizcal.jpg","cargas-movil/pr-foto-6.jpg","cargas-movil/pr-foto-7.jpg","cargas-movil/pr-foto-8.jpg"];
 function circPhotoGet(i) { return fotosVotoPR[circFotos().indexOf(+i)] || null; }
 function makeCircPhoto(idx) {
   const def = TRACKS[idx]; if (!def || circPhotoGet(idx)) return;
@@ -26001,7 +26156,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '4f068defbd13';
+const BUILD = 'f1eea77e1c7a';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

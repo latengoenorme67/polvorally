@@ -1299,7 +1299,7 @@ html body > #rotate{display:none!important}
   body.integrado.detalle #opcionesTaller button,body.integrado.detalle #opcionesTaller #llantas{min-height:33px}
 }
 </style>
-</head>
+<style>#acabadosPR{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;order:3}#acabadosPR[hidden]{display:none}#acabadosPR b{grid-column:1/-1;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--yellow)}#acabadosPR button{min-height:32px;font:inherit;font-weight:700;font-size:15px;color:#dbe4f3;background:#1e2a39;border:1px solid #ffffff26;border-radius:4px;cursor:pointer}#acabadosPR button[aria-pressed=true]{color:var(--yellow);background:#ffbb261a;border-color:#ffbf35}@media(max-height:570px) and (orientation:landscape){#acabadosPR{display:flex;width:auto}#acabadosPR[hidden]{display:none}#acabadosPR b{display:none}#acabadosPR button{min-height:26px;font-size:13px;padding:0 7px}}</style></head>
 <body><div id="rotate" role="status"><b>GIRA EL MÓVIL</b><span>Polvo Rally se juega en horizontal</span></div><script id="ajustesPantallaPR">(function ajustesPantallaPR(){
   const vertical=matchMedia('(orientation:portrait)');
   const vista=window.visualViewport;
@@ -1360,7 +1360,8 @@ html body > #rotate{display:none!important}
   <button class="box icon" id="cerrarOpciones" data-icon="close" aria-label="Cerrar opciones" title="Cerrar opciones"></button>
  </div>
  <div id="panelColor" role="group" aria-label="Pintura de la carrocería" hidden>
-  <div id="paletaChapa" class="paletaPR"></div>
+  <div id="acabadosPR" role="group" aria-label="Acabado" hidden><b>Acabado</b><button type="button" data-acabado="gloss">Brillo</button><button type="button" data-acabado="matte">Mate</button><button type="button" data-acabado="metal">Metalizado</button><button type="button" data-acabado="pearl">Perlado</button></div>
+   <div id="paletaChapa" class="paletaPR"></div>
   <div class="mezcla">
    <label class="tono-elegido" title="Color personalizado"><input type="color" id="tonoChapa" aria-label="Color de carrocería personalizado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15L15 5l4 4L9 19l-5 1zM13 7l4 4"/></svg></label>
    <input id="hexChapa" type="text" aria-label="Código HEX de la carrocería" maxlength="7" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="#1786CC">
@@ -2007,6 +2008,7 @@ function materialesCoche(T){
  uniform float corte;
  uniform vec4 placa;
  uniform vec4 pintura;
+ uniform float acabado;
   uniform sampler2D rotulo;
   uniform vec4 ejeDelantero;
   uniform vec4 ejeTrasero;
@@ -2024,6 +2026,7 @@ function materialesCoche(T){
   vec3 r=reflect(-v,n);
   float rough=F.x,metal=F.y, paint=1.-step(.4,abs(F.z*255.-1.));
   float lens=step(1.6,F.z*255.);
+  if(paint>.5){if(acabado>2.5){rough=.14;metal=.35;}else if(acabado>1.5){rough=.24;metal=.85;}else if(acabado>.5){rough=.85;metal=0.;}}
   float glass=1.-step(.96,C.a);
   float up=n.y;
   float li=max(dot(n,normalize(vec3(.44,.88,.53))),0.);
@@ -2074,6 +2077,8 @@ function materialesCoche(T){
   float refl=(stripe*(.32+.68*abs(r.x))*(.5+metal)+env+.42*fres)*gloss;
   col+=mix(vec3(.79,.9,1.),vec3(1.,.97,.91),li)*refl*(.56+.38*paint+.84*metal)*ao;
   col+=vec3(.016,.022,.03)*max(0.,up)*gloss;
+  if(paint>.5&&acabado>1.5&&acabado<2.5)col*=.72+.62*pow(li,3.)+.25*ri;
+  if(paint>.5&&acabado>2.5)col+=fres*vec3(.34,.22,.52)+pow(li,5.)*vec3(.06,.14,.16);
   col+=lens*vec3(.31,.305,.285);
   col=mix(col,col*.53+vec3(.003,.009,.017),glass);
   // Reflejo de una franja de luz que recorre la chapa y los cristales.
@@ -2089,7 +2094,7 @@ function materialesCoche(T){
   col=pow(max(col,vec3(0.)),vec3(1./2.2));
   gl_FragColor=vec4(col*gain,mix(1.,min(1.,C.a*1.1+.19+fres*.20),glass));
  }`;
- return [false,true].map(alpha=>new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:{gain:{value:1},barrido:{value:-1},skin:{value:null},largo:{value:0},corte:{value:0},placa:{value:new T.Vector4()},pintura:{value:new T.Vector4(0,0,0,0)},rotulo:{value:null},ejeDelantero:{value:new T.Vector4()},ejeTrasero:{value:new T.Vector4()}},transparent:alpha,depthWrite:!alpha,side:T.DoubleSide}));
+ return [false,true].map(alpha=>new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:{gain:{value:1},barrido:{value:-1},skin:{value:null},largo:{value:0},corte:{value:0},placa:{value:new T.Vector4()},pintura:{value:new T.Vector4(0,0,0,0)},acabado:{value:0},rotulo:{value:null},ejeDelantero:{value:new T.Vector4()},ejeTrasero:{value:new T.Vector4()}},transparent:alpha,depthWrite:!alpha,side:T.DoubleSide}));
 }
 // Color original del cristal. El primer canal también identifica el parasol.
 function prepararCabinaPR(id,buffer,indices,solid){
@@ -2962,7 +2967,7 @@ function leerEstadoClubPR(){
   });
 }
 let estadoClubVisorPR={};
-const bocasVisorPR={"aurumcuatro":[-222,350,-1991,38,0,-0.529],"menorca":[445,213,-1842,41,0.087,0.106],"lanza073":[-379,225,-1879,16,0,0,-302],"citrinaxenia":[419,246,-2035,31],"lanzadelfa":[542,348,-1889,34],"leonne250":[469,348,-1927,40],"citrinak4":[-353,198,-2094,40],"leonne360":[444,208,-1968,41],"sevicadiz":[429,247,-2066,41,0.087,0.106],"calakit":[443,243,-1931,40],"fiestarx":[-377,236,-1957,39,-0.052],"escort":[631,370,-2050,39,0.2],"saxo":[514,270,-1748,31,0.045],"pleyas":[354,356,-2154,34,0.416],"corolla":[-470,236,-1949,38,-0.075],"r5turbo":[-306,205,-1795,39],"neun11":[456,237,-2127,54],"kadett":[426,218,-1881,38,0,0,517],"punto":[574,360,-1868,39,0.22],"gryaris":[0,298,-1997,47],"fabia":[-238,259,-2045,64],"fiestamk8":[-365,190,-2024,45],"p205":[0,261,-1861,51],"evo6":[470,341,-2149,48],"celica":[-454,306,-2172,42]};
+const bocasVisorPR={"aurumcuatro":[-222,350,-1991,38,0,-0.529],"menorca":[445,213,-1842,41,0.087,0.106],"lanza073":[-379,225,-1879,16,0,0,-302],"citrinaxenia":[419,246,-2035,31],"lanzadelfa":[542,348,-1889,34],"leonne250":[474,213,-1962,40],"citrinak4":[-353,198,-2094,40],"leonne360":[444,208,-1968,41],"sevicadiz":[429,247,-2066,41,0.087,0.106],"calakit":[443,243,-1931,40],"fiestarx":[-377,236,-1957,39,-0.052],"escort":[631,370,-2050,39,0.2],"saxo":[514,270,-1748,31,0.045],"pleyas":[354,356,-2154,34,0.416],"corolla":[-470,236,-1949,38,-0.075],"r5turbo":[-306,205,-1795,39],"neun11":[456,237,-2127,54],"kadett":[426,218,-1881,38,0,0,517],"punto":[574,360,-1868,39,0.22],"gryaris":[0,298,-1997,47],"fabia":[-238,259,-2045,64],"fiestamk8":[-365,190,-2024,45],"p205":[0,261,-1861,51],"evo6":[470,341,-2149,48],"celica":[-454,306,-2172,42]};
 function surtidorPR(T,radio,doble) {
   const pos=[],param=[],index=[];
   const poner=(t,a,r,capa)=>{
@@ -5386,13 +5391,14 @@ const miniaturasClubPR=miniaturasVisorPR();
   const stock=oscuro?subdued:mats;
   const color=colorCoche(c),pintado=/^#[a-f0-9]{6}$/i.test(color);
   const decorado=enTaller&&(puesto(c)||(show&&comparando));
-  if(!pintado&&!decorado&&flanco==='serie')return stock;
+  const acab={matte:1,metal:2,pearl:3}[window.__acabadoPR?.(c)]||0;
+  if(!pintado&&!decorado&&!acab&&flanco==='serie')return stock;
   if(!c.deco){c.deco=mats.map(m=>m.clone());montarMaterial(c.deco,c)}
   const rgb=pintado?parseInt(color.slice(1),16):0;
   for(const m of c.deco){
    const u=m.uniforms;
    u.pintura.value.set((rgb>>16)/255,(rgb>>8&255)/255,(rgb&255)/255,pintado?1:0);
-   u.largo.value=decorado?c.size[2]:0;
+   u.largo.value=decorado?c.size[2]:0;u.acabado.value=acab;
    u.gain.value=oscuro?.65:1;
    if(!decorado)u.skin.value=null;
   }
@@ -6665,7 +6671,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
  const fichaFlanco=id=>estilosFlanco.find(t=>t.id===id);
  let cliente=null,modo=false,rueda='serie',timer,aceptacion,apartado='',ultimaAccion='',extras={};
  const propio=c=>cuenta.coches.includes(c.id),deFabrica=c=>c.nativo.disenoIncluido?c.nativo.diseno:'serie';
- const kit=c=>({vinilo:null,color:'serie',colorLlanta:'orig',parasol:'serie',...frentes[c.id],...cuenta.config[c.id],
+ const kit=c=>({vinilo:null,color:'serie',acabado:'gloss',colorLlanta:'orig',parasol:'serie',...frentes[c.id],...cuenta.config[c.id],
    flanco:cuenta.flancos.includes(cuenta.config[c.id]?.flanco)?cuenta.config[c.id].flanco:'serie',
    rueda:normalizarRueda(cuenta.config[c.id]?.rueda||deFabrica(c),c.id)});
 
@@ -6745,6 +6751,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    $('verLlantas').setAttribute('aria-expanded',String(!$('catalogoRuedas').hidden));
    $('equipo').setAttribute('aria-expanded',String(!$('catalogo').hidden));
    $('panelColor').hidden=apartado!=='color';
+    $('acabadosPR').hidden=!modo;for(const b of $('acabadosPR').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.acabado===(extras.acabado||'gloss')));
    $('panelVin').hidden=apartado!=='vinilos';
    $('panelRueda').hidden=apartado!=='ruedas';
    $('franjas').hidden=apartado!=='parasoles';
@@ -6812,7 +6819,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    if(rueda!==antes.rueda)pendientes.push('ruedas');
    if(extras.flanco!==undefined&&extras.flanco!==antes.flanco)pendientes.push('flanco');
    if(extras.parasol!==undefined&&extras.parasol!==antes.parasol)pendientes.push('parasoles');
-   for(const k of ['colorLlanta','color','rampa','defensa']){
+   for(const k of ['colorLlanta','color','acabado','rampa','defensa']){
      if(k in extras&&extras[k]!==antes[k])pendientes.push(k)
    }
    return pendientes;
@@ -6853,7 +6860,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    for(const seccion of todo){
    if(seccion==='parasoles'&&(extras.parasol==='founderS1'||(antes.parasol==='founderS1'&&extras.parasol==='serie'))){parent.postMessage({tipo:'pr:clubPieza',id:cliente.id,pieza:'parasol',valor:extras.parasol==='founderS1'?'ponerS1':'quitarS1'},location.origin);continue;}
    puente.taller({flanco:extras.flanco,parasol:extras.parasol,id:cliente.id,seccion,rueda,ruedas:modeloDiseno(rueda),color:extras.color,colorCoche:esTono(extras.color)?extras.color:pinturaSerie[cliente.id],
-     colorLlanta:extras.colorLlanta,rampa:extras.rampa,defensa:extras.defensa})
+     colorLlanta:extras.colorLlanta,acabado:extras.acabado,rampa:extras.rampa,defensa:extras.defensa})
    }
  };
  function elegirExtra(k,valor){
@@ -6872,7 +6879,8 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
      extras.flanco=valor;ultimaAccion='flanco';
      efecto('probar');panel();solicitar();return
    }
-   if(!['parasol','color','colorLlanta'].includes(k)&&!(k in (frentes[cliente.id]||{})))return;
+   if(!['parasol','color','colorLlanta','acabado'].includes(k)&&!(k in (frentes[cliente.id]||{})))return;
+    if(k==='acabado'&&!['gloss','matte','metal','pearl'].includes(valor))return;
    if(k==='color'&&valor!=='serie'&&!esTono(valor))return;
    if(k==='colorLlanta'&&valor!=='orig'&&!esTono(valor))return;
    if((k==='color'||k==='colorLlanta')&&extras[k]!==valor)efecto('pintar');
@@ -6910,6 +6918,8 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    enfocar(b.dataset.clubTipo==='parasol'?'parasoles':b.dataset.clubTipo==='llanta'?'ruedas':b.dataset.clubTipo==='escape'?'escape':'vinilos');
  };
  for(const b of botones)b.onclick=()=>alternarPanel(b.dataset.seccion);
+  for(const b of $('acabadosPR').querySelectorAll('button'))b.onclick=()=>elegirExtra('acabado',b.dataset.acabado);
+  window.__acabadoPR=c=>modo?(c===cliente?extras:cuenta.config[c.id])?.acabado:'gloss';
  $('colorVenta').onclick=()=>alternarPanel('color');
  const abrirDisenos=()=>alternarPanel('ruedas',true);
  $('ruedasSinCoche').onclick=abrirDisenos;
@@ -6942,7 +6952,7 @@ function gestionarTienda({fleet,puente,volver,irTaller,solicitar,tunear,enVenta,
    const inicial=kit(cliente);
    extras.parasol=inicial.parasol;
    extras.flanco=inicial.flanco;
-   extras.color=inicial.color;extras.colorLlanta=inicial.colorLlanta;
+   extras.color=inicial.color;extras.colorLlanta=inicial.colorLlanta;extras.acabado=inicial.acabado;
    for(const k of Object.keys(frentes[cliente.id]||{}))extras[k]=!!inicial[k]
  }
  function seleccion(c,taller){

@@ -7978,7 +7978,7 @@ const ALCANIZ = {
     low: 0x4c9a2c, high: 0x72b436, verge: 0xaaa69c, rock: 0x8c8c86, mount: 0x3f8a38, mountSnow: 0x86b84c, barrier: { colors: [0xdc1400, 0xffffff], h: 1.05, w: 0.5, y: 0.52 }, poles: 0xf2f2f2, poleTop: 0xdc1400 }
 };
 TRACKS[3] = ALCANIZ; const ALCANIZ_IDX = -1;
-fetch('alcaniz/edif.json').then(r => r.json()).then(d => { ALCANIZ.edif = d.b; ALCANIZ.hitos = d.hitos; ALCANIZ.rio = d.rio; }).catch(e => console.warn('alcaniz', e));   // edificios reales de Alcañiz (OpenStreetMap)
+fetch('alcaniz/edif.json').then(r => r.json()).then(d => { ALCANIZ.edif = d.b; ALCANIZ.hitos = d.hitos; ALCANIZ.rio = d.rio; if (TR === ALCANIZ && state === 'menu' && !NET.ws) loadTrack(TRACKS.indexOf(ALCANIZ)); }).catch(e => console.warn('alcaniz', e));   // edificios reales de Alcañiz (OpenStreetMap)
 function stageLength(def) { return new THREE.CatmullRomCurve3(def.ctrl.map(p => new V3(p[0], 0, p[1])), !def.open, 'centripetal').getLength() - (def.open ? 76 : 0); }
 // el progreso (récords, medallas, fantasmas, vueltas, racha) es de la cuenta: cada una tiene sus claves, y sin sesión se usa el del invitado
 var NSFX = (() => { try { const u = localStorage.getItem('prx_acc_u'), t = localStorage.getItem('prx_tok'); return u && t ? '@' + u : ''; } catch (e) { return ''; } })();
@@ -26733,7 +26733,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '6b0ec098ee8f';
+const BUILD = 'fe73eef0c1be';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

@@ -6637,7 +6637,32 @@ body.touch #chatSide#chatSide#chatSide#chatSide#chatSide#chatSide#chatSide:not(.
 body.touch #chatSide#chatSide#chatSide#chatSide#chatSide#chatSide#chatSide:not(.enrace) :is(.chatlog,#chatHead,#chTabs){text-shadow:0 1px 2px #000}
 body.touch #chatSide#chatSide#chatSide#chatSide#chatSide#chatSide#chatSide.cerrado:not(.enrace) .chath{background:rgba(8,12,20,.4)!important}
 </style>
-<style id="prAtrasDebajo">#tl .camb,body.touch #tl .camb{flex-direction:column!important;gap:8px!important}</style><style id="prAnimCambio">@media(prefers-reduced-motion:no-preference){#copiPR>svg,#copiPR>.prc-enlace{animation:prcEntra .34s cubic-bezier(.2,1.5,.4,1) both}#copiPR>.prc-enlace{animation-delay:.08s}}@keyframes prcEntra{0%{transform:translateX(56px) scale(.8);opacity:0;filter:brightness(2.2)}60%{opacity:1}100%{transform:none;opacity:1;filter:none}}</style><style>body.ensala #online #onLobby:not(.hidden) #onPlayers tbody tr td:nth-child(2){width:auto!important}body.ensala #online #onLobby:not(.hidden) #onPlayers tbody tr td:nth-child(3){width:auto!important;max-width:40vw;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}</style></head>
+<style id="prAtrasDebajo">#tl .camb,body.touch #tl .camb{flex-direction:column!important;gap:8px!important}</style><style id="prAnimCambio">@media(prefers-reduced-motion:no-preference){#copiPR>svg,#copiPR>.prc-enlace{animation:prcEntra .34s cubic-bezier(.2,1.5,.4,1) both}#copiPR>.prc-enlace{animation-delay:.08s}}@keyframes prcEntra{0%{transform:translateX(56px) scale(.8);opacity:0;filter:brightness(2.2)}60%{opacity:1}100%{transform:none;opacity:1;filter:none}}</style><style>body.ensala #online #onLobby:not(.hidden) #onPlayers tbody tr td:nth-child(2){width:auto!important}body.ensala #online #onLobby:not(.hidden) #onPlayers tbody tr td:nth-child(3){width:auto!important;max-width:40vw;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}</style><style>.npJk,.jkpen{color:#ff5a4e!important;font-weight:900;margin-left:6px;white-space:nowrap}</style><style id="prInterruptores">#settings.prAjustes .prFilaPR{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}#settings.prAjustes .prTgl,#settings.prAjustes .prPlano{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;border-radius:4px;padding:0 12px;min-height:38px;font:800 clamp(14px,1.1vw,19px)/1 var(--tipo);letter-spacing:.03em;text-transform:uppercase;cursor:pointer;border:1px solid var(--linea);background:#243449;color:#b2c2d4;transform:none;box-shadow:none}#settings.prAjustes .prPlano{color:#dbe7f5}#settings.prAjustes .prTgl.on{border-color:#6be7c670;background:#144140;color:#64e4ca}#settings.prAjustes .prTgl:disabled{opacity:.45;cursor:default}#settings.prAjustes .prTgl::before{content:'';width:29px;height:16px;border-radius:12px;background:radial-gradient(circle at 8px 50%,#243449 5px,transparent 5.5px),#b2c2d4}#settings.prAjustes .prTgl.on::before{background:radial-gradient(circle at 21px 50%,#14302e 5px,transparent 5.5px),#64e4ca}</style><style id="prClasifLarga">@media(min-width:901px){html body #stage.tramoPC .stgrid{align-items:stretch}html body #stage.tramoPC .stright{position:static;align-self:stretch;display:flex;flex-direction:column;min-height:0}html body #stage.tramoPC .stright #stLb,html body #stage.tramoPC .stright .pcObjetivos:empty+#stLb{flex:1 1 0;height:0;min-height:460px;max-height:none;overflow-y:auto;overflow-x:hidden}}</style><style id="prGraciasCSS">
+#detalleCartelPR :is(.grPR,.colsPR){position:absolute;left:4vw;right:4vw;box-sizing:border-box;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900}
+body.cartelAbiertoPR #detalleCartelPR :is(.grPR,.colsPR){opacity:1;transition:opacity .35s .55s}
+#detalleCartelPR .grPR{bottom:calc(100% - var(--gr-arr,30%));color:#fff9ec;font-size:clamp(22px,min(4.6vw,8vh),76px);line-height:1;text-shadow:0 3px 10px #000a,0 0 2px #000}
+#detalleCartelPR .grPR b{color:#ffc23c}
+#detalleCartelPR .colsPR{top:var(--gr-aba,66%);bottom:calc(max(7vh,env(safe-area-inset-bottom)) + 58px);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0}
+body.cartelAbiertoPR #detalleCartelPR .colsPR{pointer-events:auto}
+#detalleCartelPR .colsPR .cajaPR{max-width:1100px;width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;cursor:zoom-in;background:#0b1524e6;border:1px solid #ffca52;border-radius:8px;padding:6px 12px;box-sizing:border-box}
+#detalleCartelPR .colsPR h3{margin:0 0 4px;color:#ffca52;font-size:calc(clamp(15px,1.5vw,24px)*var(--gr-z,1));letter-spacing:.06em}
+#detalleCartelPR .colsPR ul{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin:0;padding:0;list-style:none;color:#fff9ec;font-size:calc(clamp(16px,1.7vw,28px)*var(--gr-z,1));line-height:1.2;text-transform:none}
+#detalleCartelPR .colsPR li{overflow-wrap:anywhere}
+#detalleCartelPR .colsPR li.oro{color:#ffc23c}
+#detalleCartelPR .colsPR li.azul{color:#6fc3ff}
+#detalleCartelPR .colsPR small{font:700 14px/1 'Barlow Condensed',sans-serif;color:#fff9ec;text-shadow:0 1px 3px #000;opacity:.9}
+#detalleCartelPR .colsPR.grande{top:max(8px,env(safe-area-inset-top));z-index:2}
+#detalleCartelPR .colsPR.grande .cajaPR{flex:1;cursor:zoom-out;background:#0b1524fa}
+#detalleCartelPR .colsPR.grande ul{font-size:calc(clamp(24px,3vw,46px)*var(--gr-z,1));gap:8px 28px}
+@media(max-height:520px){
+#detalleCartelPR button{bottom:max(8px,env(safe-area-inset-bottom));padding:8px 18px;font-size:17px}
+#detalleCartelPR .colsPR{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 42px);left:2vw;right:2vw}
+#detalleCartelPR .colsPR small{display:none}
+#detalleCartelPR .colsPR h3{font-size:calc(14px*var(--gr-z,1));margin:0}
+#detalleCartelPR .colsPR ul{font-size:calc(16px*var(--gr-z,1))}
+#detalleCartelPR .colsPR.grande small{display:block}
+}
+</style></head>
 <body><div id="rotate" role="status"><svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6.5" y="2" width="11" height="20" rx="2"/><path d="M10.5 18.5h3"/></svg><b>GIRA EL MÓVIL</b><span>Polvo Rally se juega en horizontal</span><div class="inapp"><span id="rtApp">Si estás dentro de una app y no deja girar la pantalla, ábrelo en el navegador:</span><button class="go" id="rtOpen" type="button">ABRIR EN EL NAVEGADOR</button><button class="go sm alt" id="rtCopy" type="button">COPIAR ENLACE</button><small id="rtHelp">Si no se abre: toca los tres puntos de arriba a la derecha y elige «Abrir en el navegador».</small></div></div><script id="ajustesPantallaPR">(function ajustesPantallaPR(){
   if(navigator.standalone===true){
     const meta=document.querySelector('meta[name=viewport]'),base=meta.getAttribute('content');
@@ -8098,8 +8123,14 @@ const inVil = (x, z) => { if (!VILR.length) return false; const k = cellIdx(x, z
 const parAt = (x, z) => gPar[cellIdx(x, z)];
 const _wp = { x: 0, z: 0 };
 const wallRes = { nx: 0, nz: 0, pen: 0 };
-function wallCheck(x, z, y) {
+function parMiCallePR(ref, x, z) {   // solo unos metros por delante y por detras de donde va el coche: nunca la calle de al lado
+  const p0 = Math.floor(ref); let mejor = -1, md = 1e18;
+  for (let k = -5; k <= 5; k++) { const i = ((p0 + k) % NS + NS) % NS; const d = (sx[i] - x) ** 2 + (sz[i] - z) ** 2; if (d < md) { md = d; mejor = i; } }
+  return mejor >= 0 && md < (SWALL[mejor] + 5) ** 2 ? mejor : -1;
+}
+function wallCheck(x, z, y, ref) {
   let par = parAt(x, z); if (par < 0) return null;
+  if (ref >= 0 && TR && TR.edif && SWALL) { const mio = parMiCallePR(ref, x, z); if (mio >= 0) par = mio; }
   // la rejilla da el punto de la pista solo aproximado: se afina proyectando sobre la línea central (donde el ancho cambia rápido, un error ahí era una pared invisible)
   for (let it = 0; it < 3; it++) { samplePos(par, _wp); const k = ((Math.floor(par) % NS) + NS) % NS; const dp = ((x - _wp.x) * stx[k] + (z - _wp.z) * stz[k]) / SP; if (Math.abs(dp) < 0.01) break; par += clamp(dp, -3, 3); if (OPEN) par = clamp(par, 0, NS - 1.001); }
   samplePos(par, _wp);
@@ -8403,7 +8434,7 @@ function autoRes(rd) {
 }
 function applyPR(){
   PR=state==='garage'&&QUAL!=='rend'?Math.max(1.5,Math.min(devicePixelRatio||1,2)):qualPR(QUAL)*AR.k;
-  dimensionarJuegoPR();
+  if(window.__salaNitidaPR&&QUAL!=='rend')PR=Math.max(PR,Math.min(devicePixelRatio||1,1.5)); dimensionarJuegoPR();
 }
 // coches: las piezas pequeñas no hacen sombra (no se nota) y en los rivales lejanos ni se dibujan
 function carLod(c) {
@@ -8886,6 +8917,7 @@ function cambiarJokerPR(activo){
 }
 function metaOnlinePR(mt,pen){
   if(!pen)return netSend(mt);
+  mt.jk=pen;
   const ws=NET.ws,ronda=netStart.tok;
   setTimeout(()=>{
     if(NET.inRace&&NET.ws===ws&&netStart.tok===ronda)netSend(mt);
@@ -13300,7 +13332,7 @@ function tiendaAbrir(verPacks = false) {   // la tienda nueva de Mario (archivo 
     };
     if (window.TiendaPRT) return ir();
     if (tiendaAbrir.cargando) return; tiendaAbrir.cargando = 1;
-    const sc = document.createElement('script'); sc.src = '/tienda_prt/tienda-prt.js?v=pr-pagos-4-499-999-1999-4999-399';
+    const sc = document.createElement('script'); sc.src = '/tienda_prt/tienda-prt.js?v=pr-pagos-5-499-999-1999-4999-399';
     sc.onload = () => { tiendaAbrir.cargando = 0; if (window.TiendaPRT) ir(); else { tiendaAbrir.viejo = 1; tiendaAbrir(); } };
     sc.onerror = () => { tiendaAbrir.cargando = 0; tiendaAbrir.viejo = 1; tiendaAbrir(); };
     document.head.appendChild(sc); return;
@@ -16101,6 +16133,40 @@ const pinturaDisenoPR = GARAJE_ON && PRT_ON ? (function pintarLlantaPR(rueda,car
     o.geometry=copia.geometry;o.material=copia.material;
   }
 }) : null;
+const CHAPA_RUEDA_PR = new Map();
+function chapaRuedaPR(id, meta, g, wheels) {   // ancho de la carroceria justo encima de cada eje (delante, detras)
+  let c = CHAPA_RUEDA_PR.get(id); if (c) return c;
+  const ruedas = new Set(wheels.map(w => w.pivot)), v = new THREE.Vector3(), r = meta.radio_rueda || RADIUS;
+  const cy = -0.05 - (REST - 0.127) - (RADIUS - r); c = [0, 0];
+  g.updateMatrixWorld(true);
+  g.traverse(o => {
+    if (!o.isMesh || !o.visible || !o.geometry.attributes.position) return;
+    for (let q = o; q; q = q.parent) if (ruedas.has(q)) return;
+    const at = o.geometry.attributes.position;
+    for (let k = 0; k < at.count; k++) {
+      v.fromBufferAttribute(at, k).applyMatrix4(o.matrixWorld);
+      if (v.y <= cy || v.y >= cy + r + 0.2) continue;
+      for (let e = 0; e < 2; e++) if (Math.abs(v.z - meta.ejes_z[e]) < r * 0.6 && Math.abs(v.x) > c[e]) c[e] = Math.abs(v.x);
+    }
+  });
+  CHAPA_RUEDA_PR.set(id, c); return c;
+}
+function meterRuedasPR(id, meta, g, wheels) {
+  if (!meta || !meta.ejes_z) return;
+  const chapa = chapaRuedaPR(id, meta, g, wheels), b = new THREE.Box3();
+  wheels.forEach((w, i) => {
+    const a = WHEEL_LOCAL[i], eje = a[3] ? 0 : 1, lado = Math.sign(a[0]); if (!chapa[eje]) return;
+    let fuera = 0;   // lo que sobresale la rueda que de verdad se ve (goma o llanta de diseño)
+    w.pivot.updateMatrixWorld(true);
+    w.pivot.traverse(o => {
+      if (!o.isMesh) return; for (let q = o; q && q !== w.pivot; q = q.parent) if (!q.visible) return;
+      b.setFromBufferAttribute(o.geometry.attributes.position).applyMatrix4(o.matrixWorld);
+      fuera = Math.max(fuera, lado > 0 ? b.max.x - w.pivot.position.x : w.pivot.position.x - b.min.x);
+    });
+    const sobra = viaDe(meta, a[3]) + fuera - (chapa[eje] - 0.005);
+    if (sobra > 0) for (const o of [w.spin, w.still]) o.position.x = -lado * Math.min(sobra, 0.1);
+  });
+}
 function buildModelCar(cfg, model, g, body, add) {
   const DY = MODEL_DY + (model.meta.subir || 0);   // algunos coches van más altos (más recorrido de suspensión, como en la realidad)
   const paintMats = [body], pintadas = [];   // pintadas: las mallas de pintura (para pegarles el vinilo)
@@ -16227,6 +16293,7 @@ function buildModelCar(cfg, model, g, body, add) {
     if(GARAJE_ON&&cfg.flanco)rotularGomaPR(cpy,cara,fuera,cfg.flanco,false,cfg);
     w.spin.add(cpy);
   });
+  try { meterRuedasPR(cfg.model || model.meta.id, model.meta, g, wheels); } catch (e) { console.warn(e); }
   return { group: g, wheels, brakeMat: tail, bodyMat: body, paintMats, flame, meta: model.meta };
 }
 // ---- parasol FOUNDERS: franja oscura con letras en lo alto del parabrisas, ajustada a la luna de cada coche ----
@@ -17903,7 +17970,7 @@ class Car {
     if (vel.y > vyC + 6) vel.y = vyC + 6;
     for (const c of WALLPTS) {
       const p = _p.copy(c).applyQuaternion(q).add(pos);
-      const wr = wallCheck(p.x, p.z, p.y);
+      const wr = wallCheck(p.x, p.z, p.y, this.par);
       if (wr) {
         _n.set(wr.nx, 0, wr.nz);
         // choque contra la pared: penaliza (pierdes velocidad según lo fuerte que entres y rozas al deslizar), sin hacer volcar el coche
@@ -20611,6 +20678,7 @@ function iniciarSalidaPR(def){
   salidaTramoPR={uid:ACC.uid,tramo:def.key,peticion};
 }
 async function lbSend(key, tiempo, fantasma, extra) {
+  if (!fantasma && key.startsWith('cv') && VUELTA && VUELTA.mejor && VUELTA.mejor.k === key && Math.abs(VUELTA.mejor.t - tiempo) < 0.0015) fantasma = VUELTA.mejor.str;
   if(extra?.prt===1){
     const salida=salidaTramoPR,uid=ACC.uid;
     const r=salida?.uid===uid&&salida?.tramo===key ? await salida.peticion : null;
@@ -21243,6 +21311,41 @@ const prOcultos=[];
 function prInicioVisible(){
   return (prMovil.matches || prEscritorio?.matches) && state==='menu' && !QD.on && !POD.on && !$('menu').classList.contains('hidden') && (prEscritorio?.matches || !$('menu').dataset.p);
 }
+var GRACIAS_PR;
+function graciasColabPR(visor) {
+  const en = LANG === 'en', G = GRACIAS_PR || (GRACIAS_PR = { z: 1, cuando: 0 });
+  const sitio = () => { const w = innerWidth, h = innerHeight, medio = h * (h <= 520 ? .41 : .4625), alto = Math.min(.78, 2.2 * h / w) * w * .125;
+    visor.style.setProperty('--gr-arr', Math.round(medio - alto - 6) + 'px'); visor.style.setProperty('--gr-aba', Math.round(medio + alto + 8) + 'px'); };
+  if (!G.lista) {
+    const gr = document.createElement('div'); gr.className = 'grPR';
+    gr.innerHTML = en ? 'Thank you for <b>making it possible</b>' : 'Gracias por <b>hacerlo posible</b>';
+    const cols = document.createElement('div'); cols.className = 'colsPR';
+    cols.innerHTML = '<div class="cajaPR" tabindex="0" role="button"><h3>' + (en ? 'Supporters' : 'Colaboradores') + '</h3><ul></ul></div><small></small>';
+    visor.append(gr, cols); G.cols = cols; G.lista = cols.querySelector('ul');
+    const caja = cols.querySelector('.cajaPR'), dedos = new Map(); let antes = 0, movido = false;
+    const talla = k => { G.z = Math.max(1, Math.min(3, G.z * k)); cols.style.setProperty('--gr-z', G.z); };
+    const grande = si => { cols.classList.toggle('grande', si); if (!si) { G.z = 1; cols.style.setProperty('--gr-z', 1); caja.scrollTop = 0; }
+      cols.querySelector('small').textContent = si ? (en ? 'Pinch or use the wheel to zoom · tap to close' : 'Pellizca o usa la rueda para ampliar · toca para cerrar') : (en ? 'Tap the names to zoom in' : 'Toca los nombres para ampliarlos'); };
+    cols.onclick = e => { e.stopPropagation(); if (movido) { movido = false; return; } grande(!cols.classList.contains('grande')); };
+    caja.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); grande(!cols.classList.contains('grande')); } };
+    caja.addEventListener('wheel', e => { if (!cols.classList.contains('grande')) return; e.preventDefault(); talla(e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+    const separacion = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    caja.onpointerdown = e => { dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (dedos.size === 2) { antes = separacion(); movido = true; if (!cols.classList.contains('grande')) grande(true); } else movido = false; };
+    caja.onpointermove = e => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (dedos.size === 2 && antes > 0) { const d = separacion(); talla(d / antes); antes = d; } };
+    caja.onpointerup = caja.onpointercancel = caja.onpointerleave = e => { dedos.delete(e.pointerId); antes = 0; };
+    addEventListener('resize', sitio);
+    G.grande = grande;
+  }
+  G.grande(false); sitio();
+  if (Date.now() - G.cuando < 120000) return;
+  G.cuando = Date.now();
+  fetch('/api/colaboradores').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+    G.lista.textContent = '';
+    const nombres = d.nombres || [];
+    for (const x of nombres.length ? nombres : [{ n: en ? 'Be the first one' : 'Sé la primera persona' }]) { const li = document.createElement('li'); li.textContent = x.n; if (x.nc === 'oro' || x.nc === 'azul') li.className = x.nc; G.lista.append(li); }
+    G.cols.hidden = false;
+  }).catch(() => { G.cuando = 0; if (!G.lista.children.length) G.cols.hidden = true; });
+}
 function cartelMenuPR(logos){
   const menu=$('menu'), en=LANG==='en';
   const boton=document.createElement('button');
@@ -21328,6 +21431,7 @@ function cartelMenuPR(logos){
     if(!prInicioVisible()||abierto||boton.hidden)return;
     abierto=true;anterior=performance.now();
     if(!visor.open)visor.showModal();
+    graciasColabPR(visor);
     document.body.classList.add('cartelAbiertoPR');
   }
   function volver(){
@@ -21386,7 +21490,7 @@ function cartelMenuPR(logos){
       camera.fov+=(fov-camera.fov)*k;
       camera.updateProjectionMatrix();
       camera.projectionMatrix.elements[8]=(1-2*cx)*(1-k);
-      camera.projectionMatrix.elements[9]=(2*cy-1)*(1-k)-.075*k;
+      camera.projectionMatrix.elements[9]=(2*cy-1)*(1-k)-(innerHeight<=520?.18:.075)*k;
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     }else{
       camera.updateMatrixWorld();
@@ -21506,6 +21610,8 @@ function organizarAjustesPR(){
   };
   const icono=d=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
   const simbolos={
+    copi:icono('M4 14v-2a8 8 0 0 1 16 0v2M4 13h3v6H5q-1 0-1-1zM20 13h-3v6h2q1 0 1-1zM18 19q0 2.5-5 2.5h-1'),
+    espejo:icono('M12 2v5M5 7h14q3 0 3 3v2q0 4-4 4H6q-4 0-4-4v-2q0-3 3-3zM7 12l3-2'),
     general:icono('M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0'),
     teclado:icono('M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M9 15h6'),
     tactil:icono('M7 11H5q-2 0-2-2V5q0-2 2-2h14q2 0 2 2v5q0 1-1 1M9 20l-4-5q1-2 3-1l2 1V8a1.5 1.5 0 1 1 3 0v5l4-1q4 0 3 5l-1 4H10Z'),
@@ -21588,14 +21694,14 @@ function organizarAjustesPR(){
   bloque(preferencias,'prIdioma',t('Idioma','Language'),simbolos.idioma,idioma);
   const ayuda=nodo('span','prFantasmaInfo noi18n',isTouch?t('Muestra al rival en los tramos.','Show your rival on stages.'):t('Pulsa <kbd>F</kbd> en carrera.','Press <kbd>F</kbd> during a race.'));
   bloque(preferencias,'prFantasma',t('Fantasma','Ghost'),simbolos.fantasma,ayuda,fantasma);
-  { const si = nodo('button','go sm noi18n'), mover = nodo('button','go sm alt noi18n'), fila = nodo('div','prRetroFila'); si.type = mover.type = 'button';
-    const pinta = () => { const on = retroCfgPR().on; si.textContent = on ? t('PUESTO','ON') : t('QUITADO','OFF'); si.setAttribute('aria-pressed', on); mover.textContent = t('MOVER','MOVE'); };
+  { const si = nodo('button','prTgl noi18n'), mover = nodo('button','prPlano noi18n'), fila = nodo('div','prRetroFila prFilaPR'); si.type = mover.type = 'button';
+    const pinta = () => { const on = retroCfgPR().on; si.textContent = t('Retrovisor','Mirror'); si.classList.toggle('on', on); si.setAttribute('aria-pressed', on); mover.textContent = t('MOVER','MOVE'); };
     si.onclick = () => { const c = retroCfgPR(); c.on = !c.on; retroGuardaPR(); pinta(); }; mover.onclick = () => retroMoverPR(); pinta(); fila.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; fila.append(si, mover);
-    { const si = nodo('button','go sm noi18n'), mover = nodo('button','go sm alt noi18n'), fila = nodo('div','prCopiFila'); si.type = mover.type = 'button';
-    const pinta = () => { const on = copiCfgPR().on; si.textContent = on ? t('PUESTO','ON') : t('QUITADO','OFF'); si.setAttribute('aria-pressed', on); mover.textContent = t('MOVER Y TAMAÑO','MOVE AND SIZE'); };
-    si.onclick = () => { const c = copiCfgPR(); c.on = !c.on; copiGuardaPR(); pinta(); }; mover.onclick = () => copiMoverPR(); pinta(); fila.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; fila.append(si, mover);
-    bloque(preferencias,'prFantasma prCopi',t('Copiloto','Pace notes'),simbolos.fantasma,nodo('span','prFantasmaInfo noi18n',t('Carteles y voz en los tramos.','Signs and voice on stages.')),fila); }
-    bloque(preferencias,'prFantasma prRetro',t('Retrovisor','Mirror'),simbolos.fantasma,nodo('span','prFantasmaInfo noi18n',t('Se ve en las carreras. Ponlo, quítalo o muévelo.','Shown in races. Turn it on, off or move it.')),fila); }
+    { const mk = c => { const b = nodo('button', c + ' noi18n'); b.type = 'button'; return b; }, notas = mk('prTgl'), voz = mk('prTgl'), mover = mk('prPlano'), fila = nodo('div','prCopiFila prFilaPR');
+    const pinta = () => { const c = copiCfgPR(); for (const [b, v, txt] of [[notas, c.on, t('Notas','Notes')], [voz, c.on && c.voz, t('Voz','Voice')]]) { b.textContent = txt; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); } voz.disabled = !c.on; mover.textContent = t('Mover y tamaño','Move and size'); };
+    notas.onclick = () => { const c = copiCfgPR(); c.on = !c.on; copiGuardaPR(); pinta(); }; voz.onclick = () => { const c = copiCfgPR(); c.voz = !c.voz; if (!c.voz) copiCallaPR(); copiGuardaPR(); pinta(); }; mover.onclick = () => copiMoverPR(); pinta(); fila.append(notas, voz, mover);
+    bloque(preferencias,'prFantasma prCopi',t('Copiloto','Pace notes'),simbolos.copi,nodo('span','prFantasmaInfo noi18n',t('Notas y voz en los tramos, por separado.','Notes and voice on stages, separately.')),fila); }
+    bloque(preferencias,'prFantasma prRetro',t('Retrovisor','Mirror'),simbolos.espejo,nodo('span','prFantasmaInfo noi18n',t('Se ve en las carreras. Ponlo, quítalo o muévelo.','Shown in races. Turn it on, off or move it.')),fila); }
   if(isTouch){
     bloque(controles,'prTactiles',t('Controles táctiles','Touch controls'),simbolos.tactil,$('touchTgl').parentElement,$('tEditBtn').parentElement);
   }else{
@@ -22734,7 +22840,7 @@ function openProfile(uid, from) {
   const wk = weeklyStage();
   const rally = STAGES.map(d => [d.key, d.name, d]);
   const wks = weeklyDefs().filter(d => !STAGES.some(x => x.key === d.key)).map(d => [d.key, 'Semana ' + d.week + (wk && d.key === wk.key ? ' · esta semana' : ''), d]);   // todos los tramos de la semana, del más nuevo al más viejo
-  const circ = DEFAULT_TRACKS.concat([RATONERA_IDX]).map(i => ['cv' + i + (TRACKS[i].ver || ''), TRACKS[i].name, null]);   // los 5 de carreras y la Ratonera
+  const circ = DEFAULT_TRACKS.concat([RATONERA_IDX]).map(i => ['cv' + i + (TRACKS[i].ver || ''), TRACKS[i].name, TRACKS[i]]);   // los 5 de carreras y la Ratonera
   const list = rally.concat(circ);
   const pfGet = keys => fetch('/api/perfil?uid=' + encodeURIComponent(uid) + '&tramos=' + keys.join(','), { cache: 'no-store' }).then(r => r.json());
   const wkKeys = wks.map(x => x[0]), lotes = []; for (let i = 0; i < wkKeys.length; i += 10) lotes.push(wkKeys.slice(i, i + 10));   // el servidor da 10 tramos por petición
@@ -22869,9 +22975,9 @@ function openProfile(uid, from) {
         api('/api/cuenta/perfil', { redes: rd }).then(() => { p.redes = rd; popSplit('GUARDADO', 'tus redes salen en tu perfil', 'good'); }).catch(e => popSplit('NO SE HA GUARDADO', e.message, 'bad'));
       }; });
     }
-    const defOf = k => (rally.concat(wks).find(x => x[0] === k) || [])[2];   // también los tramos de la semana (antes daba error)
+    const defOf = k => (rally.concat(wks, circ).find(x => x[0] === k) || [])[2];   // también los tramos de la semana (antes daba error)
     $('pfBody').querySelectorAll('.pfrecu').forEach(n => n.onclick = () => openProfile(n.dataset.u, pfFrom));   // el nombre del récord: su perfil
-    $('pfBody').querySelectorAll('.retar.ver').forEach(bt => bt.onclick = () => { const def = defOf(bt.dataset.k); profileClose(); replayOnline(def, { gid: bt.dataset.g, nombre: p.nombre, tiempo: +bt.dataset.t }); });
+    $('pfBody').querySelectorAll('.retar.ver').forEach(bt => bt.onclick = () => { const def = defOf(bt.dataset.k); window.__perfilVerPR = { uid: PF.uid, from: pfFrom }; profileClose(); replayOnline(def, { gid: bt.dataset.g, nombre: p.nombre, tiempo: +bt.dataset.t, lb: bt.dataset.k }, 'perfil'); });
     $('pfBody').querySelectorAll('.retar:not(.ver)').forEach(bt => bt.onclick = async () => {
       const def = defOf(bt.dataset.k);
       await challengeGhost(def, { gid: bt.dataset.g, nombre: p.nombre, tiempo: +bt.dataset.t });
@@ -24344,7 +24450,7 @@ function replayStart(def, data, name, tiempo, from) {
   if (!data || !data.n) { flash('', 'Esta bajada no tiene repetición', 2); return; }
   if (RP.on) { RP.on = false; state = RP.prevState === 'replay' ? 'menu' : RP.prevState; replayClean(); }   // pulsar dos veces o abrir otra: sin dejar coches sueltos
   podiumHide();
-  if (TR !== def && (!TR || TR.key !== def.key)) loadDef(def);
+  if (TR !== def && (!TR || !def.key || TR.key !== def.key)) loadDef(def);
   ['menu', 'offline', 'stage', 'results', 'pause', 'profile'].forEach(id => $(id) && $(id).classList.add('hidden'));
   ['tl', 'mapwrap', 'gauge', 'pauseBtn'].forEach(id => $(id).classList.add('hidden'));
   $('dltBig').style.display = 'none'; $('lights').style.display = 'none'; flash('', '', 0);
@@ -24590,6 +24696,7 @@ function replayExit() {
     const diario = RP.from === 'podioDia';
     toMenu(); ganadorAviso(true, diario);
   }
+  else if (RP.from === 'perfil' && window.__perfilVerPR) { toMenu(); openProfile(window.__perfilVerPR.uid, window.__perfilVerPR.from); }
   else { state = 'menu'; openStage(); }
 }
 function replayKeysAt(i) {   // teclas grabadas; en bajadas antiguas sin teclas, se deducen del movimiento
@@ -24853,7 +24960,7 @@ $('rpCmp').onclick = async () => {
   });
 };
 async function replayOnline(def, x, origen = 'stage') {
-  try { const r = await fetch('/api/lb/' + def.key + '?fantasma=' + encodeURIComponent(x.gid)); if (!r.ok) throw 0; const d = await r.json(); replayStart(def, ghostDecode(d.datos), x.nombre, x.tiempo, origen); }
+  try { const r = await fetch('/api/lb/' + (x.lb || def.key) + '?fantasma=' + encodeURIComponent(x.gid)); if (!r.ok) throw 0; const d = await r.json(); replayStart(def, ghostDecode(d.datos), x.nombre, x.tiempo, origen); }
   catch (e) { flash('', 'No se ha podido cargar esa bajada', 2); }
 }
 const POD = { on: false, g: null, car: null, a: 0, i: 0, hid: [] };
@@ -25240,7 +25347,7 @@ function copiCargaVozPR() {
 // al salir: vamos vamos vamos y parecidas, cada vez una distinta; la primera nota espera a que acabe
 function copiArranquePR() {
   const v = vozPR(), antes = v.estado; v.estado = state;
-  if (antes !== 'countdown' || state !== 'race' || audio.muted || !(audio.vol > 0)) return;
+  if (antes !== 'countdown' || state !== 'race' || !copiCfgPR().voz || audio.muted || !(audio.vol > 0)) return;
   const l = LANG === 'en' ? 'en' : 'es';
   if (!audio.ctx || !v.buf[l]) return;
   copiCallaPR();
@@ -25258,7 +25365,7 @@ function copiCallaPR() {
 }
 function copiDecirPR(texto) {
   try {
-    if (audio.muted || !(audio.vol > 0)) return;
+    if (!copiCfgPR().voz || audio.muted || !(audio.vol > 0)) return;
     const v = vozPR(), sigue = audio.ctx && v.hasta > audio.ctx.currentTime;
     if (!sigue) copiCallaPR();
     const l = LANG === 'en' ? 'en' : 'es', partes = texto.toLowerCase().replace(/,/g, '').split(l === 'en' ? ' into ' : ' y ').map(p => VOZ_COPI[l][p]);
@@ -25282,7 +25389,7 @@ for (const tipo of ['pointerdown', 'keydown']) addEventListener(tipo, () => {
 }, true);
 var COPICFG;
 function copiCfgPR() {
-  if (!COPICFG) { let c = {}; try { c = JSON.parse(localStorage.getItem('pr_copiloto') || '{}') || {}; } catch (_) {} COPICFG = { on: c.on !== false, x: typeof c.x === 'number' ? c.x : null, y: typeof c.y === 'number' ? c.y : null, s: c.s || 1 }; }
+  if (!COPICFG) { let c = {}; try { c = JSON.parse(localStorage.getItem('pr_copiloto') || '{}') || {}; } catch (_) {} COPICFG = { on: c.on !== false, voz: c.voz !== false, x: typeof c.x === 'number' ? c.x : null, y: typeof c.y === 'number' ? c.y : null, s: c.s || 1 }; }
   return COPICFG;
 }
 function copiGuardaPR() { try { localStorage.setItem('pr_copiloto', JSON.stringify(COPICFG)); } catch (_) {} }
@@ -25373,6 +25480,11 @@ function retroApartaPR(p) {   // el delta y el parcial, debajo del retrovisor si
   RETRO && (RETRO.fin = tapa ? fin : 0);
   if (e && te && e.style.top !== te) e.style.top = te;
 }
+function retroSobraPR() {   // adornos que se ven ahora y en el retrovisor no hacen falta
+  const n = scene.children.length + ':' + (TR && TR.key);
+  if (RETRO.de !== n || performance.now() - RETRO.cuando > 4000) { RETRO.de = n; RETRO.cuando = performance.now(); RETRO.adornos = []; scene.traverse(o => { if (o.userData.detallePR) RETRO.adornos.push(o); }); }
+  return RETRO.adornos.filter(o => o.visible);
+}
 function retrovisorPR() {
   retroEstadoPR();
   const activo = !rallyMode && QUAL !== 'rend' && !player.ai && (state === 'race' || state === 'countdown') && retroCfgPR().on;
@@ -25381,9 +25493,9 @@ function retrovisorPR() {
     const c = document.createElement('div'); c.id = 'retroPR';
     c.style.cssText = 'position:fixed;z-index:3;pointer-events:none;border:3px solid #10141b;border-radius:5px;box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.25)';
     document.body.appendChild(c); RETRO.caja = c;
-    RETRO.t = new THREE.WebGLRenderTarget(384, 112); RETRO.t.texture.encoding = renderer.outputEncoding;
+    RETRO.t = new THREE.WebGLRenderTarget(256, 75); RETRO.t.texture.encoding = renderer.outputEncoding;
     RETRO.t.texture.wrapS = THREE.RepeatWrapping; RETRO.t.texture.repeat.x = -1; RETRO.t.texture.offset.x = 1;
-    RETRO.cam = new THREE.PerspectiveCamera(34, 384 / 112, 1.2, camera.far);
+    RETRO.cam = new THREE.PerspectiveCamera(34, 384 / 112, 1.2, 150);
     RETRO.sc = new THREE.Scene(); RETRO.orto = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     RETRO.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: RETRO.t.texture, color: new THREE.Color(1.3, 1.3, 1.3), toneMapped: false, depthTest: false, depthWrite: false })));
   }
@@ -25391,13 +25503,15 @@ function retrovisorPR() {
   retroApartaPR({ an, al, izq, arriba });
   const c = RETRO.caja; c.hidden = false; c.style.left = izq + 'px'; c.style.top = arriba + 'px'; c.style.width = an + 'px'; c.style.height = al + 'px'; c.style.boxSizing = 'content-box'; c.style.margin = '-3px 0 0 -3px';
   const m = player.mesh, auto = renderer.autoClear, sombras = renderer.shadowMap.autoUpdate, visto = new THREE.Vector4();
-  if (RETRO.n++ % 2 === 0) {
+  {
     m.updateMatrixWorld();
+    const sobra = retroSobraPR(); for (const o of sobra) o.visible = false;
+    const cielo = sky.position.clone(), talla = sky.scale.x;
     RETRO.cam.position.set(0, 1.7, -3.4).applyMatrix4(m.matrixWorld);
     RETRO.cam.lookAt(new V3(0, 1.0, -28).applyMatrix4(m.matrixWorld));
     const veia = m.visible, sombra = player.shadow.visible; m.visible = false; player.shadow.visible = false; particles.mat.visible = smokeP.mat.visible = false; renderer.shadowMap.autoUpdate = false;
-    renderer.setRenderTarget(RETRO.t); renderer.clear(); renderer.render(scene, RETRO.cam); renderer.setRenderTarget(null);
-    m.visible = veia; player.shadow.visible = sombra; particles.mat.visible = smokeP.mat.visible = true; renderer.shadowMap.autoUpdate = sombras;
+    sky.scale.setScalar(140 / 2400); sky.position.copy(RETRO.cam.position); renderer.setRenderTarget(RETRO.t); renderer.clear(); renderer.render(scene, RETRO.cam); sky.scale.setScalar(talla); sky.position.copy(cielo); renderer.setRenderTarget(null);
+    for (const o of sobra) o.visible = true; m.visible = veia; player.shadow.visible = sombra; particles.mat.visible = smokeP.mat.visible = true; renderer.shadowMap.autoUpdate = sombras;
   }
   renderer.getViewport(visto); renderer.autoClear = false;
   renderer.setViewport(izq, innerHeight - arriba - al, an, al);
@@ -25435,7 +25549,7 @@ function updateRaceLogic(c) {
     const lt = raceTime - c.lapStart, bestAntes = c.best; c.lapStart = raceTime; c.best = Math.min(c.best, lt);
     if (c === player && !rallyMode && !VRF && lt > 5) { const mej = isFinite(bestAntes) && lt < bestAntes; c.ultV = lt; c.ultMej = mej || !isFinite(bestAntes); for (const id of ['ultv', 'best']) { const e = $(id); if (e) { e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); } } }   // al pasar por meta: el tiempo de esa vuelta en grande (y debajo el total)
     if (c === player && !rallyMode && DLT.cur) { if (lt <= c.best) DLT.lapBest = DLT.cur; DLT.cur = new Float32Array(DLT.cur.length).fill(NaN); }
-    if (c === player && !rallyMode && !VRF) { const ci = TRACKS.indexOf(TR); if (cvOK(ci)) { const k = 'cv' + ci + (TRACKS[ci].ver || ''); statAdd(k, 'v'); const pb = +lsGet(nsk('prx_lap_' + k)); c.ultTipo = TR._wr && lt > 20 && lt <= TR._wr + 0.002 ? 'wr' : lt > 20 && pb && lt < pb ? 'pb' : ''; if (lt <= c.best) c.bestTipo = c.ultTipo; if (lt > 20 && (!pb || lt < pb)) { lsSet(nsk('prx_lap_' + k), String(lt)); if (ACC.tok) try { lbSend(k, lt); } catch (_) { } } } }   // mejor vuelta personal: se guarda en tu cuenta en cuanto la haces (también online o si no acabas la carrera)
+    if (c === player && !rallyMode && !VRF) { const ci = TRACKS.indexOf(TR); if (cvOK(ci)) { const k = 'cv' + ci + (TRACKS[ci].ver || ''); statAdd(k, 'v'); const pb = +lsGet(nsk('prx_lap_' + k)); vueltaCierraPR(k, lt, lt > 20 && (!pb || lt < pb)); c.ultTipo = TR._wr && lt > 20 && lt <= TR._wr + 0.002 ? 'wr' : lt > 20 && pb && lt < pb ? 'pb' : ''; if (lt <= c.best) c.bestTipo = c.ultTipo; if (lt > 20 && (!pb || lt < pb)) { lsSet(nsk('prx_lap_' + k), String(lt)); if (ACC.tok) try { lbSend(k, lt); } catch (_) { } } } }   // mejor vuelta personal: se guarda en tu cuenta en cuanto la haces (también online o si no acabas la carrera)
     if (c === player && NET.inRace && !NET.watch && !rallyMode && lt > 8 && lt < (NET.vrSala || Infinity)) { const ci = TRACKS.indexOf(TR); if (cvOK(ci)) netSend({ t: 'vr', v: lt, k: 'cv' + ci + (TRACKS[ci].ver || ''), pn: TR.name, rec: NET.recPista && lt < NET.recPista ? 1 : 0 }); }   // vuelta rápida de la sala (solo en las pistas oficiales: los 5 circuitos y la Ratonera)
     c.laps++; c.cp = 0;
     
@@ -26168,7 +26282,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '4ff447aa2f19';
+const BUILD = 'd9e12f3fd891';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)
@@ -26447,7 +26561,7 @@ function netOn(m) {
     const extraPR=progresoMisionesPR?.recibir(m.misiones,ACC.uid,m.lineas)||0; if (PRT_ON && m.ganado > 0) { if (m.ganado>extraPR) popSplit('+' + (m.ganado-extraPR) + ' PRT', (m.lineas || []).filter(x=>!extraPR || !x.motivo.startsWith('Misión · ')).map(x => x.motivo).join(' · ') + ' · tienes ' + (m.saldo | 0), 'good'); chime([784, 1047, 1319], 'triangle'); }
   }
   else if (m.t === 'meta') {
-    if (!NET.results.some(r => r.id === m.id)) NET.results.push({ id: m.id, name: m.name, tiempo: m.tiempo, pos: m.pos || 99, vr: m.vr || 0 });
+    if (!NET.results.some(r => r.id === m.id)) NET.results.push({ id: m.id, name: m.name, tiempo: m.tiempo, pos: m.pos || 99, vr: m.vr || 0, jk: m.jk || 0 });
     if (m.id === NET.id && m.pos >= 1 && m.pos <= 3 && NET.grbFin) { grbSubir(NET.grbFin, m.tiempo); NET.grbFin = null; }   // podio (hay PRT): la grabación va al revisor
     if (m.id === NET.id && m.pos && NET.inRace && NET._pc !== NET.raceEn) {  NET._pc = NET.raceEn; const k = trackKey(NET.prueba); if (k) { statAdd(k, 'pn'); statAdd(k, 'ps', m.pos); } }   // para la posición media en cada mapa
     if (m.id === NET.id && m.pos && NET.inRace && !NET.cfgK?.entradaPR) flash(m.pos + 'º', 'Tiempo total ' + fmtTime(m.tiempo), 2);   // tu puesto de verdad lo dice el servidor (el que tú ves en tu pantalla puede ir con retraso)
@@ -28229,7 +28343,26 @@ function ghostSet(on) {   // la F o el interruptor de Ajustes
   document.querySelectorAll('.ghostTgl:not(#touchTgl)').forEach(b => { b.textContent = on ? 'ACTIVADO' : 'DESACTIVADO'; b.classList.toggle('on', on); });
   popSplit(on ? 'FANTASMA ACTIVADO' : 'FANTASMA DESACTIVADO', on ? 'pulsa F para quitarlo' : 'pulsa F para volver a verlo', 'neutral');
 }
+var VUELTA;
+function vueltaGrabaPR() {
+  const V = VUELTA || (VUELTA = { rec: null, mejor: null });
+  if (rallyMode || (VRF && VRF.on) || state === 'countdown') { V.rec = null; return; }
+  if (state !== 'race' || player.finished || player.ai) return;
+  const t = raceTime - player.lapStart;
+  if (!V.rec || V.tr !== TR || t < V.ult) { V.rec = []; V.inp = []; V.lat = 0; V.tr = TR; }
+  V.ult = t; V.lat |= inpBits();
+  while (t >= 0 && t < 600 && V.rec.length / 7 < t * GH.hz + 1) {
+    const m = player.mesh; V.rec.push(m.position.x, m.position.y, m.position.z, m.quaternion.x, m.quaternion.y, m.quaternion.z, m.quaternion.w); V.inp.push(V.lat); V.lat = 0;
+  }
+}
+function vueltaCierraPR(k, lt, record) {
+  const V = VUELTA; if (!V) return;
+  const rec = V.rec; V.rec = null;
+  if (!record || !rec || Math.abs(rec.length / 7 / GH.hz - lt) > 1.5) return;   // solo vueltas grabadas enteras
+  try { V.mejor = { k, t: lt, str: ghostEncode(rec, playerCfg.model, V.inp, playerCfg) }; } catch (_) {}
+}
 function ghostTick(dt) {
+  vueltaGrabaPR();
   const active = rallyMode && !NET.inRace;
   // quitar el fantasma solo lo esconde: tu bajada se sigue grabando (para tu récord y la repetición)
   const show = active && !GH.off && !POD.on && ['race', 'countdown', 'paused', 'finished'].includes(state);
@@ -28601,7 +28734,7 @@ function netResults() {
   const best = rows.length ? rows[0].tiempo : 0;
   cabeceraSalaPR(rows,myPos);
   const fl = rows.reduce((m, q) => q.vr > 0 && q.vr < m ? q.vr : m, Infinity);
-  $('npTable').innerHTML = '<tr class="hd"><th scope="col">#</th><th scope="col">Piloto</th><th scope="col">Tiempo</th><th scope="col" class="noi18n">' + (LANG==='en'?'Gap':'Dif.') + '</th><th scope="col">V. rápida</th></tr>' + rows.map((q, i) => `<tr class="${q.id === NET.id ? 'me' : ''}" style="--pc:${npPint(q.id)}"><td>${puestoPremioPR(i + 1)}</td><td class="npnom" style="color:${chatCol(q.id)}">${npNom(q.id, q.name)}</td><td class="r">${tiempoSalaPR(q.tiempo)}</td><td class="r npDif">${i ? (q.tiempo < best ? '−' : '+') + tiempoSalaPR(q.tiempo - best) : '—'}</td><td class="r${q.vr > 0 && q.vr === fl ? ' fl' : ''}">${q.vr > 0 ? fmtTime(q.vr) : '—'}</td></tr>`).join('')
+  $('npTable').innerHTML = '<tr class="hd"><th scope="col">#</th><th scope="col">Piloto</th><th scope="col">Tiempo</th><th scope="col" class="noi18n">' + (LANG==='en'?'Gap':'Dif.') + '</th><th scope="col">V. rápida</th></tr>' + rows.map((q, i) => `<tr class="${q.id === NET.id ? 'me' : ''}" style="--pc:${npPint(q.id)}"><td>${puestoPremioPR(i + 1)}</td><td class="npnom" style="color:${chatCol(q.id)}">${npNom(q.id, q.name)}</td><td class="r">${tiempoSalaPR(q.tiempo)}${q.jk ? '<span class="npJk">+' + (q.jk | 0) + 's</span>' : ''}</td><td class="r npDif">${i ? (q.tiempo < best ? '−' : '+') + tiempoSalaPR(q.tiempo - best) : '—'}</td><td class="r${q.vr > 0 && q.vr === fl ? ' fl' : ''}">${q.vr > 0 ? fmtTime(q.vr) : '—'}</td></tr>`).join('')
     + npPendRows(rows.length);
   if($('netPanel').classList.contains('hidden'))$('npLista').scrollTop=0;
   $('netPanel').classList.remove('hidden'); $('results').classList.add('hidden');
@@ -28716,7 +28849,7 @@ function quedadaNombre(p) {
   x.fillStyle = p.host ? '#e2a230' : '#efe6d2'; x.font = 'italic 800 34px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.fillText(p.name || 'Piloto', 133, 44);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: srgbTex(new THREE.CanvasTexture(cv)), depthTest: false, transparent: true })); sp.scale.set(2.6, 0.65, 1); sp.position.set(0, 2.15, 0); sp.renderOrder = 10; return sp;
 }
-function quedadaQuita() {
+function quedadaQuita() { if (window.__salaNitidaPR) { window.__salaNitidaPR = false; applyPR(); }
   if (QD.g) { scene.remove(QD.g); disposeObj(QD.g); }
   QD.g = null; QD.cars.clear();
   if (QD.on) { player.mesh.visible = true; if (player.shadow) player.shadow.visible = true; if (state === 'menu') for (const c of ALL_CARS) if (c !== player && cars.includes(c)) { if (c.mesh) c.mesh.visible = true; if (c.shadow) c.shadow.visible = true; } }
@@ -28859,7 +28992,7 @@ function quedadaTick() {
   if (QD.g && QD.sala !== NET.code) quedadaQuita();   // otra sala: se empieza de nuevo (otra vez en tu coche)
   if (!QD.g) { QD.g = new THREE.Group(); scene.add(QD.g); QD.ang = Math.random() * 6.28; QD.foco = null; QD.ini = false; QD.sala = NET.code; }
   if (!QD.ini && NET.id && NET.players.some(p => p.id === NET.id)) { QD.ini = true; QD.foco = NET.id; }
-  QD.on = true; player.mesh.visible = false; if (player.shadow) player.shadow.visible = false;
+  QD.on = true; if (!window.__salaNitidaPR) { window.__salaNitidaPR = true; applyPR(); } player.mesh.visible = false; if (player.shadow) player.shadow.visible = false;
   for (const c of ALL_CARS) if (c !== player) { if (c.mesh) c.mesh.visible = false; if (c.shadow) c.shadow.visible = false; }   // fuera los coches de la parrilla del menú
   const P = NET.players.slice(), vivos = new Set(P.map(p => p.id));
   for (const [id, e] of QD.cars) if (!vivos.has(id)) { QD.g.remove(e.o); disposeObj(e.o); QD.cars.delete(id); }
@@ -29604,7 +29737,7 @@ setTimeout(() => { try { if (playerCfg.model && !isUnlocked(playerCfg.model)) { 
 { let mine = 'menorca'; try { const c = JSON.parse(localStorage.getItem(nsk('prx_car')) || 'null'); if (c && c.model) mine = c.model; } catch (_) { }
   // se espera a tener TODOS los coches (o 12 s como mucho) y se preparan los materiales antes de quitar la pantalla: así no hay parones justo después de cargar
   const want = CAR_MODELS.filter(m => m[0] && !pedirModeloPR.fuera?.has(m[0])).length;
-  const t0 = performance.now(), iv = setInterval(() => { const n = Object.keys(MODEL_CACHE).length; $('ldFill').style.setProperty('--p', n / want); if (n >= want || performance.now() - t0 > 12000) { clearInterval(iv); $('ldTitle').textContent = trText('Preparando el garaje'); setTimeout(() => { bootHeavy(); warmUp(); loadingHide(); instalarTiendaPR({"packs":true,"colaborador":true,"integrada":true,"version":"pr-pagos-4-499-999-1999-4999-399","ruta":"/tienda_prt/tienda-prt.js?v=pr-pagos-4-499-999-1999-4999-399"}); }, 30); } }, 120); }
+  const t0 = performance.now(), iv = setInterval(() => { const n = Object.keys(MODEL_CACHE).length; $('ldFill').style.setProperty('--p', n / want); if (n >= want || performance.now() - t0 > 12000) { clearInterval(iv); $('ldTitle').textContent = trText('Preparando el garaje'); setTimeout(() => { bootHeavy(); warmUp(); loadingHide(); instalarTiendaPR({"packs":true,"colaborador":true,"integrada":true,"version":"pr-pagos-5-499-999-1999-4999-399","ruta":"/tienda_prt/tienda-prt.js?v=pr-pagos-5-499-999-1999-4999-399"}); }, 30); } }, 120); }
 loadTrack(DEFAULT_TRACKS[0]);
 champ = { round: 0, order: [0], pts: null };
 let last = performance.now(), acc = 0, flipMsg = false, clock = 0, airMsgT = 0;

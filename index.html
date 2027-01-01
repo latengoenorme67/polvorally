@@ -25186,7 +25186,7 @@ function tvSitioPR(pi, P) {
   const pos = new THREE.Vector3(), en = (j, off, alto) => pos.set(sx[j] + stz[j] * off, sh[j] + alto, sz[j] - stx[j] * off);
   const y = P.y + 0.8;
   let medio = null;
-  for (const alto of [3.2, 4.4]) for (const delante of [22, 16, 28, 12, 34, 8]) for (const lado of [1, -1, 0]) {
+  for (const alto of [3.2, 4.4, 6]) for (const delante of [30, 24, 38, 18, 14, 9]) for (const lado of [1, -1, 0]) {
     const j = Math.round(pi + delante + NS) % NS, off = lado * Math.max(0, tvMediaPR(j) - 0.7);
     en(j, off, alto);
     if (Math.hypot(pos.x - P.x, pos.z - P.z) < 12) continue;
@@ -25198,6 +25198,23 @@ function tvSitioPR(pi, P) {
   if (medio) return medio;
   const j = Math.round(pi - 3 + NS) % NS;   // sin hueco (horquilla muy cerrada): por detras y alta, sobre la carretera
   return { i: Math.round(pi + NS) % NS, p: en(j, 0, 6).clone(), alta: true };
+}
+// Cada plano aguanta: solo se cambia si el coche queda tapado un rato, se aleja o se le echa encima (antes habia un corte cada segundo y medio)
+function tvCamaraPR(P, snap, dt) {
+  const pi = parAt(P.x, P.z); if (pi < 0) return;
+  const c = RP.tv;
+  const nueva = () => { RP.tv = tvSitioPR(pi, P); RP.tv.t = 0; RP.tv.oculta = 0; };
+  if (!c || snap) return nueva();
+  c.t += dt; RP.tvChk = (RP.tvChk || 0) + 1;
+  if (RP.tvChk % 4 === 0) {
+    tvObjetosPR();
+    const d = TVR.d.set(P.x - c.p.x, P.y + 0.8 - c.p.y, P.z - c.p.z), largo = d.length();
+    c.tapada = tvChocaPR(c.p, d.normalize(), Math.max(0, largo - 2.6));
+  }
+  c.oculta = c.tapada ? c.oculta + dt : 0;
+  const dx = P.x - c.p.x, dz = P.z - c.p.z, dist = Math.hypot(dx, dz);
+  const k = ((Math.floor(pi) % NS) + NS) % NS, pasado = dx * stx[k] + dz * stz[k] > 0;
+  if (c.oculta > 0.6 || (c.t > 0.5 && !c.alta && dist < 4) || (c.t > 3 && (dist > 65 || (pasado && dist > 38))) || c.t > 12) nueva();
 }
 function libreEntraPR() {   // parte de donde estaba la camara, mirando a lo mismo
   if (RP.libre) return;
@@ -25263,12 +25280,7 @@ function replayPose(snap, dt) {
   const want = new THREE.Vector3();
   if (RP.libre) libreCamPR();
   else if (RP.camMode === 1) {   // televisión: cámaras fijas al borde de la carretera que van cambiando cuando pasa el coche
-    const pi = parAt(P.x, P.z);
-    RP.tvChk = (RP.tvChk || 0) + 1;
-    const paso = pi >= 0 && RP.tv ? (pi - RP.tv.i + NS) % NS : 0;
-    const perdido = RP.tv && RP.tvChk % 4 === 0 && (!tvVePR(RP.tv.p, P.x, P.y + 0.8, P.z)   // si algo se mete en medio, se cambia de camara ya
-      || (!RP.tv.alta && Math.hypot(RP.tv.p.x - P.x, RP.tv.p.z - P.z) < 8));   // o si el coche se le echa encima
-    if (pi >= 0 && (!RP.tv || snap || perdido || (paso > 14 && paso < NS / 2))) RP.tv = tvSitioPR(pi, P);
+    tvCamaraPR(P, snap, dt || 0);
     if (RP.tv) want.copy(RP.tv.p); else want.set(P.x, P.y + 3, P.z);
     RP.cam.copy(want); camera.position.copy(RP.cam); camera.lookAt(P.x, P.y + 0.6, P.z);
     camera.fov = clamp(80 - RP.cam.distanceTo(P) * 1.1, 28, 62); camera.updateProjectionMatrix();
@@ -26833,7 +26845,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '05230c180414';
+const BUILD = 'cd1bc6ee1e15';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

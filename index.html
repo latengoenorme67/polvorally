@@ -11931,7 +11931,7 @@ function escenaClubPR(compacta=false) {
     try{
       enfocar(w/h,ampliado,angulo,altura,detalle,delta);
       if(!objetivo){
-        objetivo=new THREE.WebGLRenderTarget(w,h);
+        objetivo=renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(w,h):new THREE.WebGLRenderTarget(w,h);
         objetivo.texture.encoding=THREE.sRGBEncoding;
       }
       objetivo.setSize(w,h);
@@ -12012,8 +12012,9 @@ function estudioClubPR(root,foto){
         vista.montar(modelo,pieza);
       }
       const movimiento=animado||arrastre||transicion;
-      const escala=movimiento?Math.min(1.35, (LOWMEM?590:965)/ancho,(LOWMEM?305:490)/alto):
-        Math.min(LOWMEM?1:2,1750/ancho,970/alto);
+      const dpr=devicePixelRatio||1;
+      const escala=movimiento?Math.min(Math.max(1.25,dpr),LOWMEM?1.25:1.75,(LOWMEM?860:1600)/ancho,(LOWMEM?420:800)/alto):
+        Math.min(LOWMEM?1.5:Math.max(2,dpr),2200/ancho,1200/alto);
       const w=Math.max(1,Math.round(ancho*escala)),h=Math.max(1,Math.round(alto*escala));
       if(!vista.dibujar(visor,w,h,true,1.02-angulo*Math.PI/180,altura))return;
       reserva.style.display='none';
@@ -26678,7 +26679,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = 'cd96775a100a';
+const BUILD = '25ac4a4ae3cd';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

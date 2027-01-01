@@ -24918,6 +24918,85 @@ function rpCurva(out, d, i, u) {
   const c = k => 0.5 * (2 * f[p1 + k] + (f[p2 + k] - f[p0 + k]) * u + (2 * f[p0 + k] - 5 * f[p1 + k] + 4 * f[p2 + k] - f[p3 + k]) * u2 + (3 * f[p1 + k] - f[p0 + k] - 3 * f[p2 + k] + f[p3 + k]) * u3);
   return out.set(c(0), c(1), c(2));
 }
+var TVR;
+const tvMediaPR = i => Math.max(1.5, VIL && VIL[i] ? SHW[i] : (SWALL ? SWALL[i] : WALL) - 0.6);   // hasta donde no hay nada: la calzada
+function tvCalzadaPR(x, z, margen) {
+  const par = parAt(x, z); if (par < 0) return false;
+  const i = ((Math.floor(par) % NS) + NS) % NS;
+  return Math.abs((x - sx[i]) * stz[i] - (z - sz[i]) * stx[i]) <= tvMediaPR(i) + margen;
+}
+function tvObjetosPR() {   // lo que puede tapar, troceado por zonas (una vez por circuito) para que elegir camara no de tirones
+  if (TVR && TVR.tr === TR && TVR.n === scene.children.length) return TVR.o;
+  const o = [], CELDA = 14, v = new THREE.Vector3(), mi = new THREE.Matrix4();
+  const pon = (geo, matriz) => {
+    const bs = geo.boundingSphere, c = bs.center.clone().applyMatrix4(matriz), r = bs.radius * matriz.getMaxScaleOnAxis();
+    if (r < 900) o.push({ x: c.x, y: c.y, z: c.z, r, geo, matriz });
+  };
+  scene.updateMatrixWorld(true);
+  scene.traverseVisible(m => {
+    if (!(m.isMesh || m.isInstancedMesh)) return;
+    for (let p = m; p; p = p.parent) if (p === RP.mesh || (typeof player !== 'undefined' && player && p === player.mesh)) return;
+    const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+    if (!mat || (mat.transparent && mat.opacity < 0.5) || m.renderOrder < 0) return;
+    const g = m.geometry, P = g.attributes.position; if (!P) return;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    if (m.isInstancedMesh) { for (let k = 0; k < m.count; k++) { m.getMatrixAt(k, mi); pon(g, new THREE.Matrix4().multiplyMatrices(m.matrixWorld, mi)); } return; }
+    const ix = g.index, total = ix ? ix.count : P.count;
+    if (total < 900) { pon(g, m.matrixWorld.clone()); return; }
+    const zonas = new Map();   // malla grande: sus triangulos se reparten en casillas
+    for (let k = 0; k + 2 < total; k += 3) {
+      const a = ix ? ix.getX(k) : k, b = ix ? ix.getX(k + 1) : k + 1, c = ix ? ix.getX(k + 2) : k + 2;
+      v.fromBufferAttribute(P, a).applyMatrix4(m.matrixWorld);
+      const llave = Math.floor(v.x / CELDA) + ',' + Math.floor(v.z / CELDA);
+      let z = zonas.get(llave); if (!z) zonas.set(llave, z = []);
+      z.push(a, b, c);
+    }
+    for (const ids of zonas.values()) {
+      const t = new THREE.BufferGeometry(), caja = new THREE.Box3();
+      t.setAttribute('position', P); t.setIndex(ids);
+      for (const id of ids) caja.expandByPoint(v.fromBufferAttribute(P, id));
+      t.boundingBox = caja; t.boundingSphere = caja.getBoundingSphere(new THREE.Sphere());
+      pon(t, m.matrixWorld.clone());
+    }
+  });
+  TVR = { tr: TR, n: scene.children.length, o, rayo: new THREE.Raycaster(), d: new THREE.Vector3(), molde: new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), toques: [] };
+  return o;
+}
+function tvChocaPR(c, d, largo) {   // true en cuanto algo corta la linea
+  const T = TVR, molde = T.molde;
+  T.rayo.camera = camera; T.rayo.set(c, d); T.rayo.far = largo;
+  for (const q of T.o) {
+    const ax = q.x - c.x, ay = q.y - c.y, az = q.z - c.z, u = Math.max(0, Math.min(largo, ax * d.x + ay * d.y + az * d.z));
+    const ex = ax - d.x * u, ey = ay - d.y * u, ez = az - d.z * u;
+    if (ex * ex + ey * ey + ez * ez > q.r * q.r) continue;
+    molde.geometry = q.geo; molde.matrixWorld.copy(q.matriz); T.toques.length = 0;
+    molde.raycast(T.rayo, T.toques);
+    if (T.toques.length) return true;
+  }
+  return false;
+}
+function tvVePR(c, x, y, z) {   // desde c se ve el punto (x, y, z) sin nada en medio
+  for (let k = 1; k < 10; k++) { const u = k / 10; if (!tvCalzadaPR(c.x + (x - c.x) * u, c.z + (z - c.z) * u, 0.3)) return false; }
+  tvObjetosPR();
+  const d = TVR.d.set(x - c.x, y - c.y, z - c.z), largo = d.length();
+  return !tvChocaPR(c, d.normalize(), Math.max(0, largo - 2.6));
+}
+function tvSitioPR(pi, P) {
+  const pos = new THREE.Vector3(), en = (j, off, alto) => pos.set(sx[j] + stz[j] * off, sh[j] + alto, sz[j] - stx[j] * off);
+  const y = P.y + 0.8;
+  let medio = null;
+  for (const alto of [3.2, 4.4]) for (const delante of [22, 16, 28, 12, 34, 8]) for (const lado of [1, -1, 0]) {
+    const j = Math.round(pi + delante + NS) % NS, off = lado * Math.max(0, tvMediaPR(j) - 0.7);
+    en(j, off, alto);
+    if (!tvVePR(pos, P.x, y, P.z)) continue;
+    const k = Math.round(pi + delante * 0.6) % NS;   // tambien tiene que verlo cuando se acerque
+    if (tvVePR(pos, sx[k], sh[k] + 0.8, sz[k])) return { i: j, p: pos.clone() };
+    if (!medio) medio = { i: j, p: pos.clone() };
+  }
+  if (medio) return medio;
+  const j = Math.round(pi - 3 + NS) % NS;   // sin hueco (horquilla muy cerrada): por detras y alta, sobre la carretera
+  return { i: Math.round(pi + NS) % NS, p: en(j, 0, 6).clone() };
+}
 function replayPose(snap, dt) {
   dt = dt || 0;
   const d = RP.d, f = d.f, dur = (d.n - 1) / d.hz;
@@ -24937,26 +25016,10 @@ function replayPose(snap, dt) {
   const want = new THREE.Vector3();
   if (RP.camMode === 1) {   // televisión: cámaras fijas al borde de la carretera que van cambiando cuando pasa el coche
     const pi = parAt(P.x, P.z);
-    const blocked = (cx, cz, tx, tz) => {   // ¿hay algún árbol entre la cámara y el coche?
-      const T = window.TREEPOS || [], dx = tx - cx, dz = tz - cz, L2 = dx * dx + dz * dz || 1;
-      for (const t of T) { const u = clamp(((t[0] - cx) * dx + (t[1] - cz) * dz) / L2, 0, 1), ex = cx + dx * u - t[0], ez = cz + dz * u - t[1]; if (ex * ex + ez * ez < (2.6 * t[2] + 0.6) ** 2) return true; }
-      return false;
-    };
     RP.tvChk = (RP.tvChk || 0) + 1;
-    const lost = RP.tv && RP.tvChk % 6 === 0 && blocked(RP.tv.p.x, RP.tv.p.z, P.x, P.z);   // si un árbol se mete en medio, se cambia de cámara ya
-    if (pi >= 0 && (!RP.tv || snap || lost || ((pi - RP.tv.i + NS) % NS > 14 && (pi - RP.tv.i + NS) % NS < NS / 2))) {
-      let best = null;
-      for (const ahead of [22, 16, 28, 12, 34]) for (const sd of [1, -1]) for (const ex of [2.5, 5]) {
-        if (best) break;
-        const j = Math.round(pi + ahead) % NS, inV = VIL && (VIL[j] || VIL[(j + 6) % NS] || VIL[(j - 6 + NS) % NS]), off = sd * (inV ? SHW[j] + (ex > 3 ? 1.6 : 0.9) : (SWALL ? SWALL[j] : WALL) + ex), x = sx[j] + stz[j] * off, z = sz[j] - stx[j] * off;   // en el pueblo, la cámara en la acera (si no, quedaba dentro de las casas)
-        if (CLIFF && (CLIFF[j] === sd || CLIFF[(j + 8) % NS] === sd || CLIFF[(j - 8 + NS) % NS] === sd)) continue;   // nunca en el lado del precipicio (el suelo cae y la cámara quedaba abajo)
-        const gy = groundH(x, z); if (gy < sh[j] - 2.5) continue;   // ni donde el terreno baja mucho respecto a la carretera
-        const k = Math.round(pi + 4) % NS;   // el coche un poco más adelante de donde está ahora
-        if (!blocked(x, z, P.x, P.z) && !blocked(x, z, sx[k], sz[k])) best = { i: j, p: new THREE.Vector3(x, Math.max(gy, sh[j]) + 2.8, z) };
-      }
-      if (!best) { const j = Math.round(pi + 16) % NS; best = { i: j, p: new THREE.Vector3(sx[j], groundH(sx[j], sz[j]) + 7, sz[j]) }; }   // sin hueco: cámara alta sobre la carretera
-      RP.tv = best;
-    }
+    const paso = pi >= 0 && RP.tv ? (pi - RP.tv.i + NS) % NS : 0;
+    const perdido = RP.tv && RP.tvChk % 4 === 0 && !tvVePR(RP.tv.p, P.x, P.y + 0.8, P.z);   // si algo se mete en medio, se cambia de camara ya
+    if (pi >= 0 && (!RP.tv || snap || perdido || (paso > 14 && paso < NS / 2))) RP.tv = tvSitioPR(pi, P);
     if (RP.tv) want.copy(RP.tv.p); else want.set(P.x, P.y + 3, P.z);
     RP.cam.copy(want); camera.position.copy(RP.cam); camera.lookAt(P.x, P.y + 0.6, P.z);
     camera.fov = clamp(80 - RP.cam.distanceTo(P) * 1.1, 28, 62); camera.updateProjectionMatrix();
@@ -26487,7 +26550,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = 'c6fdb27c6437';
+const BUILD = '41db51853654';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

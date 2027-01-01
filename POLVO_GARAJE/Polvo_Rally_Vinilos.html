@@ -5912,7 +5912,7 @@ function wheelFace(style) {
   const g=geometria(T,pos,nrm,tono);cache.set(style,g);return g
  }
  function especial(T,id,trasera){
-  const list=originales[id],e=trasera&&list.length>1?1:0,key='modelo-'+id+e;
+  const list=originales[id],e=trasera&&list.length>1&&id!=='r5turbo'?1:0,key='modelo-'+id+e;
   if(cache.has(key))return cache.get(key);
   const data=Uint8Array.from(atob(list[e]),s=>s.charCodeAt(0));
   const [nv,ni,nb]=new Uint32Array(data.buffer,0,3);

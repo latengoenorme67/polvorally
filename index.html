@@ -6950,7 +6950,7 @@ body.cartelAbiertoPR #detalleCartelPR .colsPR{pointer-events:auto}
     <div class="gsec"><div class="sec">Parasol</div>
       <div class="btns" id="gSun"><button data-v="no">Sin parasol</button><button data-v="founders" class="excl">FOUNDERS · 1000 primeros</button></div></div>
     <div class="gsec"><div class="sec">Llantas</div>
-      <div class="btns rimpick" id="gRim"><div class="rimsub">Exclusivas</div><button data-v="polvo" class="excl">Polvo · exclusiva</button><button data-v="corona" class="excl">Corona · campeón</button><button data-v="sol" class="excl">Sol · tramo del día</button><button data-v="panal" class="excl">Panal · top 15</button><div class="rimsub">Normales</div><button data-v="orig">Original</button><button data-v="spoke">Radios en Y</button><button data-v="six">Seis radios</button><button data-v="star5">Estrella</button><button data-v="twin5">Radios dobles</button><button data-v="speed8">Ocho finos</button><button data-v="ten">Diez radios</button><button data-v="multi">Multirradio</button><button data-v="mesh">Malla</button><button data-v="fan">Turbina</button><button data-v="dish">Plato</button><button data-v="mini8">Clásica</button><button data-v="blade">Álabes</button><button data-v="aero">Aero</button><button data-v="rally12">Rally doce</button><button data-v="rally16">Rally dieciséis</button></div>
+      <div class="btns rimpick" id="gRim"><div class="rimsub">Exclusivas</div><button data-v="polvo" class="excl">Polvo · exclusiva</button><button data-v="corona" class="excl">Corona · campeón</button><button data-v="sol" class="excl">Sol · tramo del día</button><button data-v="panal" class="excl">Panal · top 15</button><div class="rimsub">Normales</div><button data-v="orig">Original</button><button data-v="spoke">Radios en Y</button><button data-v="six">Seis radios</button><button data-v="star5">Estrella</button><button data-v="twin5">Radios dobles</button><button data-v="speed8">Ocho finos</button><button data-v="ten">Diez radios</button><button data-v="multi">Multirradio</button><button data-v="mesh">Malla</button><button data-v="fan">Turbina</button><button data-v="dish">Plato</button><button data-v="mini8">Clásica</button><button data-v="blade">Álabes</button><button data-v="aero">Aero</button><button data-v="rally5">Cinco radios 206</button><button data-v="rally12">Rally doce</button><button data-v="rally16">Rally dieciséis</button></div>
       <div class="sec" style="margin-top:10px">Color de las llantas</div>
       <div class="swatches" id="gRimCol"></div></div>
     <div class="gsec" style="display:none"><div class="sec">Carrocería</div>
@@ -8410,12 +8410,12 @@ efectosGraficosPR();
 // modo RENDIMIENTO: el coche y la carretera se ven bien (con su sombra); el resto, sencillo: sin sombras del paisaje,
 // la niebla más cerca (se dibuja mucho menos bosque), poca hierba y el terreno lejano con menos detalle
 const fogF = v => QUAL === 'rend' ? Math.min(290,v*.46) : v;
-const detallesPR = { n: (() => { try { const v = localStorage.getItem('prx_detalles'); return v === '0' || v === '1' ? +v : 2; } catch (_) { return 2; } })() };
+const detallesPR = { n: (() => { try { const v = localStorage.getItem('prx_hierba'); return v === '0' || v === '2' ? +v : 1; } catch (_) { return 1; } })() };
 function detallesOcultaPR(o) { return detallesPR.n === 0 && !!o.userData.detallePR; }
 function detallesPintaPR() {
   document.querySelectorAll('#detBtns button').forEach(b => {
     b.classList.toggle('sel', +b.dataset.v === detallesPR.n);
-    b.onclick = () => { detallesPR.n = +b.dataset.v; try { localStorage.setItem('prx_detalles', detallesPR.n); } catch (_) { } detallesPintaPR(); rendAplica(); };
+    b.onclick = () => { detallesPR.n = +b.dataset.v; try { localStorage.setItem('prx_hierba', detallesPR.n); } catch (_) { } detallesPintaPR(); rendAplica(); if (state === 'menu' && !NET.ws && TR && TRACKS.indexOf(TR) >= 0) { loadingShow(LANG === 'en' ? 'Changing scenery' : 'Cambiando el escenario'); requestAnimationFrame(() => setTimeout(() => { loadTrack(TRACKS.indexOf(TR)); setupGrid(); loadingHide(); }, 40)); } };
   });
 }
 setTimeout(detallesPintaPR, 0);
@@ -9508,7 +9508,7 @@ function alcTejadosYMonumentos(def, blds, free) {
       const cruz = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ map: srgbTex(new THREE.CanvasTexture(cr)), side: THREE.DoubleSide })); cruz.position.set(x, y + 27, z); cruz.rotation.y = 0.6; trackGroup.add(cruz); }
   }
 }
-function cespedNizcalPR(th) { return th.tufts ? Object.assign({}, th, { low: 0x4c9a2c, high: 0x72b436, tufts: null, cespedLiso: true }) : th; }
+function cespedNizcalPR(th) { return th.tufts && detallesPR.n !== 2 ? Object.assign({}, th, { low: 0x4c9a2c, high: 0x72b436, tufts: null, cespedLiso: true, matasPR: detallesPR.n === 1 }) : th; }
 function buildTrack(def) {   TR = def; TH = def.thOver ? Object.assign({}, THEMES[def.theme], def.thOver) : THEMES[def.theme]; if (def.night || (NOCHE_SALA && !THEMES[def.theme].night)) TH = nightTheme(TH); if (def.thOver && TH.nightMt) TH = Object.assign({}, TH, { skyTop: 0x0a1238, skyHor: 0x2a3668, sunInt: 0.75, hemi: [0x8496d8, 0x2c2834, 0.62], fog: [0x222c58, 220, 1200], clouds: -0.8, exposure: 1.0 }); HW = def.hw; WALL = HW + (def.wallGap != null ? def.wallGap : TH.urban ? 1.3 : 6.5);   // (wallGap: vallas más pegadas en algún circuito)   // en ciudad los muros van pegados al asfalto
   seed = 1337 + def.noff * 31;
   if (trackGroup) { disposeObj(trackGroup); scene.remove(trackGroup); }
@@ -10386,6 +10386,37 @@ function buildTrack(def) {   TR = def; TH = def.thOver ? Object.assign({}, THEME
     }
   }
 
+  // arbustos y brotes del nivel Medio. Llevan su propio azar para no mover nada más de la pista
+  if (TH.matasPR) {
+    let semilla = 20270101; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+    const poco = QUAL === 'rend' || TOUCHDEV, hoja = std(0xffffff, { roughness: 0.9, flatShading: true });
+    const m = new THREE.Matrix4(), c = new THREE.Color(), q = new THREE.Quaternion(), v = new THREE.Vector3(), e = new THREE.Vector3(), arriba = new THREE.Vector3(0, 1, 0);
+    const siembra = (geo, cuantas, dentro, fuera, dy, talla, tono, sombra) => {
+      const zonas = new Map();
+      for (let n = 0, van = 0; n < cuantas * 3 && van < cuantas; n++) {
+        const i = Math.floor(azar() * NS), lado = azar() < 0.5 ? -1 : 1, d0 = dentro(i), off = lado * (d0 + azar() * (fuera - d0));
+        const x = sx[i] + stz[i] * off + (azar() - 0.5) * 2, z = sz[i] - stx[i] * off + (azar() - 0.5) * 2;
+        if (gDist[cellIdx(x, z)] < d0 - 0.4 || inVil(x, z)) continue;
+        const k = Math.floor(x / 70) + ',' + Math.floor(z / 70); if (!zonas.has(k)) zonas.set(k, []); zonas.get(k).push([x, z, talla + azar() * 0.6]); van++;
+      }
+      for (const lista of zonas.values()) {
+        const g = geo.clone(), im = new THREE.InstancedMesh(g, hoja, lista.length), caja = new THREE.Box3();
+        lista.forEach(([x, z, k], n) => {
+          const y = groundH(x, z); q.setFromAxisAngle(arriba, n * 1.7);
+          m.compose(v.set(x, y + dy * k, z), q, e.set(k, k, k)); im.setMatrixAt(n, m);
+          im.setColorAt(n, c.setHSL(tono[0] + azar() * 0.07, tono[1], tono[2] + azar() * 0.1));
+          caja.expandByPoint(v.set(x, y, z));
+        });
+        caja.expandByScalar(2);
+        g.boundingBox = caja; g.boundingSphere = caja.getBoundingSphere(new THREE.Sphere());
+        im.frustumCulled = true; im.castShadow = sombra; im.receiveShadow = false;
+        im.userData.detallePR = true; trackGroup.add(im); cullAdd(im, 120);
+      }
+    };
+    siembra(new THREE.IcosahedronGeometry(0.75, 0), poco ? 450 : 1400, () => WALL + 1.2, WALL + 18, 0.45, 0.6, [0.26, 0.58, 0.28], !poco);
+    siembra(new THREE.ConeGeometry(0.16, 0.34, 4), poco ? 1600 : 6000, i => SHW[i] + 0.9, WALL + 16, 0.14, 0.6, [0.23, 0.68, 0.34], false);
+  }
+
   // --- ciudad: edificios, farolas, pianos en las curvas, túnel y neones ---
   if (TH.urban) {
     const night = TH.night;
@@ -10976,7 +11007,7 @@ function distCull(cam) {
   const L = trackGroup && trackGroup.userData.cull; if (!L) return;
   const fogEnd = scene.fog && scene.fog.far ? scene.fog.far + 40 : 1e9, p = cam.position;
   if (AER.on) { for (const e of L) e.o.visible = e.d !== 120 && !detallesOcultaPR(e.o); return; }
-  for (const e of L) { const d = Math.min(QUAL==='rend'&&e.d===120?35:e.d, fogEnd) + e.s.radius; const dp = e.o.userData.detallePR && detallesPR.n === 1 ? Math.min(d, 55) : d; e.o.visible = e.s.center.distanceToSquared(p) < dp * dp && !detallesOcultaPR(e.o); }
+  for (const e of L) { const d = Math.min(QUAL==='rend'&&e.d===120?35:e.d, fogEnd) + e.s.radius; const dp = d; e.o.visible = e.s.center.distanceToSquared(p) < dp * dp && !detallesOcultaPR(e.o); }
 }
 function fundirPR(raiz) {
   const apartados = new Set((raiz.userData.cull || []).concat(raiz.userData.tlod || []).map(e => e.o));
@@ -11778,7 +11809,7 @@ function disenoActivoPR(cfg){
   if(pieza && (ruedasMias() || isUnlocked(pieza.origen) || dealOwnedList().includes('llanta_'+id)))return pieza;
   return null;
 }
-const piezasSalaPR={"mapa":{"aurumcuatro":"aurumcuatro","menorca":"menorca","lanza073":"lanza073","citrinaxenia":"citrinaxenia","lanzadelfa":"lanzadelfa","leonne250":"leonne250","citrinak4":"citrinak4","leonne360":"leonne360","sevicadiz":"sevicadiz","fiestarx":"tormenta","escort":"cierzo","saxo":"chispa","corolla":"bruma","r5turbo":"turbina","neun11":"medano","punto":"avispa","gryaris":"grillo","fabia":"gamo","p205":"tabano","evo6":"rayo","celica":"ventisca","calakit":"calakit","pleyas":"pleyas"},"llantas":[{"id":"serie","nombre":"Original"},{"id":"spoke","nombre":"Radios en Y"},{"id":"six","nombre":"Seis radios"},{"id":"star5","nombre":"Estrella"},{"id":"twin5","nombre":"Radios dobles"},{"id":"speed8","nombre":"Ocho finos"},{"id":"ten","nombre":"Diez radios"},{"id":"multi","nombre":"Multirradio"},{"id":"mesh","nombre":"Malla"},{"id":"fan","nombre":"Turbina"},{"id":"dish","nombre":"Plato"},{"id":"mini8","nombre":"Clásica"},{"id":"blade","nombre":"Álabes"},{"id":"aero","nombre":"Aero"},{"id":"rally12","nombre":"Rally doce"},{"id":"rally16","nombre":"Rally dieciséis"},{"id":"polvo","nombre":"Polvo","exclusiva":true},{"id":"corona","nombre":"Corona","exclusiva":true},{"id":"sol","nombre":"Sol","exclusiva":true},{"id":"panal","nombre":"Panal","exclusiva":true},{"id":"diseno-fiestarx","nombre":"Fiera RX","donante":"fiestarx"},{"id":"diseno-escort","nombre":"Escora RS","donante":"escort"},{"id":"diseno-saxo","nombre":"Saxia","donante":"saxo"},{"id":"diseno-corolla","nombre":"Coralia","donante":"corolla"},{"id":"diseno-r5turbo","nombre":"Cinco Turbo","donante":"r5turbo"},{"id":"diseno-neun11","nombre":"9X1 Safari","donante":"neun11"},{"id":"diseno-punto","nombre":"Puntal S16","donante":"punto"},{"id":"diseno-gryaris","nombre":"Yara GR","donante":"gryaris"},{"id":"diseno-fabia","nombre":"Fabra R5","donante":"fabia"},{"id":"diseno-p205","nombre":"215 T16","donante":"p205"},{"id":"diseno-evo6","nombre":"Lancor VI","donante":"evo6"},{"id":"diseno-celica","nombre":"Célida GT","donante":"celica"},{"id":"lacadas","nombre":"Lacadas","donante":"r5turbo"},{"id":"turbinas","nombre":"Turbina de disco","donante":"r5turbo"}],"pinturas":{"aurumcuatro":"#f6f5eb","calakit":"#ffcb07","celica":"#f5f5f3","citrinak4":"#e32927","citrinaxenia":"#387dce","corolla":"#f2f1e9","escort":"#125096","evo6":"#cb0b1a","fabia":"#abd503","fiestamk8":"#0a66be","fiestarx":"#bcc9d5","gryaris":"#f6f5f0","impreza":"#0a3da4","kadett":"#f6f5f0","lanza073":"#f69e12","lanzadelfa":"#df2715","leonne250":"#e7eaf0","leonne360":"#f4f3ef","menorca":"#1786cc","neun11":"#f3f2ef","p205":"#f4f3ef","punto":"#e6e9eb","r5turbo":"#f6ce20","saxo":"#bb1523","sevicadiz":"#ffdc09","pleyas":"#103a99"},"vinilos":{"gn01":{"key":"genericos-g01","precio":10,"paleta":["#111a29","#15bbc4","#ffbf31","#ff4935","#fff9ec"]},"gn02":{"key":"genericos-g02","precio":10,"paleta":["#123795","#fffff5","#5e9dff"]},"gn03":{"key":"genericos-g03","precio":10,"paleta":["#101116","#d88c48","#fcd895","#242630"]},"gn04":{"key":"genericos-g04","precio":10,"paleta":["#fffdf6","#191c26","#c2f327","#484d52"]},"gn05":{"key":"genericos-g05","precio":10,"paleta":["#571386","#ff3883","#ff7947","#ffea9e","#1b1b50"]},"gn06":{"key":"genericos-g06","precio":10,"paleta":["#b4bfbe","#566970","#212c36","#eaf3ee","#85949a"]},"gn07":{"key":"genericos-g07","precio":10,"paleta":["#092d36","#17c7aa","#98ffe1","#087b7a"]},"gn08":{"key":"genericos-g08","precio":10,"paleta":["#db0c1b","#161119","#fe642b","#ffb72b"]},"gn09":{"key":"genericos-g09","precio":10,"paleta":["#f9eed1","#e89826","#df4a22","#883029","#192c46"]},"gn10":{"key":"genericos-g10","precio":10,"paleta":["#faf9f2","#15bbc4","#ffbf31","#ff4935","#112134"]},"pr01":{"key":"tramo-aurumcuatro","precio":40,"paleta":["#fffdf3","#ffc400","#181c23","#f14419"]},"pr02":{"key":"tramo-menorca","precio":40,"paleta":["#fffef9","#143395","#12a0ea","#e6233f","#ffac08"]},"pr03":{"key":"tramo-lanza073","precio":40,"paleta":["#fffdf4","#11265a","#47c2f6","#e72034"]},"pr04":{"key":"tramo-citrinaxenia","precio":40,"paleta":["#ee1f2e","#1036a5","#fffdfa","#0595fb","#ffda21"]},"pr05":{"key":"tramo-lanzadelfa","precio":40,"paleta":["#fffdf4","#09235c","#4bbaf0","#f0222d"]},"pr06":{"key":"tramo-leonne250","precio":40,"paleta":["#c4cbd0","#e81725","#161825","#ffffff"]},"pr07":{"key":"tramo-citrinak4","precio":40,"paleta":["#e81626","#112456","#ffc212","#fffff5","#007fcd"]},"pr08":{"key":"tramo-leonne360","precio":40,"paleta":["#ffffff","#1543c5","#ed2031","#30b3eb","#fdbd00"]},"pr09":{"key":"tramo-sevicadiz","precio":40,"paleta":["#ffda00","#002f85","#ff6223","#ec1c28","#009ed4"]},"pr10":{"key":"tramo-calakit","precio":40,"paleta":["#f4ee03","#0755a8","#ef2133","#138ac5","#fffff9"]},"pr11":{"key":"tramo-fiestarx","precio":40,"paleta":["#111219","#b4fd10","#f8f9ff","#f72133","#05bdee","#363845"]},"pr12":{"key":"tramo-escort","precio":40,"paleta":["#ffdb00","#1240a6","#fffffc","#081d60"]},"pr13":{"key":"tramo-saxo","precio":40,"paleta":["#e6212c","#fffdf9","#111e48","#fbbc14"]},"pr14":{"key":"tramo-impreza","precio":40,"paleta":["#1036a2","#f6ff15","#061966","#2563df","#fffffa"]},"pr15":{"key":"tramo-corolla","precio":40,"paleta":["#fffdf9","#009253","#ed2035","#1548ba","#052558"]},"pr16":{"key":"tramo-r5turbo","precio":40,"paleta":["#fffdf5","#ffd509","#191a20","#ef2c28"]},"pr17":{"key":"tramo-neun11","precio":40,"paleta":["#fffdf6","#e62231","#082856","#35a9dc"]},"pr18":{"key":"tramo-kadett","precio":40,"paleta":["#fffffa","#fdd009","#eb2333","#1844aa","#171920"]},"pr19":{"key":"tramo-punto","precio":40,"paleta":["#1958c7","#fffffa","#071e67","#e61e36","#039cec"]},"pr20":{"key":"tramo-gryaris","precio":40,"paleta":["#15151a","#ec182b","#fffffd","#45454f"]},"pr21":{"key":"tramo-fabia","precio":40,"paleta":["#f9fffc","#00c56d","#073833","#8dfa25","#00785a"]},"pr22":{"key":"tramo-fiestamk8","precio":40,"paleta":["#ff6317","#141623","#fffff9","#ffc620"]},"pr23":{"key":"tramo-p205","precio":40,"paleta":["#fffdf0","#102568","#009dd9","#f41935","#fbc400","#0448ba"]},"pr24":{"key":"tramo-evo6","precio":40,"paleta":["#ee1624","#fffffa","#11204b","#bdcad3"]},"pr25":{"key":"tramo-celica","precio":40,"paleta":["#fffcf4","#eb1a2c","#101f48","#ff801b"]},"eq01":{"key":"equipo-aurumcuatro","precio":30,"paleta":["#fcf9e9","#ffc000","#20212a","#f13821"]},"eq02":{"key":"equipo-menorca","precio":30,"paleta":["#fbfaff","#1340b4","#f62930","#ffd32c"]},"eq03":{"key":"equipo-lanza073","precio":30,"paleta":["#fffdf6","#0d2456","#22aeed","#e91f31"]},"eq04":{"key":"equipo-citrinaxenia","precio":30,"paleta":["#ed2029","#fff4de","#15171f","#ffca00"]},"eq05":{"key":"equipo-lanzadelfa","precio":30,"paleta":["#fdfbf4","#05205c","#30aff2","#ec2026"]},"eq06":{"key":"equipo-leonne250","precio":30,"paleta":["#c5cbd0","#e3202b","#202333","#fffdf9"]},"eq07":{"key":"equipo-citrinak4","precio":30,"paleta":["#ed1829","#101a4c","#ffcb11","#fff6dd"]},"eq08":{"key":"equipo-leonne360","precio":30,"paleta":["#ffffff","#062280","#159fee","#f32128","#ffc400"]},"eq09":{"key":"equipo-sevicadiz","precio":30,"paleta":["#ffda0b","#12379b","#ef3019","#149efa"]},"eq10":{"key":"equipo-calakit","precio":30,"paleta":["#ffdc09","#fffff8","#f13720","#133193"]},"eq11":{"key":"equipo-fiestarx","precio":30,"paleta":["#171924","#02e3cd","#fbfaff","#ff2282"]},"eq12":{"key":"equipo-escort","precio":30,"paleta":["#f9fcff","#0d2471","#1663dc","#ffd411"]},"eq13":{"key":"equipo-saxo","precio":30,"paleta":["#ef1928","#ffc310","#0c349b","#fffff6"]},"eq14":{"key":"equipo-impreza","precio":30,"paleta":["#123bca","#f2f926","#101c71","#ffffff"]},"eq15":{"key":"equipo-corolla","precio":30,"paleta":["#fffefb","#00995b","#e62129","#121e2c"]},"eq16":{"key":"equipo-r5turbo","precio":30,"paleta":["#ffd709","#181823","#fffffb","#eb3329"]},"eq17":{"key":"equipo-neun11","precio":30,"paleta":["#fcf9eb","#46bcf8","#0a2355","#ec2e23"]},"eq18":{"key":"equipo-kadett","precio":30,"paleta":["#fffdf4","#ffbd04","#16181d","#808992"]},"eq19":{"key":"equipo-punto","precio":30,"paleta":["#162583","#ffe31a","#0da8ff","#fffff8"]},"eq20":{"key":"equipo-gryaris","precio":30,"paleta":["#fffcfa","#ed1322","#11121c","#969dab"]},"eq21":{"key":"equipo-fabia","precio":30,"paleta":["#f9fffa","#8eed12","#17212c","#008455"]},"eq22":{"key":"equipo-fiestamk8","precio":30,"paleta":["#1051c8","#00cdff","#101449","#fffeff"]},"eq23":{"key":"equipo-p205","precio":30,"paleta":["#fffdf1","#192868","#20b4f7","#f12038"]},"eq24":{"key":"equipo-evo6","precio":30,"paleta":["#ed1425","#f9ffff","#171820","#b5bfc6"]},"eq25":{"key":"equipo-celica","precio":30,"paleta":["#fffef6","#00a55f","#e11c32","#00473c"]}},"neumaticos":["serie","clasico","tricolor","oro","rojo","cian","cuadros"],"precioNormal":20,"precioDiseno":60,"precioFlanco":15};
+const piezasSalaPR={"mapa":{"aurumcuatro":"aurumcuatro","menorca":"menorca","lanza073":"lanza073","citrinaxenia":"citrinaxenia","lanzadelfa":"lanzadelfa","leonne250":"leonne250","citrinak4":"citrinak4","leonne360":"leonne360","sevicadiz":"sevicadiz","fiestarx":"tormenta","escort":"cierzo","saxo":"chispa","corolla":"bruma","r5turbo":"turbina","neun11":"medano","punto":"avispa","gryaris":"grillo","fabia":"gamo","p205":"tabano","evo6":"rayo","celica":"ventisca","calakit":"calakit","pleyas":"pleyas"},"llantas":[{"id":"serie","nombre":"Original"},{"id":"spoke","nombre":"Radios en Y"},{"id":"six","nombre":"Seis radios"},{"id":"star5","nombre":"Estrella"},{"id":"twin5","nombre":"Radios dobles"},{"id":"speed8","nombre":"Ocho finos"},{"id":"ten","nombre":"Diez radios"},{"id":"multi","nombre":"Multirradio"},{"id":"mesh","nombre":"Malla"},{"id":"fan","nombre":"Turbina"},{"id":"dish","nombre":"Plato"},{"id":"mini8","nombre":"Clásica"},{"id":"blade","nombre":"Álabes"},{"id":"aero","nombre":"Aero"},{"id":"rally5","nombre":"Cinco radios 206"},{"id":"rally12","nombre":"Rally doce"},{"id":"rally16","nombre":"Rally dieciséis"},{"id":"polvo","nombre":"Polvo","exclusiva":true},{"id":"corona","nombre":"Corona","exclusiva":true},{"id":"sol","nombre":"Sol","exclusiva":true},{"id":"panal","nombre":"Panal","exclusiva":true},{"id":"diseno-fiestarx","nombre":"Fiera RX","donante":"fiestarx"},{"id":"diseno-escort","nombre":"Escora RS","donante":"escort"},{"id":"diseno-saxo","nombre":"Saxia","donante":"saxo"},{"id":"diseno-corolla","nombre":"Coralia","donante":"corolla"},{"id":"diseno-r5turbo","nombre":"Cinco Turbo","donante":"r5turbo"},{"id":"diseno-neun11","nombre":"9X1 Safari","donante":"neun11"},{"id":"diseno-punto","nombre":"Puntal S16","donante":"punto"},{"id":"diseno-gryaris","nombre":"Yara GR","donante":"gryaris"},{"id":"diseno-fabia","nombre":"Fabra R5","donante":"fabia"},{"id":"diseno-p205","nombre":"215 T16","donante":"p205"},{"id":"diseno-evo6","nombre":"Lancor VI","donante":"evo6"},{"id":"diseno-celica","nombre":"Célida GT","donante":"celica"},{"id":"lacadas","nombre":"Lacadas","donante":"r5turbo"},{"id":"turbinas","nombre":"Turbina de disco","donante":"r5turbo"}],"pinturas":{"aurumcuatro":"#f6f5eb","calakit":"#ffcb07","celica":"#f5f5f3","citrinak4":"#e32927","citrinaxenia":"#387dce","corolla":"#f2f1e9","escort":"#125096","evo6":"#cb0b1a","fabia":"#abd503","fiestamk8":"#0a66be","fiestarx":"#bcc9d5","gryaris":"#f6f5f0","impreza":"#0a3da4","kadett":"#f6f5f0","lanza073":"#f69e12","lanzadelfa":"#df2715","leonne250":"#e7eaf0","leonne360":"#f4f3ef","menorca":"#1786cc","neun11":"#f3f2ef","p205":"#f4f3ef","punto":"#e6e9eb","r5turbo":"#f6ce20","saxo":"#bb1523","sevicadiz":"#ffdc09","pleyas":"#103a99"},"vinilos":{"gn01":{"key":"genericos-g01","precio":10,"paleta":["#111a29","#15bbc4","#ffbf31","#ff4935","#fff9ec"]},"gn02":{"key":"genericos-g02","precio":10,"paleta":["#123795","#fffff5","#5e9dff"]},"gn03":{"key":"genericos-g03","precio":10,"paleta":["#101116","#d88c48","#fcd895","#242630"]},"gn04":{"key":"genericos-g04","precio":10,"paleta":["#fffdf6","#191c26","#c2f327","#484d52"]},"gn05":{"key":"genericos-g05","precio":10,"paleta":["#571386","#ff3883","#ff7947","#ffea9e","#1b1b50"]},"gn06":{"key":"genericos-g06","precio":10,"paleta":["#b4bfbe","#566970","#212c36","#eaf3ee","#85949a"]},"gn07":{"key":"genericos-g07","precio":10,"paleta":["#092d36","#17c7aa","#98ffe1","#087b7a"]},"gn08":{"key":"genericos-g08","precio":10,"paleta":["#db0c1b","#161119","#fe642b","#ffb72b"]},"gn09":{"key":"genericos-g09","precio":10,"paleta":["#f9eed1","#e89826","#df4a22","#883029","#192c46"]},"gn10":{"key":"genericos-g10","precio":10,"paleta":["#faf9f2","#15bbc4","#ffbf31","#ff4935","#112134"]},"pr01":{"key":"tramo-aurumcuatro","precio":40,"paleta":["#fffdf3","#ffc400","#181c23","#f14419"]},"pr02":{"key":"tramo-menorca","precio":40,"paleta":["#fffef9","#143395","#12a0ea","#e6233f","#ffac08"]},"pr03":{"key":"tramo-lanza073","precio":40,"paleta":["#fffdf4","#11265a","#47c2f6","#e72034"]},"pr04":{"key":"tramo-citrinaxenia","precio":40,"paleta":["#ee1f2e","#1036a5","#fffdfa","#0595fb","#ffda21"]},"pr05":{"key":"tramo-lanzadelfa","precio":40,"paleta":["#fffdf4","#09235c","#4bbaf0","#f0222d"]},"pr06":{"key":"tramo-leonne250","precio":40,"paleta":["#c4cbd0","#e81725","#161825","#ffffff"]},"pr07":{"key":"tramo-citrinak4","precio":40,"paleta":["#e81626","#112456","#ffc212","#fffff5","#007fcd"]},"pr08":{"key":"tramo-leonne360","precio":40,"paleta":["#ffffff","#1543c5","#ed2031","#30b3eb","#fdbd00"]},"pr09":{"key":"tramo-sevicadiz","precio":40,"paleta":["#ffda00","#002f85","#ff6223","#ec1c28","#009ed4"]},"pr10":{"key":"tramo-calakit","precio":40,"paleta":["#f4ee03","#0755a8","#ef2133","#138ac5","#fffff9"]},"pr11":{"key":"tramo-fiestarx","precio":40,"paleta":["#111219","#b4fd10","#f8f9ff","#f72133","#05bdee","#363845"]},"pr12":{"key":"tramo-escort","precio":40,"paleta":["#ffdb00","#1240a6","#fffffc","#081d60"]},"pr13":{"key":"tramo-saxo","precio":40,"paleta":["#e6212c","#fffdf9","#111e48","#fbbc14"]},"pr14":{"key":"tramo-impreza","precio":40,"paleta":["#1036a2","#f6ff15","#061966","#2563df","#fffffa"]},"pr15":{"key":"tramo-corolla","precio":40,"paleta":["#fffdf9","#009253","#ed2035","#1548ba","#052558"]},"pr16":{"key":"tramo-r5turbo","precio":40,"paleta":["#fffdf5","#ffd509","#191a20","#ef2c28"]},"pr17":{"key":"tramo-neun11","precio":40,"paleta":["#fffdf6","#e62231","#082856","#35a9dc"]},"pr18":{"key":"tramo-kadett","precio":40,"paleta":["#fffffa","#fdd009","#eb2333","#1844aa","#171920"]},"pr19":{"key":"tramo-punto","precio":40,"paleta":["#1958c7","#fffffa","#071e67","#e61e36","#039cec"]},"pr20":{"key":"tramo-gryaris","precio":40,"paleta":["#15151a","#ec182b","#fffffd","#45454f"]},"pr21":{"key":"tramo-fabia","precio":40,"paleta":["#f9fffc","#00c56d","#073833","#8dfa25","#00785a"]},"pr22":{"key":"tramo-fiestamk8","precio":40,"paleta":["#ff6317","#141623","#fffff9","#ffc620"]},"pr23":{"key":"tramo-p205","precio":40,"paleta":["#fffdf0","#102568","#009dd9","#f41935","#fbc400","#0448ba"]},"pr24":{"key":"tramo-evo6","precio":40,"paleta":["#ee1624","#fffffa","#11204b","#bdcad3"]},"pr25":{"key":"tramo-celica","precio":40,"paleta":["#fffcf4","#eb1a2c","#101f48","#ff801b"]},"eq01":{"key":"equipo-aurumcuatro","precio":30,"paleta":["#fcf9e9","#ffc000","#20212a","#f13821"]},"eq02":{"key":"equipo-menorca","precio":30,"paleta":["#fbfaff","#1340b4","#f62930","#ffd32c"]},"eq03":{"key":"equipo-lanza073","precio":30,"paleta":["#fffdf6","#0d2456","#22aeed","#e91f31"]},"eq04":{"key":"equipo-citrinaxenia","precio":30,"paleta":["#ed2029","#fff4de","#15171f","#ffca00"]},"eq05":{"key":"equipo-lanzadelfa","precio":30,"paleta":["#fdfbf4","#05205c","#30aff2","#ec2026"]},"eq06":{"key":"equipo-leonne250","precio":30,"paleta":["#c5cbd0","#e3202b","#202333","#fffdf9"]},"eq07":{"key":"equipo-citrinak4","precio":30,"paleta":["#ed1829","#101a4c","#ffcb11","#fff6dd"]},"eq08":{"key":"equipo-leonne360","precio":30,"paleta":["#ffffff","#062280","#159fee","#f32128","#ffc400"]},"eq09":{"key":"equipo-sevicadiz","precio":30,"paleta":["#ffda0b","#12379b","#ef3019","#149efa"]},"eq10":{"key":"equipo-calakit","precio":30,"paleta":["#ffdc09","#fffff8","#f13720","#133193"]},"eq11":{"key":"equipo-fiestarx","precio":30,"paleta":["#171924","#02e3cd","#fbfaff","#ff2282"]},"eq12":{"key":"equipo-escort","precio":30,"paleta":["#f9fcff","#0d2471","#1663dc","#ffd411"]},"eq13":{"key":"equipo-saxo","precio":30,"paleta":["#ef1928","#ffc310","#0c349b","#fffff6"]},"eq14":{"key":"equipo-impreza","precio":30,"paleta":["#123bca","#f2f926","#101c71","#ffffff"]},"eq15":{"key":"equipo-corolla","precio":30,"paleta":["#fffefb","#00995b","#e62129","#121e2c"]},"eq16":{"key":"equipo-r5turbo","precio":30,"paleta":["#ffd709","#181823","#fffffb","#eb3329"]},"eq17":{"key":"equipo-neun11","precio":30,"paleta":["#fcf9eb","#46bcf8","#0a2355","#ec2e23"]},"eq18":{"key":"equipo-kadett","precio":30,"paleta":["#fffdf4","#ffbd04","#16181d","#808992"]},"eq19":{"key":"equipo-punto","precio":30,"paleta":["#162583","#ffe31a","#0da8ff","#fffff8"]},"eq20":{"key":"equipo-gryaris","precio":30,"paleta":["#fffcfa","#ed1322","#11121c","#969dab"]},"eq21":{"key":"equipo-fabia","precio":30,"paleta":["#f9fffa","#8eed12","#17212c","#008455"]},"eq22":{"key":"equipo-fiestamk8","precio":30,"paleta":["#1051c8","#00cdff","#101449","#fffeff"]},"eq23":{"key":"equipo-p205","precio":30,"paleta":["#fffdf1","#192868","#20b4f7","#f12038"]},"eq24":{"key":"equipo-evo6","precio":30,"paleta":["#ed1425","#f9ffff","#171820","#b5bfc6"]},"eq25":{"key":"equipo-celica","precio":30,"paleta":["#fffef6","#00a55f","#e11c32","#00473c"]}},"neumaticos":["serie","clasico","tricolor","oro","rojo","cian","cuadros"],"precioNormal":20,"precioDiseno":60,"precioFlanco":15};
 const PRTS = { saldo: 0, comprados: [], hoy: 0, tope: 80, retenido: 0, colab: 0, uid: '' };
 /* pr-club-inicio */
 function vinClubPR(d) { return d.mes > '2000' && d.mes < '2027-01'; }
@@ -14398,8 +14429,8 @@ const loader = new THREE.GLTFLoader();
   const flotaIdsPR = new Set(["calakit","citrinak4","leonne360"]);
   let flotaPR = null; const flotaDatosPR = () => flotaPR ??= fetch('POLVO_GARAJE/flota-pr.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const loadFrom = (dir, id) => GARAJE_ON && flotaIdsPR.has(id) ? flotaDatosPR().then(fl => cargarCarroceriaPR(loader, fl[id])) : Promise.all([
-    fetch(`${dir}/${id}.json${id === 'citrinaxenia' ? '?c=2' : ''}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    cargaPR.glb(`${dir}/${id}.glb${id === 'citrinaxenia' ? '?c=2' : ''}`)
+    fetch(`${dir}/${id}.json${id === 'citrinaxenia' ? '?c=2' : id === 'leonne250' ? '?c=206r3' : ''}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    cargaPR.glb(`${dir}/${id}.glb${id === 'citrinaxenia' ? '?c=2' : id === 'leonne250' ? '?c=206r3' : ''}`)
   ]);
   // primero tu coche y el de serie; el resto después, de dos en dos, para que el juego esté listo cuanto antes
   let mine = 'menorca'; try { const c = JSON.parse(localStorage.getItem(nsk('prx_car')) || 'null'); if (c && c.model) mine = c.model; } catch (_) { }
@@ -14450,6 +14481,7 @@ const nativoPR=id=>GARAJE_ON && Object.hasOwn(fichasClubPR,id) ? cargarNuevaPR(i
       MODEL_CACHE[id] = { meta, parts: splitLights(id === 'leonne360' && meta.variante !== 'Maxi' ? fixLeonneLights(parts) : parts, meta) };
       if (GARAJE_IDS.has(id) && id!=='calakit' && !meta.clubPR) garajeAltura(id);   // el paso de rueda tapa un cacho del neumático, sin atravesarlo
       modelListeners.forEach(f => f(id));
+      if (id === 'leonne250') cargaPR.accesorio('modelos_garaje_ruedas/leonne250_rally5_tramo.glb', gl => { meta.rally5 = gl.scene; modelListeners.forEach(f => f(id)); }, undefined, () => { });
       if (GARAJE_IDS.has(id) && id!=='calakit') cargaPR.accesorio('modelos_garaje_ruedas/' + id + '.glb', gl => {
         const R = ruedasDe(gl); if (!R) return; const D = R.D, T = R.T; meta.ejeY = (D.c.y + T.c.y) / 2;   // altura del buje en el modelo 3D
         meta.ruedaD = D.g; meta.ruedaT = T.g; meta.ruedaCara = caraX(D.g); meta.via = (Math.abs(D.c.x) + Math.abs(T.c.x)) / 2; if (!meta.clubPR) garajeAltura(id);   // vía de las ruedas diseñadas
@@ -16224,7 +16256,7 @@ const pinturaDisenoPR = GARAJE_ON && PRT_ON ? (function pintarLlantaPR(rueda,car
     o.geometry=copia.geometry;o.material=copia.material;
   }
 }) : null;
-const MEDIDA_RUEDA_PR = {"pleyas":[[0.8485,0.332],[0.8435,0.332]],"aurumcuatro":[[0.911,0.34],[0.911,0.34]],"menorca":[[0.761,0.287],[0.794,0.287]],"lanza073":[[0.88,0.2914],[0.88,0.2914]],"citrinaxenia":[[0.9095,0.343],[0.9145,0.343]],"lanzadelfa":[[0.8378,0.31],[0.8378,0.31]],"leonne250":[[0.9165,0.2875],[0.9025,0.2875]],"citrinak4":[[0.9148,0.328],[0.9148,0.328]],"leonne360":[[0.9325,0.32],[0.9245,0.32]],"sevicadiz":[[0.8975,0.324],[0.8975,0.324]],"calakit":[[0.8742,0.2914],[0.8862,0.2914]],"tormenta":[[0.967,0.325],[0.999,0.325]],"cierzo":[[0.892,0.313],[0.8905,0.313]],"chispa":[[0.882,0.307],[0.8509,0.307]],"bruma":[[0.902,0.319],[0.898,0.319]],"turbina":[[0.8338,0.299],[0.8732,0.299]],"medano":[[0.9257,0.334],[0.9474,0.334]],"kadett":[[0.8152,0.3188],[0.8122,0.3188]],"avispa":[[0.8965,0.303],[0.8964,0.303]],"grillo":[[0.8986,0.3226],[0.9006,0.3226]],"gamo":[[0.9192,0.329],[0.9182,0.329]],"fiestamk8":[[0.9086,0.3287],[0.9086,0.3287]],"tabano":[[0.868,0.3154],[0.874,0.3154]],"rayo":[[0.8803,0.322],[0.8793,0.322]],"ventisca":[[0.8813,0.33],[0.8813,0.33]]};
+const MEDIDA_RUEDA_PR = {"pleyas":[[0.8485,0.332],[0.8435,0.332]],"aurumcuatro":[[0.911,0.34],[0.911,0.34]],"menorca":[[0.761,0.287],[0.794,0.287]],"lanza073":[[0.88,0.2914],[0.88,0.2914]],"citrinaxenia":[[0.9095,0.343],[0.9145,0.343]],"lanzadelfa":[[0.8378,0.31],[0.8378,0.31]],"leonne250":[[0.9165,0.315],[0.9025,0.315]],"citrinak4":[[0.9148,0.328],[0.9148,0.328]],"leonne360":[[0.9325,0.32],[0.9245,0.32]],"sevicadiz":[[0.8975,0.324],[0.8975,0.324]],"calakit":[[0.8742,0.2914],[0.8862,0.2914]],"tormenta":[[0.967,0.325],[0.999,0.325]],"cierzo":[[0.892,0.313],[0.8905,0.313]],"chispa":[[0.882,0.307],[0.8509,0.307]],"bruma":[[0.902,0.319],[0.898,0.319]],"turbina":[[0.8338,0.299],[0.8732,0.299]],"medano":[[0.9257,0.334],[0.9474,0.334]],"kadett":[[0.8152,0.3188],[0.8122,0.3188]],"avispa":[[0.8965,0.303],[0.8964,0.303]],"grillo":[[0.8986,0.3226],[0.9006,0.3226]],"gamo":[[0.9192,0.329],[0.9182,0.329]],"fiestamk8":[[0.9086,0.3287],[0.9086,0.3287]],"tabano":[[0.868,0.3154],[0.874,0.3154]],"rayo":[[0.8803,0.322],[0.8793,0.322]],"ventisca":[[0.8813,0.33],[0.8813,0.33]]};
 const REF_RUEDA_PR = new Map();
 function cajaRuedaPR(w) {   // lo que de verdad se ve girando en esa rueda
   const t = new THREE.Box3(), b = new THREE.Box3();
@@ -16256,6 +16288,27 @@ function ajustaRuedasPR(meta, wheels, cfg) {
     const ancho = s.ancho * R / s.R, sx = ancho / (k.x1 - k.x0), sr = R / k.R;
     const x = lado * (cara - ancho / 2 - viaDe(meta, a[3])) - sx * (k.x0 + k.x1) / 2;
     for (const o of [w.spin, w.still]) { o.scale.x *= sx; o.scale.y *= sr; o.scale.z *= sr; o.position.x = x; o.position.y = R - RADIUS; }
+  });
+}
+// la llanta de cinco radios: goma, llanta y disco giran; la pinza se queda quieta
+function ponRally5PR(cfg, meta, wheels) {
+  const nodo = meta.rally5.getObjectByName('Wheel_delantera_izquierda'); if (!nodo) return;
+  const color = cfg.rims && cfg.rims !== 'orig' ? linCol(cfg.rims) : null, lacas = new Map();
+  wheels.forEach((w, i) => {
+    const lado = Math.sign(WHEEL_LOCAL[i][0]), rueda = nodo.clone(true); rueda.position.set(0, 0, 0);
+    const pinzas = [];
+    rueda.traverse(o => {
+      if (!o.isMesh) return; o.castShadow = true; const n = (o.material && o.material.name) || '';
+      if (n === 'PR_Pastilla') pinzas.push(o);
+      if (n === 'PR_Laca' && color) { let m = lacas.get(o.material); if (!m) { m = o.material.clone(); m.color.copy(color); lacas.set(o.material, m); } o.material = m; }
+    });
+    const pon = (grupo, cosa) => { const c = new THREE.Group(); c.scale.set(lado * RADIUS / 0.315, RADIUS / 0.315, RADIUS / 0.315); c.add(cosa); grupo.add(c); };
+    w.spin.children.forEach(ch => ch.visible = false); w.still.children.forEach(ch => ch.visible = false);
+    rueda.updateMatrixWorld(true);
+    const quieta = new THREE.Group();
+    for (const p of pinzas) { const q = p.clone(); q.matrix.copy(p.matrixWorld); q.matrix.decompose(q.position, q.quaternion, q.scale); quieta.add(q); p.visible = false; }
+    if (GARAJE_ON && cfg.flanco) { rueda.traverse(o => { if (o.isMesh && o.material && o.material.name === 'PR_Rotulo') o.visible = false; }); rotularGomaPR(rueda, 1, lado, cfg.flanco, false, cfg); }
+    pon(w.spin, rueda); pon(w.still, quieta);
   });
 }
 function buildModelCar(cfg, model, g, body, add) {
@@ -16384,6 +16437,7 @@ function buildModelCar(cfg, model, g, body, add) {
     if(GARAJE_ON&&cfg.flanco)rotularGomaPR(cpy,cara,fuera,cfg.flanco,false,cfg);
     w.spin.add(cpy);
   });
+  if (cfg.rimStyle === 'rally5' && model.meta.rally5 && !cfg.prMedida && !elegidaPR) ponRally5PR(cfg, model.meta, wheels);
   try { ajustaRuedasPR(model.meta, wheels, cfg); } catch (e) { console.warn(e); }
   return { group: g, wheels, brakeMat: tail, bodyMat: body, paintMats, flame, meta: model.meta };
 }
@@ -17780,7 +17834,7 @@ function wheelFace(style) {
 function buildWheels(cfg, g) {
   const S = wheelShared();
   const orig = ORIG_RIM[cfg.model] || ['spoke', '#d8d8d8'];
-  if (cfg.rimStyle === 'orig' || !cfg.rimStyle) cfg = Object.assign({}, cfg, { rimStyle: orig[0] });
+  if (cfg.rimStyle === 'orig' || !cfg.rimStyle || cfg.rimStyle === 'rally5') cfg = Object.assign({}, cfg, { rimStyle: orig[0] });
   if((cfg.rims==='orig'||!cfg.rims)&&piezaClubPR(cfg.rimStyle))cfg={...cfg,rims:piezaClubPR(cfg.rimStyle).metal};
   if (cfg.rims === 'orig' || !cfg.rims) cfg = Object.assign({}, cfg, { rims: GARAJE_ON ? (acabadosSeriePR[cfg.model]?.rims || orig[1]) : orig[1] });
   const wheels = [];
@@ -19474,7 +19528,7 @@ if (!PREMIOS_ON) setTimeout(() => { const ocultas = [CORONA_ON ? '' : '#gRim [da
 const normalesTallerPR=(function llantasNormalesPR(){
   const local=false;
   const normales=new Set(piezasSalaPR.llantas.filter(l=>l.id!=='serie'&&!l.donante&&!l.exclusiva).map(l=>l.id));
-  const siempre=new Set(["spoke","six","star5","twin5","speed8","ten","multi","mesh","fan","dish","mini8","blade","aero","rally12","rally16"]);
+  const siempre=new Set(["spoke","six","star5","twin5","speed8","ten","multi","mesh","fan","dish","mini8","blade","aero","rally12","rally16","rally5"]);
   const comprada=id=>!PRT_ON||!normales.has(id)||siempre.has(id)||!!(local?local.datos().normales?.includes(id):dealOwnedList().includes('llanta_'+id));
   const esperando=()=>!!(!local&&PRT_ON&&ACC.tok&&PRTS.uid!==ACC.uid);
   const t=(es,en)=>LANG==='en'?en:es;
@@ -21831,7 +21885,7 @@ function organizarAjustesPR(){
   bloque(preferencias,'prGraficos',t('Calidad gráfica','Graphics quality'),simbolos.graficos,calidad,aviso);
   const detalles=$('detBtns');
   if(LANG==='en')['High','Medium','Low'].forEach((n,i)=>detalles.children[i].textContent=n);
-  bloque(preferencias,'prGraficos prDetalles',t('Nivel de detalles','Detail level'),simbolos.graficos,detalles,nodo('span','prFantasmaInfo noi18n',t('Hierba y público de la pista. Bájalo si va a tirones.','Trackside grass and crowd. Lower it if it stutters.')));
+  bloque(preferencias,'prGraficos prDetalles',t('Nivel de detalles','Detail level'),simbolos.graficos,detalles,nodo('span','prFantasmaInfo noi18n',t('Alto: hierba en 3D. Medio: césped sencillo con arbustos. Bajo: sin hierba ni público. Se nota al cargar la pista.','High: 3D grass. Medium: simple lawn with bushes. Low: no grass or crowd. Applies when a track loads.')));
   bloque(preferencias,'prIdioma',t('Idioma','Language'),simbolos.idioma,idioma);
   const ayuda=nodo('span','prFantasmaInfo noi18n',isTouch?t('Muestra al rival en los tramos.','Show your rival on stages.'):t('Pulsa <kbd>F</kbd> en carrera.','Press <kbd>F</kbd> during a race.'));
   bloque(preferencias,'prFantasma',t('Fantasma','Ghost'),simbolos.fantasma,ayuda,fantasma);
@@ -25893,7 +25947,7 @@ function retrovisorPR() {
     RETRO.t.texture.wrapS = THREE.RepeatWrapping; RETRO.t.texture.repeat.x = -1; RETRO.t.texture.offset.x = 1;
     RETRO.cam = new THREE.PerspectiveCamera(34, 384 / 112, 1.2, 150);
     RETRO.sc = new THREE.Scene(); RETRO.orto = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    RETRO.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: RETRO.t.texture, color: new THREE.Color(1.3, 1.3, 1.3), toneMapped: false, depthTest: false, depthWrite: false })));
+    RETRO.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: RETRO.t.texture, color: new THREE.Color(1.3, 1.3, 1.3), toneMapped: false, depthTest: false, depthWrite: false, onBeforeCompile: s => { s.fragmentShader = s.fragmentShader.replace('#include <tonemapping_fragment>', '#include <tonemapping_fragment>\n  gl_FragColor.rgb = pow(min(gl_FragColor.rgb, vec3(1.0)), vec3(0.68));'); } })));
   }
   const { an, al, izq, arriba } = retroSitioPR(retroCfgPR());
   retroApartaPR({ an, al, izq, arriba });
@@ -26679,7 +26733,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '25ac4a4ae3cd';
+const BUILD = '6b0ec098ee8f';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

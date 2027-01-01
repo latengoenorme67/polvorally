@@ -8133,6 +8133,7 @@ function parMiCallePR(ref, x, z) {   // solo unos metros por delante y por detra
   for (let k = -5; k <= 5; k++) { const i = ((p0 + k) % NS + NS) % NS; const d = (sx[i] - x) ** 2 + (sz[i] - z) ** 2; if (d < md) { md = d; mejor = i; } }
   return mejor >= 0 && md < (SWALL[mejor] + 5) ** 2 ? mejor : -1;
 }
+let BAR_PZ = null;   // piezas de barrera dibujadas
 function wallCheck(x, z, y, ref) {
   let par = parAt(x, z); if (par < 0) return null;
   if (ref >= 0 && TR && TR.edif && SWALL) { const mio = parMiCallePR(ref, x, z); if (mio >= 0) par = mio; }
@@ -8159,6 +8160,17 @@ function wallCheck(x, z, y, ref) {
       if (fuera <= 0) return null;
       if (fuera < pen) { pen = fuera; nx = -ex / e; nz = -ez / e; }
     }
+  }
+  if (TR && TR.edif && BAR_PZ && !(VIL && VIL[ii]) && !alcSinValla(TR, ii) && !NARROWS.some(c => Math.min(Math.abs(c - ii), NS - Math.abs(c - ii)) <= 24)) {   // solo choca donde hay una pieza dibujada
+    let hay = false, cubre = false;
+    for (const b of BAR_PZ) {
+      const dx2 = x - b[0], dz2 = z - b[1]; if (dx2 * dx2 + dz2 * dz2 > 36) continue;
+      hay = true;
+      const ux = Math.sin(b[2]), uz = Math.cos(b[2]), h = SP * 0.54 * (b[4] || 1), largo = Math.abs(dx2 * ux + dz2 * uz) - h;
+      const fuera = dx2 * stz[b[3]] * b[5] - dz2 * stx[b[3]] * b[5];   // positivo = por detras de la pieza
+      if (largo <= 0.15 && fuera >= -0.35 && fuera <= 3) { cubre = true; break; }
+    }
+    if (hay && !cubre) return null;
   }
   // sin valla dibujada no hay pared (nada de paredes invisibles); y por encima de la valla se pasa
   if (BAR_L && !(side > 0 ? BAR_L : BAR_R)[ii]) return null;
@@ -9496,6 +9508,7 @@ function alcTejadosYMonumentos(def, blds, free) {
       const cruz = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ map: srgbTex(new THREE.CanvasTexture(cr)), side: THREE.DoubleSide })); cruz.position.set(x, y + 27, z); cruz.rotation.y = 0.6; trackGroup.add(cruz); }
   }
 }
+function cespedNizcalPR(th) { return th.tufts ? Object.assign({}, th, { low: 0x4c9a2c, high: 0x72b436, tufts: null, cespedLiso: true }) : th; }
 function buildTrack(def) {   TR = def; TH = def.thOver ? Object.assign({}, THEMES[def.theme], def.thOver) : THEMES[def.theme]; if (def.night || (NOCHE_SALA && !THEMES[def.theme].night)) TH = nightTheme(TH); if (def.thOver && TH.nightMt) TH = Object.assign({}, TH, { skyTop: 0x0a1238, skyHor: 0x2a3668, sunInt: 0.75, hemi: [0x8496d8, 0x2c2834, 0.62], fog: [0x222c58, 220, 1200], clouds: -0.8, exposure: 1.0 }); HW = def.hw; WALL = HW + (def.wallGap != null ? def.wallGap : TH.urban ? 1.3 : 6.5);   // (wallGap: vallas más pegadas en algún circuito)   // en ciudad los muros van pegados al asfalto
   seed = 1337 + def.noff * 31;
   if (trackGroup) { disposeObj(trackGroup); scene.remove(trackGroup); }
@@ -9774,6 +9787,7 @@ function buildTrack(def) {   TR = def; TH = def.thOver ? Object.assign({}, THEME
     }
   }
 
+  TH = cespedNizcalPR(TH);
   // --- ambiente y reflejos del cielo ---
   scene.fog.color.setHex(TH.fog[0]).convertSRGBToLinear(); scene.fog.near = fogF(TH.fog[1]); scene.fog.far = fogF(TH.fog[2]);
   skyMat.uniforms.top.value.setHex(TH.skyTop); skyMat.uniforms.hor.value.setHex(TH.skyHor);
@@ -9826,7 +9840,7 @@ function buildTrack(def) {   TR = def; TH = def.thOver ? Object.assign({}, THEME
     { const N = geo.attributes.normal; for (let k = 0; k < N.count; k++) { const nx = N.getX(k) * 1.7, nz = N.getZ(k) * 1.7, ny = N.getY(k), l = Math.hypot(nx, ny, nz); N.setXYZ(k, nx / l, ny / l, nz / l); } }   // laderas un poco más marcadas: se lee mejor el relieve
     GROUND_TEX.repeat.set(WORLD / 14, WORLD / 14);
     const tMat = std(0xffffff, { vertexColors: true, map: GROUND_TEX, roughness: 1, envMapIntensity: 0.6 });
-    groundDetail(tMat, def.theme, TH);materialLigeroPR(tMat,false);
+    groundDetail(tMat, TH.cespedLiso ? 'city' : def.theme, TH.cespedLiso ? Object.assign({}, TH, { urban: true }) : TH);materialLigeroPR(tMat,false);
     // en trozos de 8 × 8: comparten los mismos vértices, pero cada trozo tiene su caja y la cámara descarta los que no ve
     const CHN = 8, cells = GN - 1, step = Math.ceil(cells / CHN / 2) * 2, P = geo.attributes.position;
     for (let cy = 0; cy < cells; cy += step) for (let cx = 0; cx < cells; cx += step) {
@@ -9973,6 +9987,7 @@ function buildTrack(def) {   TR = def; TH = def.thOver ? Object.assign({}, THEME
         for (let q = 1; q <= num; q++) { const u = pts[q - 1], v = pts[q + 1], i = (k + Math.floor((q - 1) * n / num)) % NS; items.push([pts[q][0], pts[q][1], Math.atan2(v[0] - u[0], v[1] - u[1]), i, 1.05, side]); (side > 0 ? BAR_L : BAR_R)[i] = 1; }
       }
     }
+    BAR_PZ = def.edif ? items : null;
     const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(B.w, B.h, SP * 1.08), std(0xffffff, { roughness: B.posts ? 0.35 : 0.9, metalness: B.posts ? 0.8 : 0 }), items.length);
     const m = new THREE.Matrix4(), qq = new Q(), c = new THREE.Color(), sc = new V3();
     const eul = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -16076,6 +16091,46 @@ function vinSuavePR(geo) {
   for (let i = 0; i < P.count; i++) { const d = Math.hypot(s[i * 3], s[i * 3 + 1], s[i * 3 + 2]) || 1; s[i * 3] /= d; s[i * 3 + 1] /= d; s[i * 3 + 2] /= d; }
   VIN_SUAVE_PR.set(geo, s); return s;
 }
+let VIN_NADA_PR = null;
+const VIN_CHAPA_GEO_PR = new WeakMap();
+function vinChapaPR(g, mallas, A, B, T, G) {
+  if (!VIN_NADA_PR) { VIN_NADA_PR = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat); VIN_NADA_PR.needsUpdate = true; }
+  const tex = Z => { if (!Z) return VIN_NADA_PR; Z.t.encoding = THREE.LinearEncoding; Z.t.premultiplyAlpha = true; Z.t.needsUpdate = true; return Z.t; };
+  const ta = tex(A), tb = tex(B), tt = tex(T), { min, max, Lb, Hb, Wb, cx0, ymid } = G;
+  const bm = mallas[0].material || {};
+  for (const o of mallas) {
+    let geo = VIN_CHAPA_GEO_PR.get(o.geometry);
+    if (!geo) {
+      const src = o.geometry; geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', src.attributes.position); if (src.index) geo.setIndex(src.index);
+      if (src.attributes.normal) { geo.setAttribute('normal', src.attributes.normal); geo.setAttribute('suave', new THREE.BufferAttribute(vinSuavePR(src), 3)); }
+      else { geo.setAttribute('normal', src.attributes.position.clone()); geo.computeVertexNormals(); geo.setAttribute('suave', geo.attributes.normal); }
+      VIN_CHAPA_GEO_PR.set(o.geometry, geo);
+    }
+    o.updateMatrix();
+    const u = { vinA: { value: ta }, vinB: { value: tb }, vinT: { value: tt }, vinM: { value: o.matrix.clone() }, vinMin: { value: min.clone() }, vinMax: { value: max.clone() }, vinDim: { value: new THREE.Vector3(Wb, Hb, Lb) }, vinEje: { value: new THREE.Vector2(cx0, ymid) } };
+    const mat = new THREE.MeshStandardMaterial({ transparent: true, alphaTest: 0.02, roughness: Math.min(0.5, bm.roughness !== undefined ? bm.roughness : 0.4), metalness: 0.02, envMap: bm.envMap || null, envMapIntensity: bm.envMapIntensity !== undefined ? bm.envMapIntensity : 1, side: THREE.DoubleSide, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
+    mat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, u);
+      sh.vertexShader = 'attribute vec3 suave; uniform mat4 vinM; varying vec3 vVinP; varying vec3 vVinN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vVinP = (vinM * vec4(position, 1.0)).xyz; vVinN = mat3(vinM) * suave;');
+      sh.fragmentShader = 'uniform sampler2D vinA; uniform sampler2D vinB; uniform sampler2D vinT; uniform vec3 vinMin; uniform vec3 vinMax; uniform vec3 vinDim; uniform vec2 vinEje; varying vec3 vVinP; varying vec3 vVinN;\n' + sh.fragmentShader.replace('#include <map_fragment>', `{
+        vec3 p = vVinP, nn = normalize(vVinN);
+        float v = (p.y - vinMin.y) / vinDim.y;
+        vec4 der = texture2D(vinA, vec2((vinMax.z - p.z) / vinDim.z, v));
+        vec4 izq = texture2D(vinB, vec2((p.z - vinMin.z) / vinDim.z, v));
+        vec4 lado = mix(izq, der, smoothstep(-0.012, 0.012, p.x - vinEje.x));
+        vec4 planta = texture2D(vinT, vec2((vinMax.x - p.x) / vinDim.x, (p.z - vinMin.z) / vinDim.z));
+        float arriba = smoothstep(0.50, 0.66, abs(nn.y)) * smoothstep(vinEje.y - 0.04, vinEje.y + 0.08, p.y);
+        vec4 s = mix(lado, planta, arriba);
+        diffuseColor = vec4(pow(s.rgb / max(s.a, 0.001), vec3(2.2)), s.a);
+      }`);
+    };
+    mat.customProgramCacheKey = () => 'vinChapaPR';
+    mat.addEventListener('dispose', () => { ta !== VIN_NADA_PR && ta.dispose(); tb !== VIN_NADA_PR && tb.dispose(); tt !== VIN_NADA_PR && tt.dispose(); });
+    const m = new THREE.Mesh(geo, mat); m.castShadow = false; m.receiveShadow = true; m.userData.vinilo = true;
+    m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); g.add(m);
+  }
+}
 function vinAplicar(g, mallas, cfg) {
   const capas = vinCapas(cfg), dib = cfg.vin === 'img' && cfg.model ? vinDibImgs(cfg.model, () => { if (playerCfg.vin === 'img' && playerCfg.model === cfg.model) { player.setLook(Object.assign({}, playerCfg)); if (state === 'garage') poseInGarage(); } }) : null;
   const pre = typeof cfg.vin === 'string' && cfg.vin.startsWith('p:') && VIN_PRE[cfg.vin.slice(2)] && VIN_PRE[cfg.vin.slice(2)].d ? VIN_PRE[cfg.vin.slice(2)] : null;
@@ -16103,6 +16158,7 @@ function vinAplicar(g, mallas, cfg) {
     for (let j = v0; j <= v1; j++) for (let i = u0; i <= u1; i++) if (Z.occ[j * Z.GW + i]) return true; return false;
   };
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  if (!cfg.miniaturaClubPR) { vinChapaPR(g, mallas, A, B, T, G); return; }
   for (const o of mallas) {
     const P = o.geometry.attributes.position, I = o.geometry.index, nt = I ? I.count / 3 : P.count / 3;
     for (let t = 0; t < nt; t++) {
@@ -18157,14 +18213,14 @@ const keys = {};
 addEventListener('keydown', e => {
   if (document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text') return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-  if ((e.ctrlKey || e.shiftKey) && ['race', 'countdown', 'finished'].includes(state)) e.preventDefault();   // Control = caballito: que no salten los atajos del navegador (guardar, marcador...)
+  if ((e.ctrlKey || e.shiftKey) && ['race', 'countdown', 'finished', 'replay'].includes(state)) e.preventDefault();   // Control = caballito: que no salten los atajos del navegador (guardar, marcador...)
   if (edadChatPR.puede() && (e.code === 'KeyT' || e.code === 'KeyY') && $('chatSide').classList.contains('enrace')) { e.preventDefault(); if (e.code === 'KeyT') chatEscribe(true); else chatAbrir(CHAT.cerrado); return; }
   if (!keys[e.code]) onPress(e.code);
   keys[e.code] = true;
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-addEventListener('beforeunload', e => { if (state === 'race' || state === 'countdown' || state === 'paused') { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (state === 'race' || state === 'countdown' || state === 'paused' || (state === 'replay' && RP.libre)) { e.preventDefault(); e.returnValue = ''; } });
 const touch = { left: false, right: false, gas: false, brake: false, hand: false, nup: false, ndn: false };
 const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 let TOUCH_ON = (() => { try { return localStorage.getItem('prx_touch') !== '0'; } catch (_) { return true; } })(), TOUCH_AUTO = true;
@@ -22108,6 +22164,12 @@ function inicioEscritorioPR(){
   verFijos.setAttribute('aria-label',txt('Clasificación de tramos permanentes','Permanent stage standings'));
   const titular=crear('div','pcFijos','<h2>'+txt('Tramos permanentes','Permanent stages')+'</h2>');
   titular.append(verFijos);
+  titular.style.position='relative';
+  const fondo=crear('button','pcFondo',svg('M3 5h18v14H3zM3 17l6-6 4 4 3-3 5 5')+'<span>'+txt('Fondo','Background')+'</span>');
+  fondo.type='button';
+  fondo.setAttribute('aria-label',txt('Cambiar el circuito del fondo','Change the background track'));
+  fondo.onclick=()=>listaFondoPR(fondo);
+  titular.append(fondo);
   fijos.prepend(titular);
   const amigos=crear('button','pcAmigos',personas+'<span>'+txt('Amigos','Friends')+'</span><b></b>');
   amigos.setAttribute('aria-controls','frOnline');
@@ -24034,6 +24096,24 @@ async function garajeCuentaPR() {
 }
 setInterval(() => { garajeCuentaPR(); }, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { GAR_PR.consultado = 0; if (ACC.tok) presBeat(); } });
+function listaFondoPR(boton) {
+  const vieja = document.getElementById('listaFondoPR'); if (vieja) { vieja.cerrar(); return; }
+  const l = document.createElement('div'); l.id = 'listaFondoPR'; l.setAttribute('role', 'menu');
+  const r = boton.getBoundingClientRect();
+  l.style.left = r.left + 'px'; l.style.bottom = (innerHeight - r.top + 8) + 'px';
+  const fuera = e => { if (!l.contains(e.target) && !boton.contains(e.target)) l.cerrar(); };
+  const tecla = e => { if (e.key === 'Escape') { e.stopPropagation(); l.cerrar(); boton.focus(); } };
+  l.cerrar = () => { l.remove(); document.removeEventListener('pointerdown', fuera, true); document.removeEventListener('keydown', tecla, true); };
+  const actual = pistaMenuPR();
+  DEFAULT_TRACKS.forEach((i, n) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = TRACKS[i].name; if (i === actual) b.className = 'sel';
+    b.onclick = () => { l.cerrar(); const o = document.getElementById('menuPistaBtns'); if (o && o.children[n]) o.children[n].click(); };
+    l.append(b);
+  });
+  document.body.append(l);
+  document.addEventListener('pointerdown', fuera, true); document.addEventListener('keydown', tecla, true);
+}
+{ const st = document.createElement('style'); st.textContent = '.pcFondo{position:absolute;left:0;bottom:calc(100% + 12px);display:flex;align-items:center;gap:8px;padding:6px 14px;font:inherit;font-weight:700;font-style:italic;font-size:15px;text-transform:uppercase;color:#f4f1e8;background:rgba(14,19,27,.82);border:1px solid rgba(255,255,255,.22);border-radius:3px;cursor:pointer}.pcFondo:hover,.pcFondo:focus-visible{border-color:#ffbf35;color:#ffbf35}.pcFondo svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#listaFondoPR{position:fixed;z-index:60;display:flex;flex-direction:column;gap:4px;padding:8px;min-width:230px;max-height:60vh;overflow:auto;background:#10151d;border:1px solid rgba(255,255,255,.2);border-radius:4px;box-shadow:0 12px 30px rgba(0,0,0,.5)}#listaFondoPR button{text-align:left;padding:8px 12px;font:700 15px/1.2 "Barlow Condensed",system-ui,sans-serif;text-transform:uppercase;color:#f4f1e8;background:transparent;border:0;border-radius:3px;cursor:pointer}#listaFondoPR button:hover,#listaFondoPR button:focus-visible{background:rgba(255,255,255,.1)}#listaFondoPR button.sel{background:#ffbf35;color:#15171b}'; document.head.appendChild(st); }
 function pistaMenuPR() {
   let n = ''; try { n = localStorage.getItem('prx_menupista') || ''; } catch (_) {}
   return DEFAULT_TRACKS.find(i => TRACKS[i].name === n) ?? DEFAULT_TRACKS[0];
@@ -24883,7 +24963,7 @@ function rpGrafTick() {
   const d = g.querySelector('.gdot'), m = g._map; if (d && m) { d.classList.remove('hidden'); d.style.left = ((m.ox + (RP.mesh.position.x - m.x0) * m.sc) / m.CW * 100).toFixed(2) + '%'; d.style.top = ((m.oz + (RP.mesh.position.z - m.z0) * m.sc) / m.CH * 100).toFixed(2) + '%'; }
 }
 $('rpGrafBtn').onclick = () => rpGrafShow($('rpGrafBox').classList.contains('hidden'));
-function replayClean() {
+function replayClean() { RP.libre = null; libreAvisoPR(false); $('rpCam').textContent = 'CÁMARA: ' + RP_CAMS[RP.camMode || 0];
   rpGrafShow(false);
   if (RP.mesh) { scene.remove(RP.mesh); disposeObj(RP.mesh); RP.mesh = null; }
   rpCmpClear(); $('rpCmpList').classList.add('hidden');
@@ -24988,6 +25068,7 @@ function tvSitioPR(pi, P) {
   for (const alto of [3.2, 4.4]) for (const delante of [22, 16, 28, 12, 34, 8]) for (const lado of [1, -1, 0]) {
     const j = Math.round(pi + delante + NS) % NS, off = lado * Math.max(0, tvMediaPR(j) - 0.7);
     en(j, off, alto);
+    if (Math.hypot(pos.x - P.x, pos.z - P.z) < 12) continue;
     if (!tvVePR(pos, P.x, y, P.z)) continue;
     const k = Math.round(pi + delante * 0.6) % NS;   // tambien tiene que verlo cuando se acerque
     if (tvVePR(pos, sx[k], sh[k] + 0.8, sz[k])) return { i: j, p: pos.clone() };
@@ -24995,7 +25076,52 @@ function tvSitioPR(pi, P) {
   }
   if (medio) return medio;
   const j = Math.round(pi - 3 + NS) % NS;   // sin hueco (horquilla muy cerrada): por detras y alta, sobre la carretera
-  return { i: Math.round(pi + NS) % NS, p: en(j, 0, 6).clone() };
+  return { i: Math.round(pi + NS) % NS, p: en(j, 0, 6).clone(), alta: true };
+}
+function libreEntraPR() {   // parte de donde estaba la camara, mirando a lo mismo
+  if (RP.libre) return;
+  camera.updateMatrixWorld();
+  const d = camera.getWorldDirection(new THREE.Vector3());
+  RP.libre = { p: camera.position.clone(), giro: Math.atan2(d.x, d.z), alza: Math.asin(clamp(d.y, -1, 1)) };
+  $('rpCam').textContent = LANG === 'en' ? 'CAMERA: FREE' : 'CÁMARA: LIBRE';
+}
+function libreCamPR() {
+  const L = RP.libre, c = Math.cos(L.alza);
+  camera.position.copy(L.p);
+  camera.lookAt(L.p.x + Math.sin(L.giro) * c, L.p.y + Math.sin(L.alza), L.p.z + Math.cos(L.giro) * c);
+  if (camera.fov !== 62) { camera.fov = 62; camera.updateProjectionMatrix(); }
+}
+function libreMuevePR(dt) {
+  const al = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), lado = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+  const sube = (keys.ShiftLeft || keys.ShiftRight || keys.KeyE ? 1 : 0) - (keys.ControlLeft || keys.ControlRight || keys.KeyQ ? 1 : 0);
+  if (!RP.libre && RP.pause && (al || lado || sube)) libreEntraPR();
+  libreAvisoPR(RP.pause && !isTouch);
+  const L = RP.libre; if (!L) return;
+  const v = 18 * Math.min(dt || 0, 0.1), sg = Math.sin(L.giro), cg = Math.cos(L.giro);
+  L.p.x += (sg * al - cg * lado) * v; L.p.z += (cg * al + sg * lado) * v;
+  L.p.y = Math.max(L.p.y + sube * v * 0.7, groundH(L.p.x, L.p.z) + 0.4);
+}
+let libreCartelPR = null;
+function libreAvisoPR(ver) {
+  if (!libreCartelPR) {
+    if (!ver) return;
+    libreCartelPR = document.createElement('div');
+    libreCartelPR.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:40;pointer-events:none;padding:6px 14px;background:rgba(10,16,26,.72);color:#fff;font:600 13px system-ui,sans-serif;border-radius:4px;white-space:nowrap';
+    libreCartelPR.textContent = LANG === 'en' ? 'Free camera: W A S D move · Shift up · Ctrl down · drag to look' : 'Cámara libre: W A S D para moverte · Shift sube · Ctrl baja · arrastra para mirar';
+    document.body.appendChild(libreCartelPR);
+  }
+  libreCartelPR.style.display = ver ? '' : 'none';
+}
+{ let arr = null;
+  addEventListener('pointerdown', e => { if (RP.on && e.pointerType === 'mouse' && e.button === 0 && e.target === renderer.domElement) arr = { x: e.clientX, y: e.clientY }; });
+  addEventListener('pointerup', () => { arr = null; });
+  addEventListener('pointermove', e => {
+    if (!arr || !RP.on || !(e.buttons & 1)) return;
+    const dx = e.clientX - arr.x, dy = e.clientY - arr.y;
+    if (!RP.libre) { if (!RP.pause || Math.hypot(dx, dy) < 5) return; libreEntraPR(); }
+    arr = { x: e.clientX, y: e.clientY };
+    RP.libre.giro -= dx * 0.005; RP.libre.alza = clamp(RP.libre.alza - dy * 0.004, -1.45, 1.45);
+  });
 }
 function replayPose(snap, dt) {
   dt = dt || 0;
@@ -25014,11 +25140,13 @@ function replayPose(snap, dt) {
   if(apoyoPR)apoyoPR.colocar(RP.mesh,RP.wheels,null);
   const P = RP.mesh.position, lowY = innerHeight < 520 ? 0.1 : 0.9;   // en el móvil el coche queda más arriba, por encima del panel
   const want = new THREE.Vector3();
-  if (RP.camMode === 1) {   // televisión: cámaras fijas al borde de la carretera que van cambiando cuando pasa el coche
+  if (RP.libre) libreCamPR();
+  else if (RP.camMode === 1) {   // televisión: cámaras fijas al borde de la carretera que van cambiando cuando pasa el coche
     const pi = parAt(P.x, P.z);
     RP.tvChk = (RP.tvChk || 0) + 1;
     const paso = pi >= 0 && RP.tv ? (pi - RP.tv.i + NS) % NS : 0;
-    const perdido = RP.tv && RP.tvChk % 4 === 0 && !tvVePR(RP.tv.p, P.x, P.y + 0.8, P.z);   // si algo se mete en medio, se cambia de camara ya
+    const perdido = RP.tv && RP.tvChk % 4 === 0 && (!tvVePR(RP.tv.p, P.x, P.y + 0.8, P.z)   // si algo se mete en medio, se cambia de camara ya
+      || (!RP.tv.alta && Math.hypot(RP.tv.p.x - P.x, RP.tv.p.z - P.z) < 8));   // o si el coche se le echa encima
     if (pi >= 0 && (!RP.tv || snap || perdido || (paso > 14 && paso < NS / 2))) RP.tv = tvSitioPR(pi, P);
     if (RP.tv) want.copy(RP.tv.p); else want.set(P.x, P.y + 3, P.z);
     RP.cam.copy(want); camera.position.copy(RP.cam); camera.lookAt(P.x, P.y + 0.6, P.z);
@@ -25049,14 +25177,14 @@ function replayPose(snap, dt) {
   if (REC.on) $('rpRecPct').textContent = Math.min(100, Math.round(RP.t / dur * 100)) + '%';
   if (RP.t >= dur && !RP.pause) { RP.pause = true; $('rpPlay').textContent = 'VER OTRA VEZ'; if (REC.on) setTimeout(() => recStop(true), 900); }
 }
-function replayTick(dt) { if (!RP.pause) RP.t += dt * RP.rate; replayPose(false, dt); rpGrafTick(); music.update(); if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume(); }
+function replayTick(dt) { libreMuevePR(dt); if (!RP.pause) RP.t += dt * RP.rate; replayPose(false, dt); rpGrafTick(); music.update(); if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume(); }
 $('rpPlay').onclick = () => { if (!RP.on) return; const dur = (RP.d.n - 1) / RP.d.hz; if (RP.pause && RP.t >= dur) RP.t = 0; RP.pause = !RP.pause; $('rpPlay').textContent = RP.pause ? 'SEGUIR' : 'PAUSA'; };
 $('rpRe').onclick = () => { if (!RP.on) return; RP.t = 0; RP.pause = false; $('rpPlay').textContent = 'PAUSA'; replayPose(true); };
 $('rpRate').onclick = () => { RP.rate = RP.rate === 1 ? 0.5 : RP.rate === 0.5 ? 0.25 : RP.rate === 0.25 ? 2 : 1; $('rpRate').textContent = 'VELOCIDAD x' + RP.rate; };
 $('rpExit').onclick = replayExit;
 $('rpSave').onclick = recStart;
 $('rpRecPill').onclick = () => recStop(false);
-$('rpCam').onclick = () => { if (!RP.on) return; RP.camMode = ((RP.camMode || 0) + 1) % RP_CAMS.length; RP.tv = null; $('rpCam').textContent = 'CÁMARA: ' + RP_CAMS[RP.camMode]; replayPose(true); };
+$('rpCam').onclick = () => { if (!RP.on) return; if (RP.libre) { RP.libre = null; RP.tv = null; $('rpCam').textContent = 'CÁMARA: ' + RP_CAMS[RP.camMode || 0]; replayPose(true); return; } RP.camMode = ((RP.camMode || 0) + 1) % RP_CAMS.length; RP.tv = null; $('rpCam').textContent = 'CÁMARA: ' + RP_CAMS[RP.camMode]; replayPose(true); };
 $('rpBar').onclick = e => { if (!RP.on) return; const b = $('rpBar').getBoundingClientRect(); RP.t = clamp((e.clientX - b.left) / b.width, 0, 1) * (RP.d.n - 1) / RP.d.hz; replayPose(true); };
 // ---- comparar la repetición con el fantasma de otro piloto (o con tu récord) ----
 /* pr-repeticion-movil */
@@ -26550,7 +26678,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '41db51853654';
+const BUILD = 'cd96775a100a';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)

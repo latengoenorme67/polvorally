@@ -26929,7 +26929,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '574c085140cc';
+const BUILD = 'eaf903204e57';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)
@@ -30684,6 +30684,17 @@ function vozPonPR(on) {
   vozPintaPR();
 }
 function vozOirPR(si) { VOZ_PR.oir = si; lsSet('prx_voz_oir', si ? '1' : '0'); if (!si) { VOZ_PR.gente.clear(); for (const f of VOZ_PR.sonando) { try { f.stop(); } catch (_) { } } VOZ_PR.sonando.clear(); } vozPintaPR(); }
+function vozColocaPR(caja) {   // siempre por encima del chat, mida lo que mida la pantalla
+  const chat = document.getElementById('chatSide'), alto = caja.offsetHeight; let top = Math.round(innerHeight * 0.44), der = '';
+  if (chat && !chat.classList.contains('hidden')) {
+    const r = chat.getBoundingClientRect();
+    if (r.height > 0 && r.right > innerWidth - 90) {
+      if (r.bottom < innerHeight * 0.5) top = Math.round(r.bottom + 10);   /* chat arriba (móvil): debajo */
+      else { top = Math.min(top, Math.round(r.top - alto - 18)); if (top < 64) { top = 64; der = Math.round(innerWidth - r.left + 10) + 'px'; } }   /* chat abajo: encima; si no cabe, a su izquierda */
+    }
+  }
+  top = Math.max(64, top) + 'px'; if (caja.style.top !== top) caja.style.top = top; if (caja.style.right !== der) caja.style.right = der;
+}
 function vozPintaPR() {
   const caja = document.getElementById('vozPR'); if (!caja) return;
   const en = LANG === 'en', ahora = Date.now(), aj = document.getElementById('vozAjustePR');
@@ -30696,15 +30707,17 @@ function vozPintaPR() {
   si.classList.toggle('on', VOZ_PR.on); si.title = VOZ_PR.on ? (en ? 'Turn voice off' : 'Apagar la voz') : (en ? 'Turn voice on' : 'Activar la voz'); si.setAttribute('aria-pressed', VOZ_PR.on);
   hab.hidden = !VOZ_PR.on; hab.classList.toggle('on', vozHablandoPR());
   const tecla = teclaDePR('KeyB').replace(/^Key|^Digit/, '');
-  hab.textContent = isTouch ? (en ? 'HOLD TO TALK' : 'MANTÉN PARA HABLAR') : (en ? 'TALK · ' : 'HABLAR · ') + tecla;
+  const movil = isTouch || matchMedia('(pointer: coarse)').matches;   /* en móvil no hay tecla: sin la B */
+  hab.textContent = movil ? (en ? 'PRESS TO TALK' : 'PULSA PARA HABLAR') : (en ? 'TALK · ' : 'HABLAR · ') + tecla;
   nota.textContent = ahora < VOZ_PR.hasta ? VOZ_PR.aviso : '';
   const hablan = [...VOZ_PR.gente].filter(([id, g]) => ahora - g.ultima < 700 || silenciadoPR(id));
   const html = hablan.map(([id]) => { const p = (NET.players || []).find(x => x.id === id); if (!p) return ''; const mudo = silenciadoPR(id); return '<button type="button" data-v="' + escH(id) + '" class="' + (mudo ? 'mudo' : '') + '" title="' + (mudo ? (en ? 'Unmute' : 'Volver a oír') : (en ? 'Mute' : 'Silenciar')) + '">' + escH(p.name) + (mudo ? (en ? ' (muted)' : ' (silenciado)') : '') + '</button>'; }).join('');
   if (lista.dataset.h !== html) { lista.dataset.h = html; lista.innerHTML = html; }
+  vozColocaPR(caja);
 }
 (() => {
   const estilo = document.createElement('style');
-  estilo.textContent = '#vozPR{position:fixed;right:max(10px,env(safe-area-inset-right));top:56%;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none}#vozPR[hidden],#vozPR [hidden]{display:none}#vozPR.pausa{right:auto;left:max(10px,env(safe-area-inset-left));align-items:flex-start}#vozPR button{border:1px solid #cfdeff45;border-radius:6px;background:#101720d9;color:#fffaf0;font:700 15px "Barlow Condensed",sans-serif;cursor:pointer;touch-action:none}#vozPR .si{width:42px;height:42px;display:flex;align-items:center;justify-content:center;opacity:.75}#vozPR .si .raya{display:block}#vozPR .si.on{opacity:1;color:#ffc23c;border-color:#ffc23c}#vozPR .si.on .raya{display:none}#vozPR .oir{width:42px;height:42px;display:flex;align-items:center;justify-content:center}#vozPR .oir .raya{display:none}#vozPR .oir.no{color:#ff6b5e;border-color:#ff6b5e}#vozPR .oir.no .raya{display:block}#vozPR .oir.no .ondas{display:none}#vozPR .hab{padding:11px 12px}#vozPR .hab.on{background:#3ddc6a;border-color:#3ddc6a;color:#0d1a10}#vozPR .quien{display:flex;flex-direction:column;align-items:flex-end;gap:4px}#vozPR .quien button{padding:4px 9px;border-color:#3ddc6a}#vozPR .quien button.mudo{border-color:#ff6b5e;opacity:.7}#vozPR .nota{max-width:220px;text-align:right;font-size:14px;color:#ffc23c;text-shadow:0 1px 3px #000}';
+  estilo.textContent = '#vozPR{position:fixed;right:max(10px,env(safe-area-inset-right));top:44%;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none}#vozPR[hidden],#vozPR [hidden]{display:none}#vozPR.pausa{right:auto;left:max(10px,env(safe-area-inset-left));align-items:flex-start}#vozPR button{border:1px solid #cfdeff45;border-radius:6px;background:#101720d9;color:#fffaf0;font:700 15px "Barlow Condensed",sans-serif;cursor:pointer;touch-action:none}#vozPR .si{width:42px;height:42px;display:flex;align-items:center;justify-content:center;opacity:.75}#vozPR .si .raya{display:block}#vozPR .si.on{opacity:1;color:#ffc23c;border-color:#ffc23c}#vozPR .si.on .raya{display:none}#vozPR .oir{width:42px;height:42px;display:flex;align-items:center;justify-content:center}#vozPR .oir .raya{display:none}#vozPR .oir.no{color:#ff6b5e;border-color:#ff6b5e}#vozPR .oir.no .raya{display:block}#vozPR .oir.no .ondas{display:none}#vozPR .hab{padding:11px 12px}#vozPR .hab.on{background:#3ddc6a;border-color:#3ddc6a;color:#0d1a10}#vozPR .quien{display:flex;flex-direction:column;align-items:flex-end;gap:4px}#vozPR .quien button{padding:4px 9px;border-color:#3ddc6a}#vozPR .quien button.mudo{border-color:#ff6b5e;opacity:.7}#vozPR .nota{max-width:220px;text-align:right;font-size:14px;color:#ffc23c;text-shadow:0 1px 3px #000}';
   document.head.append(estilo);
   const caja = document.createElement('div'); caja.id = 'vozPR'; caja.className = 'noi18n'; caja.hidden = true;
   caja.innerHTML = '<button type="button" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/><path class="raya" d="M4 4l16 16"/></svg></button><button type="button" class="oir" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="ondas" d="M17 9a4 4 0 0 1 0 6"/><path class="raya" d="M4 4l16 16"/></svg></button><button type="button" class="hab" hidden></button><div class="quien"></div><div class="nota"></div>';

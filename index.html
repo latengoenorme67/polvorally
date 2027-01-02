@@ -18543,6 +18543,7 @@ const audio = {
   init() {
     if (this.ctx) return;
     try {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) { }
       const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       const master = this.master = ctx.createGain(); master.gain.value = this.level(); master.connect(ctx.destination);
       const mot = this.mot = ctx.createGain(); mot.gain.value = this.motorVol; mot.connect(master);   // el motor va por su canal: se gradúa aparte en Ajustes
@@ -26937,7 +26938,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = 'ecba4ca2482e';
+const BUILD = '07392b171b32';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)
@@ -30647,7 +30648,7 @@ function vozDistanciaPR(id) {   // volumen y lado según lo lejos que vaya su co
   if (!enPista) return { vol: 1, lado: 0 };
   const c = NET.proxies.get(id); if (!c) return { vol: 0, lado: 0 };
   const d = c.pos.distanceTo(player.pos), v = c.pos.clone().applyMatrix4(camera.matrixWorldInverse);
-  return { vol: d < 30 ? 1 : Math.max(0.12, 1 - (d - 30) / 170), lado: Math.max(-0.8, Math.min(0.8, v.x / 20)) };
+  return { vol: d < 10 ? 1 : Math.max(0.06, 1 - (d - 10) / 90), lado: Math.max(-0.8, Math.min(0.8, v.x / 20)) };
 }
 function vozRecibePR(m) {
   if (!edadChatPR.puede() || typeof m.d !== 'string' || m.d.length > 1500) return;
@@ -30730,7 +30731,7 @@ function vozPintaPR() {
 }
 (() => {
   const estilo = document.createElement('style');
-  estilo.textContent = '#vozPR{position:fixed;right:max(10px,env(safe-area-inset-right));top:44%;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none}#vozPR[hidden],#vozPR [hidden]{display:none}#vozPR.pausa{right:auto;left:max(10px,env(safe-area-inset-left));align-items:flex-start}#vozPR button{border:1px solid #cfdeff45;border-radius:6px;background:#101720d9;color:#fffaf0;font:700 15px "Barlow Condensed",sans-serif;cursor:pointer;touch-action:none}#vozPR .si{width:42px;height:42px;display:flex;align-items:center;justify-content:center;opacity:.75}#vozPR .si .raya{display:block}#vozPR .si.on{opacity:1;color:#ffc23c;border-color:#ffc23c}#vozPR .si.on .raya{display:none}#vozPR .oir{width:42px;height:42px;display:flex;align-items:center;justify-content:center}#vozPR .oir .raya{display:none}#vozPR .oir.no{color:#ff6b5e;border-color:#ff6b5e}#vozPR .oir.no .raya{display:block}#vozPR .oir.no .ondas{display:none}#vozPR .hab{padding:11px 12px}#vozPR .hab.on{background:#3ddc6a;border-color:#3ddc6a;color:#0d1a10}#vozPR .quien{display:flex;flex-direction:column;align-items:flex-end;gap:4px}#vozPR .quien button{padding:4px 9px;border-color:#3ddc6a}#vozPR .quien button.mudo{border-color:#ff6b5e;opacity:.7}#vozPR .nota{max-width:220px;text-align:right;font-size:14px;color:#ffc23c;text-shadow:0 1px 3px #000}';
+  estilo.textContent = '#vozBloquePR{grid-column:1/-1;display:flex!important;flex-direction:column;align-items:flex-start;gap:10px;text-align:left}#vozBloquePR h3{margin:0;white-space:nowrap;width:auto}#vozBloquePR span{display:block}#vozBloquePR div{display:flex;flex-wrap:wrap;gap:10px}#vozBloquePR .prTgl{width:auto!important;min-width:210px;white-space:nowrap}#settings.prAjustes .prTgl::before,#settings.prAjustes .prTgl.on::before{flex:none;background:radial-gradient(circle,#243449 5px,transparent 5.5px) 2px 50%/12px 12px no-repeat,#b2c2d4;transition:background-position .28s cubic-bezier(.3,.8,.3,1),background-color .28s}#settings.prAjustes .prTgl.on::before{background:radial-gradient(circle,#14302e 5px,transparent 5.5px) 15px 50%/12px 12px no-repeat,#64e4ca}#settings.prAjustes .prTgl{transition:background-color .28s,border-color .28s,color .28s}@media (prefers-reduced-motion:reduce){#settings.prAjustes .prTgl,#settings.prAjustes .prTgl::before{transition:none!important}}#vozPR{position:fixed;right:max(10px,env(safe-area-inset-right));top:44%;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none}#vozPR[hidden],#vozPR [hidden]{display:none}#vozPR.pausa{right:auto;left:max(10px,env(safe-area-inset-left));align-items:flex-start}#vozPR button{border:1px solid #cfdeff45;border-radius:6px;background:#101720d9;color:#fffaf0;font:700 15px "Barlow Condensed",sans-serif;cursor:pointer;touch-action:none}#vozPR .si{width:42px;height:42px;display:flex;align-items:center;justify-content:center;opacity:.75}#vozPR .si .raya{display:block}#vozPR .si.on{opacity:1;color:#ffc23c;border-color:#ffc23c}#vozPR .si.on .raya{display:none}#vozPR .oir{width:42px;height:42px;display:flex;align-items:center;justify-content:center}#vozPR .oir .raya{display:none}#vozPR .oir.no{color:#ff6b5e;border-color:#ff6b5e}#vozPR .oir.no .raya{display:block}#vozPR .oir.no .ondas{display:none}#vozPR .hab{padding:11px 12px}#vozPR .hab.on{background:#3ddc6a;border-color:#3ddc6a;color:#0d1a10}#vozPR .quien{display:flex;flex-direction:column;align-items:flex-end;gap:4px}#vozPR .quien button{padding:4px 9px;border-color:#3ddc6a}#vozPR .quien button.mudo{border-color:#ff6b5e;opacity:.7}#vozPR .nota{max-width:220px;text-align:right;font-size:14px;color:#ffc23c;text-shadow:0 1px 3px #000}';
   document.head.append(estilo);
   const caja = document.createElement('div'); caja.id = 'vozPR'; caja.className = 'noi18n'; caja.hidden = true;
   caja.innerHTML = '<button type="button" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/><path class="raya" d="M4 4l16 16"/></svg></button><button type="button" class="oir" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="ondas" d="M17 9a4 4 0 0 1 0 6"/><path class="raya" d="M4 4l16 16"/></svg></button><button type="button" class="hab" hidden></button><div class="quien"></div><div class="nota"></div>';
@@ -30744,7 +30745,7 @@ function vozPintaPR() {
   const pag = document.querySelector('#prAjustesGeneral .prPreferencias') || document.getElementById('prAjustesGeneral');
   if (pag) {
     const bloque = document.createElement('section'), titulo = document.createElement('h3'), txt = document.createElement('span'), fila = document.createElement('div'), b = document.createElement('button'), av = document.createElement('span'), en = LANG === 'en';
-    bloque.className = 'prAjustesBloque prFantasma noi18n'; titulo.textContent = en ? 'Voice chat' : 'Chat de voz'; txt.className = 'prFantasmaInfo'; txt.textContent = en ? 'In rooms. Hold to talk; you hear nearby cars. Ages 18+. Not recorded.' : 'En las salas. Pulsa para hablar; oyes a los coches cercanos. Mayores de 18. No se graba.';
+    bloque.id = 'vozBloquePR'; bloque.className = 'prAjustesBloque noi18n'; titulo.textContent = en ? 'Voice chat' : 'Chat de voz'; txt.className = 'prFantasmaInfo'; txt.textContent = en ? 'Hold to talk. In a race, farther cars sound quieter. Ages 18+. Not recorded.' : 'Mantén pulsado para hablar. En carrera, quien va lejos se oye más bajo. Mayores de 18. No se graba.';
     b.type = 'button'; b.id = 'vozAjustePR'; b.className = 'prTgl'; b.onclick = () => { b.blur(); vozPonPR(!vozActivaPR()); }; av.id = 'vozAvisoPR'; av.className = 'prFantasmaInfo';
     const o = document.createElement('button'); o.type = 'button'; o.id = 'vozOirPR'; o.className = 'prTgl'; o.onclick = () => { o.blur(); vozOirPR(!VOZ_PR.oir); }; fila.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; fila.append(b, o); bloque.append(titulo, txt, fila, av); pag.append(bloque);
   }

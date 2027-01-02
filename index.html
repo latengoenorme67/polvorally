@@ -18325,16 +18325,28 @@ function collideCars(A, B) {
 }
 
 // ======================= entrada =======================
+/* pr-teclas */
+const TECLAS_PR = [['KeyW', 'Acelerar', 'Accelerate'], ['KeyS', 'Frenar / marcha atrás', 'Brake / reverse'], ['KeyA', 'Girar a la izquierda', 'Steer left'], ['KeyD', 'Girar a la derecha', 'Steer right'], ['Space', 'Freno de mano', 'Handbrake'], ['ControlLeft', 'Caballito', 'Nose up'], ['ShiftLeft', 'Bajar el morro', 'Nose down'], ['KeyR', 'Recolocar el coche', 'Reset car'], ['KeyV', 'Cambiar vista', 'Change view'], ['KeyC', 'Mirar atrás', 'Look back'], ['KeyP', 'Pausa', 'Pause'], ['KeyF', 'Fantasma', 'Ghost'], ['KeyM', 'Silenciar', 'Mute'], ['KeyT', 'Escribir en la sala', 'Room chat'], ['KeyB', 'Hablar (pulsar)', 'Push to talk']];
+let mapaTeclasPR = null;   // { tecla de siempre: tecla elegida }
+function leeTeclasPR() { if (mapaTeclasPR) return mapaTeclasPR; let m = {}; try { m = JSON.parse(localStorage.getItem('prx_teclas') || '{}') || {}; } catch (_) { } return mapaTeclasPR = m; }
+function teclaDePR(base) { return leeTeclasPR()[base] || base; }
+function teclaPR(code) {   // tecla pulsada -> la de siempre
+  const m = leeTeclasPR();
+  for (const b in m) if (m[b] === code) return b;
+  return m[code] && m[code] !== code ? 'Libre' : code;   // la tecla antigua de una acción que se ha movido ya no hace nada
+}
+function guardaTeclasPR(m) { mapaTeclasPR = m; try { localStorage.setItem('prx_teclas', JSON.stringify(m)); } catch (_) { } for (const k in keys) keys[k] = false; }
 const keys = {};
 addEventListener('keydown', e => {
   if (document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text') return;
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  const cod = teclaPR(e.code);
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) || cod === 'Space') e.preventDefault();
   if ((e.ctrlKey || e.shiftKey) && ['race', 'countdown', 'finished', 'replay'].includes(state)) e.preventDefault();   // Control = caballito: que no salten los atajos del navegador (guardar, marcador...)
-  if (edadChatPR.puede() && (e.code === 'KeyT' || e.code === 'KeyY') && $('chatSide').classList.contains('enrace')) { e.preventDefault(); if (e.code === 'KeyT') chatEscribe(true); else chatAbrir(CHAT.cerrado); return; }
-  if (!keys[e.code]) onPress(e.code);
-  keys[e.code] = true;
+  if (edadChatPR.puede() && (cod === 'KeyT' || cod === 'KeyY') && $('chatSide').classList.contains('enrace')) { e.preventDefault(); if (cod === 'KeyT') chatEscribe(true); else chatAbrir(CHAT.cerrado); return; }
+  if (!keys[cod]) onPress(cod);
+  keys[cod] = true;
 });
-addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('keyup', e => { keys[teclaPR(e.code)] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 addEventListener('contextmenu', e => { const t = e.target; if (t && t.closest && t.closest('input, textarea, [contenteditable="true"], a[href]')) return; e.preventDefault(); }, true);   // en casillas y enlaces sí sale el menú (pegar, abrir en otra pestaña)
 addEventListener('beforeunload', e => { if (state === 'race' || state === 'countdown' || state === 'paused' || (state === 'replay' && RP.libre)) { e.preventDefault(); e.returnValue = ''; } });
@@ -25703,7 +25715,7 @@ $('startBtn').onclick = startEvent;
     caja.classList.toggle('hidden', !hay);
     if (!hay) return;
     const en = LANG === 'en', t = (es, i) => en ? i : es, corre = NET.corriendo || [];
-    const pilotos = NET.players.map(p => '<li><span>' + escH(p.name) + (p.id === NET.id ? ' (' + t('tú', 'you') + ')' : '') + (p.host && !NET.rkInfo ? '<i>' + t('ANFITRIÓN', 'HOST') + '</i>' : '') + '</span><b>' + (corre.length ? (corre.includes(p.id) ? t('corriendo', 'racing') : t('esperando', 'waiting')) : '') + '</b></li>').join('');
+    const pilotos = NET.players.map(p => '<li><span>' + botonMudoPR(p) + ' ' + escH(p.name) + (p.id === NET.id ? ' (' + t('tú', 'you') + ')' : '') + (p.host && !NET.rkInfo ? '<i>' + t('ANFITRIÓN', 'HOST') + '</i>' : '') + '</span><b>' + (corre.length ? (corre.includes(p.id) ? t('corriendo', 'racing') : t('esperando', 'waiting')) : '') + '</b></li>').join('');
     const pista = TRACKS[+c.mapa], vueltas = (pista && pista.laps) || c.vueltas || 1;
     const filas = [
       [t('Circuito', 'Track'), escH(mapName(c.mapa))],
@@ -26917,7 +26929,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '40bb8df14ebe';
+const BUILD = 'e5ce1a4ccc26';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)
@@ -26942,7 +26954,7 @@ function netJoin(code) {
   const ws = new WebSocket((SRV ? SRV.replace(/^http/, 'ws') + '/sala/' + code : (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/sala/' + code) + (edadChatPR.puede()?'?chat=1':'?chat=0'));
   NET.ws = ws; NET.code = code; netMsg('Conectando…');
   ws.onopen = () => { netMsg(''); setTimeout(() => { if (NET.ws === ws) NET.tries = 0; }, 10000); };
-  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } netOn(m); };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t === 'voz') { vozRecibePR(m); return; } netOn(m); };
   ws.onclose = () => { if (NET.ws === ws) { if(!$("onCoche").classList.contains("hidden"))cocheCierra(); NET.ws = null; NET.lost = code; NET.tries = (NET.tries || 0) + 1;
     // conduciendo: se sigue y al llegar a meta se vuelve a la sala; en resultados o votación se vuelve a entrar ya (si no, se quedaba esperando para siempre)
     if (NET.inRace && ['race', 'countdown', 'paused'].includes(state) && !player.finished && !NET.watch) { flash('SIN CONEXIÓN', 'al terminar vuelves a la sala', 4); return; }
@@ -26962,8 +26974,29 @@ function colLegible(hex) {
   if (!hex) return '#e2a230';
   try { const c = new THREE.Color(hex), l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; if (l < 0.35) c.lerp(new THREE.Color('#ffffff'), 0.35 - l + 0.25); return '#' + c.getHexString(); } catch (e) { return '#e2a230'; }
 }
+/* pr-silenciar */
+let mudosPR = null;
+function listaMudosPR() { if (!mudosPR) { try { mudosPR = new Set(JSON.parse(localStorage.getItem('prx_mudos') || '[]')); } catch (_) { mudosPR = new Set(); } } return mudosPR; }
+function claveMudoPR(id, uid) { return uid || (NET.players || []).find(p => p.id === id)?.uid || id; }
+function silenciadoPR(id, uid) { return listaMudosPR().has(claveMudoPR(id, uid)); }
+function alternaMudoPR(id) {
+  const l = listaMudosPR(), k = claveMudoPR(id); if (l.has(k)) l.delete(k); else l.add(k);
+  try { localStorage.setItem('prx_mudos', JSON.stringify([...l].filter(x => /^cu/.test(x)).slice(-200))); } catch (_) { }
+  chatRender();
+}
+function botonMudoPR(p) {
+  if (p.id === NET.id) return '';
+  const m = silenciadoPR(p.id, p.uid), en = LANG === 'en', txt = m ? (en ? 'Unmute' : 'Volver a oír') : (en ? 'Mute' : 'Silenciar');
+  return '<button type="button" class="mudoPR' + (m ? ' on' : '') + '" data-mudo="' + escH(p.id) + '" aria-pressed="' + m + '" title="' + txt + ' · ' + escH(p.name) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z"/>' + (m ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M17 9a4 4 0 0 1 0 6"/>') + '</svg></button>';
+}
+{ const s = document.createElement('style'); s.textContent = '#pausaSala .mudoPR,#onPlayers .mudoPR{width:18px;height:16px;min-width:0;min-height:0;margin:-3px 5px -3px 0;padding:0;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;line-height:1;border:0;border-radius:3px;background:none;color:#cfdeffaa;cursor:pointer;pointer-events:auto;position:relative}#pausaSala .mudoPR::after,#onPlayers .mudoPR::after{content:"";position:absolute;inset:-5px -3px}#pausaSala .mudoPR.on,#onPlayers .mudoPR.on{color:#ff6b5e}'; document.head.append(s); }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#pausaSala .mudoPR, #onPlayers .mudoPR'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const id = b.dataset.mudo, p = (NET.players || []).find(x => x.id === id); if (!p) return;
+  alternaMudoPR(id); b.outerHTML = botonMudoPR(p);
+}, true);
 function chatRender() { if(!edadChatPR.puede())return;
-  const L = NET.chat || [];
+  const L = (NET.chat || []).filter(c => c.sis || c.id === NET.id || !silenciadoPR(c.id, c.uid));
   document.querySelectorAll('.chatbox:not(#gChat) .chatlog:not(.chgen)').forEach(el => {   // (el chat general y su pestaña tienen sus propios mensajes)
     const abajo = el.scrollHeight - el.scrollTop - el.clientHeight < 30;
     el.innerHTML = L.length ? L.map(c => c.sis ? '<div class="cm sis' + (Date.now() - (c._t || 0) > 12000 ? ' viejo' : '') + '">' + escH(c.txt) + '</div>' : '<div class="cm' + (c.id === NET.id ? ' yo' : '') + (Date.now() - (c._t || 0) > 12000 ? ' viejo' : '') + '">' + chatNom(c) + ': <span class="noi18n">' + escH(c.txt) + '</span></div>').join('') : '<div class="cm vac">Nadie ha escrito todavía. ¡Saluda!</div>';
@@ -27150,7 +27183,7 @@ function netOn(m) {
     $('onJoin').classList.add('hidden'); $('onLobby').classList.remove('hidden'); $('onRoom').textContent = NET.code; try { quedadaTick(); } catch (_) { }
     history.replaceState(null, '', '?sala=' + NET.code);
     setTimeout(presBeat, 300);
-  } else if (m.t === 'chat') { m._t = Date.now(); if(!edadChatPR.puede())return; if (!m.sis && m.id !== NET.id && audio.ctx) { try { chime([988, 1319], 'sine'); } catch (_) { } } NET.chat = (NET.chat || []).concat([m]).slice(-40); chatRender(); if (CHAT.cerrado && m.id !== NET.id) { CHAT.nuevos++; chatAbrir(false); } if (!m.sis && m.id !== NET.id && (state === 'race' || state === 'countdown') && !CHAT.cerrado && $('chatSide').classList.contains('hidden')) chatToast(m); }
+  } else if (m.t === 'chat') { m._t = Date.now(); if(!edadChatPR.puede())return; if (!m.sis && m.id !== NET.id && silenciadoPR(m.id, m.uid)) { NET.chat = (NET.chat || []).concat([m]).slice(-40); return; } if (!m.sis && m.id !== NET.id && audio.ctx) { try { chime([988, 1319], 'sine'); } catch (_) { } } NET.chat = (NET.chat || []).concat([m]).slice(-40); chatRender(); if (CHAT.cerrado && m.id !== NET.id) { CHAT.nuevos++; chatAbrir(false); } if (!m.sis && m.id !== NET.id && (state === 'race' || state === 'countdown') && !CHAT.cerrado && $('chatSide').classList.contains('hidden')) chatToast(m); }
   else if (m.t === 'afk') afkAviso(+m.fin || 0);
   else if (m.t === 'afk_fuera') { afkAviso(0); NET.lost = null; netLeave(); toMenu(); $('menu').classList.add('hidden'); $('online').classList.remove('hidden'); $('onLobby').classList.add('hidden'); $('onJoin').classList.remove('hidden'); history.replaceState(null, '', '/'); netMsg('Has salido de la sala por estar 40 segundos parado.'); refreshRooms(); }
   else if (m.t === 'echado') { NET.lost = null; netLeave(); toMenu(); $('menu').classList.add('hidden'); $('online').classList.remove('hidden'); $('onLobby').classList.add('hidden'); $('onJoin').classList.remove('hidden'); history.replaceState(null, '', '/'); netMsg(m.porVotacion?(LANG==='en'?'The drivers voted to remove you from the room.':'Los pilotos han votado para expulsarte de la sala.'):'El anfitrión te ha sacado de la sala.'); refreshRooms(); }
@@ -27214,7 +27247,7 @@ function rkLobby() {   // sala ranked: sin anfitrión; se dice a cuántos se esp
   if (!r.empezado && !r.fin) rkLobby.t = setTimeout(rkLobby, 1000);
 }
 function renderLobby() {
-  $('onPlayers').innerHTML = NET.players.map((p, i) => `<tr class="${p.id === NET.id ? 'me' : ''}"><td>${i + 1}</td><td><span class="sw" style="background:${/^#[0-9a-f]{3,8}$/i.test(p.paint || '') ? p.paint : '#888'}"></span>${p.uid ? '<button class="onpf" data-u="' + escH(p.uid) + '" title="Ver su perfil"><span class="' + ncCls(p.nc).trim() + '">' + escH(p.name) + '</span></button>' : escH(p.name)}${p.colabPR?insigniaClubPR():''} ${nivelPil(p)}${RANKING_ON ? rkBadge(p.rd, true, p.rr) : ""}${p.host && !NET.rkInfo ? ' <i class="med oro">ANFITRIÓN</i>' : ''}${p.v && p.v !== BUILD && !BUILD.startsWith('__') ? ' <i class="med bronce" title="Tiene que recargar la página">JUEGO SIN ACTUALIZAR</i>' : ''}</td><td class="r" style="opacity:.7">${modelName(p.model)}</td><td class="r" style="opacity:.8">${p.c ? p.c + (p.c === 1 ? ' carrera' : ' carreras') + ' · media ' + p.media.toFixed(1).replace('.', ',') : ''}</td><td class="r onacc">${NET.host && p.id !== NET.id ? '<button class="onhost" data-a="' + p.id + '" title="Darle el mando de la sala">HACER ANFITRIÓN</button><button class="onkick" data-a="' + p.id + '" data-n="' + escH(p.name) + '" title="Sacarlo de la sala">EXPULSAR</button>' : ''}</td></tr>`).join('');
+  $('onPlayers').innerHTML = NET.players.map((p, i) => `<tr class="${p.id === NET.id ? 'me' : ''}"><td>${i + 1}</td><td><span class="sw" style="background:${/^#[0-9a-f]{3,8}$/i.test(p.paint || '') ? p.paint : '#888'}"></span>${p.uid ? '<button class="onpf" data-u="' + escH(p.uid) + '" title="Ver su perfil"><span class="' + ncCls(p.nc).trim() + '">' + escH(p.name) + '</span></button>' : escH(p.name)}${p.colabPR?insigniaClubPR():''} ${nivelPil(p)}${RANKING_ON ? rkBadge(p.rd, true, p.rr) : ""}${p.host && !NET.rkInfo ? ' <i class="med oro">ANFITRIÓN</i>' : ''}${p.v && p.v !== BUILD && !BUILD.startsWith('__') ? ' <i class="med bronce" title="Tiene que recargar la página">JUEGO SIN ACTUALIZAR</i>' : ''}</td><td class="r" style="opacity:.7">${modelName(p.model)}</td><td class="r" style="opacity:.8">${p.c ? p.c + (p.c === 1 ? ' carrera' : ' carreras') + ' · media ' + p.media.toFixed(1).replace('.', ',') : ''}</td><td class="r onacc">${botonMudoPR(p)}${NET.host && p.id !== NET.id ? '<button class="onhost" data-a="' + p.id + '" title="Darle el mando de la sala">HACER ANFITRIÓN</button><button class="onkick" data-a="' + p.id + '" data-n="' + escH(p.name) + '" title="Sacarlo de la sala">EXPULSAR</button>' : ''}</td></tr>`).join('');
   $('onPlayers').querySelectorAll('.onpf').forEach(b => b.onclick = () => openProfile(b.dataset.u, 'online'));
   { const mb = $('onMin'), min = lsGet('polvo_listaMin') === '1', tx = '<b>' + NET.players.length + '</b>' + (NET.cfg && NET.cfg.max ? '<small>/' + NET.cfg.max + '</small>' : '') + ' PILOTOS<i>' + (min ? '▸' : '▾') + '</i>';   // la lista se puede plegar y queda solo cuántos hay
     document.body.classList.toggle('listamin', min); mb.setAttribute('aria-expanded',String(!min)); if (mb._h !== tx) { mb._h = tx; mb.innerHTML = tx; } mb.onclick = () => { mb.blur(); lsSet('polvo_listaMin', min ? '0' : '1'); renderLobby(); }; }
@@ -30505,6 +30538,191 @@ function simFrame(dt) {
     if (!(c === player && state === 'garage')) { c.syncMesh(dt); wheelEffects(c, dt); if (c.cfg.model === 'menorca') exhaustSmoke(c, dt); }
   }
 }
+/* pr-teclas-panel */
+(() => {
+  const pag = document.getElementById('prAjustesControl'); if (!pag || isTouch) return;
+  const viejo = pag.querySelector('.prTeclado'); if (!viejo) return;
+  const en = () => LANG === 'en';
+  const estilo = document.createElement('style');
+  estilo.textContent = '#prTeclasPR{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 14px}#prTeclasPR div{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 16px/1.2 "Barlow Condensed",sans-serif;text-align:left}#prTeclasPR button{min-width:92px;padding:6px 10px;border-radius:5px;border:1px solid #cfdeff45;background:#1a2430;color:#fffaf0;font:700 15px "Barlow Condensed",sans-serif;cursor:pointer}#prTeclasPR button.espera{background:#ffc23c;color:#141618;border-color:#ffc23c}';
+  document.head.append(estilo);
+  const lista = document.createElement('div'); lista.id = 'prTeclasPR'; lista.className = 'noi18n';
+  const nombre = c => ({ Space: en() ? 'SPACE' : 'ESPACIO', ControlLeft: 'CTRL', ControlRight: en() ? 'RIGHT CTRL' : 'CTRL DCHO', ShiftLeft: en() ? 'SHIFT' : 'MAYÚS', ShiftRight: en() ? 'RIGHT SHIFT' : 'MAYÚS DCHA', AltLeft: 'ALT', AltRight: 'ALT GR', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' })[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'NUM ').toUpperCase();
+  let esperando = null;
+  const pinta = () => {
+    lista.innerHTML = '';
+    for (const [base, es, ing] of TECLAS_PR) {
+      const fila = document.createElement('div'), txt = document.createElement('span'), b = document.createElement('button');
+      txt.textContent = en() ? ing : es; b.type = 'button'; b.textContent = esperando === base ? (en() ? 'PRESS A KEY' : 'PULSA UNA') : nombre(teclaDePR(base)); b.classList.toggle('espera', esperando === base);
+      b.onclick = () => { esperando = esperando === base ? null : base; b.blur(); pinta(); };
+      fila.append(txt, b); lista.append(fila);
+    }
+  };
+  addEventListener('keydown', e => {
+    if (!esperando) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.code !== 'Escape') {
+      if (!e.code || /^(Enter|Tab|Meta|OS|F\d|NumpadEnter|ContextMenu|CapsLock)/.test(e.code)) return;
+      const m = Object.assign({}, leeTeclasPR()), antes = teclaDePR(esperando);
+      for (const [b] of TECLAS_PR) if (b !== esperando && teclaDePR(b) === e.code) m[b] = antes;   // si ya estaba en uso, se intercambian
+      m[esperando] = e.code;
+      for (const b in m) if (m[b] === b) delete m[b];
+      guardaTeclasPR(m);
+    }
+    esperando = null; pinta();
+  }, true);
+  const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'prPlano noi18n'; reset.textContent = en() ? 'RESTORE DEFAULTS' : 'TECLAS DE SIEMPRE'; reset.style.marginTop = '10px';
+  reset.onclick = () => { esperando = null; guardaTeclasPR({}); reset.blur(); pinta(); };
+  const nota = document.createElement('p'); nota.className = 'noi18n'; nota.style.cssText = 'margin:8px 0 0;font:500 14px "Barlow Condensed",sans-serif;opacity:.75;text-align:left'; nota.textContent = en() ? 'Click an action and press the new key. Arrows also drive. Esc cancels.' : 'Pulsa una acción y después la tecla nueva. Las flechas también conducen. Esc cancela.';
+  const h3 = viejo.querySelector('h3'); viejo.innerHTML = ''; viejo.append(h3, lista, reset, nota);
+  new MutationObserver(() => { if (pag.hidden) esperando = null; else pinta(); }).observe(pag, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => { if ($('settings').classList.contains('hidden')) esperando = null; else pinta(); }).observe($('settings'), { attributes: true, attributeFilter: ['class'] });
+  pinta();
+})();
+/* pr-tarjetas-colab */
+(() => {
+  if (typeof enAppPR === 'function' && enAppPR()) return;
+  const TARJETAS = [
+    ['El doble en las misiones', 'Con Colaborador, las misiones semanales dan el doble: hasta 900 PRT a la semana.', 'Double on missions', 'As a Supporter, weekly missions pay double: up to 900 PRT a week.'],
+    ['El doble en cada tramo', 'Bajadas, récords, medallas y tramo del día dan el doble de PRT.', 'Double on every stage', 'Runs, records, medals and the daily stage pay double PRT.'],
+    ['500 PRT cada mes', 'El pack te regala 500 PRT al mes y un parasol exclusivo.', '500 PRT every month', 'The pack gives you 500 PRT a month and an exclusive sunstrip.']
+  ];
+  const estilo = document.createElement('style');
+  estilo.textContent = '#tarjetaColabPR{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;width:min(300px,calc(100vw - 32px));box-sizing:border-box;padding:13px 14px 12px;border-radius:10px;border:1px solid #ffc23c80;border-left:5px solid #ffc23c;background:#101720f5;color:#fffaf0;text-align:left;font-family:"Barlow Condensed","Arial Narrow",sans-serif;box-shadow:0 12px 30px #0008;animation:tjPR .35s ease-out}#tarjetaColabPR[hidden]{display:none}#tarjetaColabPR small{display:block;color:#ffc23c;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.14em}#tarjetaColabPR b{display:block;margin:3px 26px 3px 0;font:italic 900 22px/1.05 "Barlow Condensed",sans-serif}#tarjetaColabPR p{margin:0 0 10px;font-size:16px;line-height:1.25;opacity:.9}#tarjetaColabPR .ver{padding:7px 14px;border:0;border-radius:5px;background:#ffc23c;color:#141618;font:800 16px "Barlow Condensed",sans-serif;cursor:pointer}#tarjetaColabPR em{margin-left:10px;font-style:normal;font-size:14px;opacity:.7}#tarjetaColabPR .x{position:absolute;top:6px;right:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#fffaf0;cursor:pointer;opacity:.7}@keyframes tjPR{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#tarjetaColabPR{animation:none}}';
+  document.head.append(estilo);
+  const t = document.createElement('aside'); t.id = 'tarjetaColabPR'; t.className = 'noi18n'; t.hidden = true; t.setAttribute('role', 'status'); document.body.append(t);
+  let vistas = 0, ultima = 0, reloj = 0, desde = Date.now();
+  const libre = () => state === 'menu' && !$('menu').classList.contains('hidden') && ![...document.querySelectorAll('.overlay')].some(o => o.id !== 'menu' && o.offsetParent !== null && !o.classList.contains('hidden')) && !document.querySelector('dialog[open]') && !NET.ws && !document.hidden && !document.getElementById('ckBar')?.offsetHeight;
+  const cierra = () => { t.hidden = true; clearTimeout(reloj); };
+  const muestra = () => {
+    const en = LANG === 'en'; let n = 0; try { n = +localStorage.getItem('prx_tarjeta') || 0; localStorage.setItem('prx_tarjeta', n + 1); } catch (_) { }
+    const c = TARJETAS[n % TARJETAS.length];
+    t.innerHTML = '<button type="button" class="x" aria-label="' + (en ? 'Close' : 'Cerrar') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 5l14 14M19 5 5 19"/></svg></button><small>' + (en ? 'SUPPORTER' : 'COLABORADOR') + '</small><b>' + c[en ? 2 : 0] + '</b><p>' + c[en ? 3 : 1] + '</p><button type="button" class="ver">' + (en ? 'SEE PACK' : 'VER EL PACK') + '</button><em>' + (en ? '€3.99/month' : '3,99 €/mes') + '</em>';
+    t.querySelector('.x').onclick = cierra; t.querySelector('.ver').onclick = () => { cierra(); colabVentana(); };
+    t.hidden = false; vistas++; ultima = Date.now(); clearTimeout(reloj); reloj = setTimeout(cierra, 14000);
+  };
+  setInterval(() => {
+    if (!libre()) { desde = Date.now(); if (!t.hidden) cierra(); return; }
+    if (!t.hidden || vistas >= 2 || esColab() || Date.now() - desde < 15000 || (ultima && Date.now() - ultima < 600000)) return;
+    muestra();
+  }, 1000);
+  window.__tarjetaPR = muestra;
+})();
+/* pr-voz */
+const VOZ_PR = { on: lsGet('prx_voz') === '1', oir: lsGet('prx_voz_oir') !== '0', boton: false, micro: null, nodo: null, pidiendo: false, resto: [], gente: new Map(), sonando: new Set(), mudos: new Set(), aviso: '', hasta: 0 };
+const VOZ_PASOS = [7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
+const VOZ_SALTO = [-1,-1,-1,-1,2,4,6,8];
+function vozMuestraPR(e, c) {   // ADPCM: de 4 bits a muestra (la usan el que habla y el que escucha, y así van a la par)
+  const paso = VOZ_PASOS[e.i]; let d = paso >> 3; if (c & 4) d += paso; if (c & 2) d += paso >> 1; if (c & 1) d += paso >> 2;
+  e.v = Math.max(-32768, Math.min(32767, e.v + (c & 8 ? -d : d))); e.i = Math.max(0, Math.min(88, e.i + VOZ_SALTO[c & 7])); return e.v;
+}
+function vozCodificaPR(m, e) {   // 16 kHz -> 4 bits por muestra; cada trozo lleva su punto de partida
+  const b = new Uint8Array(3 + (m.length >> 1)); b[0] = e.v & 255; b[1] = (e.v >> 8) & 255; b[2] = e.i;
+  for (let n = 0; n < m.length; n++) {
+    const s = Math.max(-1, Math.min(1, m[n])) * 32767; let dif = s - e.v, c = 0; if (dif < 0) { c = 8; dif = -dif; }
+    let paso = VOZ_PASOS[e.i]; if (dif >= paso) { c |= 4; dif -= paso; } paso >>= 1; if (dif >= paso) { c |= 2; dif -= paso; } paso >>= 1; if (dif >= paso) c |= 1;
+    vozMuestraPR(e, c); b[3 + (n >> 1)] |= n & 1 ? c << 4 : c;
+  }
+  let t = ''; for (let i = 0; i < b.length; i++) t += String.fromCharCode(b[i]); return btoa(t);
+}
+function vozDescifraPR(txt) {
+  const t = atob(txt), n = (t.length - 3) * 2; if (n <= 0) return null;
+  const e = { v: (t.charCodeAt(0) | t.charCodeAt(1) << 8) << 16 >> 16, i: Math.min(88, t.charCodeAt(2)) }, m = new Float32Array(n);
+  for (let k = 0; k < n; k++) { const byte = t.charCodeAt(3 + (k >> 1)); m[k] = vozMuestraPR(e, k & 1 ? byte >> 4 : byte & 15) / 32768; }
+  return m;
+}
+function vozDistanciaPR(id) {   // volumen y lado según lo lejos que vaya su coche
+  const enPista = NET.inRace && !NET.watch && !player.finished && ['race', 'countdown', 'paused'].includes(state);
+  if (!enPista) return { vol: 1, lado: 0 };
+  const c = NET.proxies.get(id); if (!c) return { vol: 0, lado: 0 };
+  const d = c.pos.distanceTo(player.pos), v = c.pos.clone().applyMatrix4(camera.matrixWorldInverse);
+  return { vol: d < 12 ? 1 : Math.max(0, 1 - (d - 12) / 68), lado: Math.max(-0.8, Math.min(0.8, v.x / 20)) };
+}
+function vozRecibePR(m) {
+  if (!VOZ_PR.on || !VOZ_PR.oir || !edadChatPR.puede() || !audio.ctx || typeof m.d !== 'string' || m.d.length > 1500) return;
+  let g = VOZ_PR.gente.get(m.id); if (!g) VOZ_PR.gente.set(m.id, g = { t: 0, ultima: 0 });
+  g.ultima = Date.now(); if (silenciadoPR(m.id)) return;
+  const datos = vozDescifraPR(m.d); if (!datos) return;
+  const ctx = audio.ctx, { vol, lado } = vozDistanciaPR(m.id); if (ctx.state === 'suspended') ctx.resume();
+  const buf = ctx.createBuffer(1, datos.length, 16000); buf.getChannelData(0).set(datos);
+  const s = ctx.createBufferSource(), gan = ctx.createGain(); s.buffer = buf; gan.gain.value = vol * 1.4; s.connect(gan);
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = lado; gan.connect(p); p.connect(ctx.destination); } else gan.connect(ctx.destination);
+  if (g.t < ctx.currentTime || g.t > ctx.currentTime + 1) g.t = ctx.currentTime + 0.12;   // un pequeño colchón contra los cortes
+  s.start(g.t); g.t += buf.duration; VOZ_PR.sonando.add(s); s.onended = () => VOZ_PR.sonando.delete(s);
+}
+function vozAquiPR() {   // en la sala (espera, meta, votación) y en carrera; nunca en el menú
+  if (!NET.ws) return false;
+  const vis = id => { const e = document.getElementById(id); return !!e && !e.classList.contains('hidden'); };
+  return (NET.inRace && ['race', 'countdown', 'paused'].includes(state)) || (vis('online') && vis('onLobby')) || vis('netPanel') || vis('voteBox');
+}
+function vozHablandoPR() { return VOZ_PR.on && vozAquiPR() && edadChatPR.puede() && (VOZ_PR.boton || !!keys.KeyB); }
+function vozSueltaMicroPR() { if (VOZ_PR.nodo) { VOZ_PR.nodo.onaudioprocess = null; VOZ_PR.nodo.disconnect(); VOZ_PR.nodo = null; } if (VOZ_PR.micro) { VOZ_PR.micro.getTracks().forEach(t => t.stop()); VOZ_PR.micro = null; } VOZ_PR.resto = []; }
+async function vozMicroPR() {   // el micro se pide la primera vez que pulsas para hablar
+  if (VOZ_PR.micro || VOZ_PR.pidiendo) return; VOZ_PR.pidiendo = true;
+  try {
+    audio.init(); const flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (!VOZ_PR.on || !NET.ws) { flujo.getTracks().forEach(t => t.stop()); return; }
+    const ctx = audio.ctx, fuente = ctx.createMediaStreamSource(flujo), nodo = ctx.createScriptProcessor(2048, 1, 1), mudo = ctx.createGain(); mudo.gain.value = 0;
+    const estado = { v: 0, i: 0 }; let fase = 0;
+    nodo.onaudioprocess = ev => {
+      if (!vozHablandoPR()) { VOZ_PR.resto = []; return; }
+      const e = ev.inputBuffer.getChannelData(0), salto = ctx.sampleRate / 16000;
+      for (; fase < e.length; fase += salto) { let a = 0, n = 0; for (let k = Math.floor(fase); k < Math.min(e.length, Math.floor(fase + salto)); k++) { a += e[k]; n++; } VOZ_PR.resto.push(n ? a / n : e[Math.floor(fase)]); }
+      fase -= e.length;
+      while (VOZ_PR.resto.length >= 1600) netSend({ t: 'voz', d: vozCodificaPR(VOZ_PR.resto.splice(0, 1600), estado) });
+    };
+    fuente.connect(nodo); nodo.connect(mudo); mudo.connect(ctx.destination);
+    VOZ_PR.micro = flujo; VOZ_PR.nodo = nodo;
+  } catch (_) { VOZ_PR.aviso = LANG === 'en' ? 'No microphone permission' : 'No hay permiso de micrófono'; VOZ_PR.hasta = Date.now() + 4000; }
+  finally { VOZ_PR.pidiendo = false; }
+}
+function vozPonPR(on) {
+  if (on && !edadChatPR.puede()) { VOZ_PR.aviso = LANG === 'en' ? 'Confirm your age in the chat first (18+)' : 'Antes confirma tu edad en el chat (18+)'; VOZ_PR.hasta = Date.now() + 4500; on = false; }
+  VOZ_PR.on = on; lsSet('prx_voz', on ? '1' : '0'); if (!on) { vozSueltaMicroPR(); VOZ_PR.gente.clear(); }
+  vozPintaPR();
+}
+function vozOirPR(si) { VOZ_PR.oir = si; lsSet('prx_voz_oir', si ? '1' : '0'); if (!si) { VOZ_PR.gente.clear(); for (const f of VOZ_PR.sonando) { try { f.stop(); } catch (_) { } } VOZ_PR.sonando.clear(); } vozPintaPR(); }
+function vozPintaPR() {
+  const caja = document.getElementById('vozPR'); if (!caja) return;
+  const en = LANG === 'en', ahora = Date.now(), aj = document.getElementById('vozAjustePR');
+  if (aj) { aj.textContent = VOZ_PR.on ? (en ? 'Voice on' : 'Voz activada') : (en ? 'Voice off' : 'Voz desactivada'); aj.classList.toggle('on', VOZ_PR.on); aj.setAttribute('aria-pressed', VOZ_PR.on); const av = document.getElementById('vozAvisoPR'); if (av) av.textContent = ahora < VOZ_PR.hasta ? VOZ_PR.aviso : ''; }
+  caja.classList.toggle('pausa', state === 'paused'); const es = !en, ot = VOZ_PR.oir ? (es ? 'No quiero oír a la gente' : 'Stop hearing others') : (es ? 'Volver a oír a la gente' : 'Hear others again'), ob = caja.querySelector('.oir'), oa = document.getElementById('vozOirPR');
+  ob.hidden = !VOZ_PR.on; ob.classList.toggle('no', !VOZ_PR.oir); ob.title = ot; ob.setAttribute('aria-label', ot); ob.setAttribute('aria-pressed', !VOZ_PR.oir);
+  if (oa) { oa.textContent = VOZ_PR.oir ? (es ? 'Oigo a la gente' : 'Hearing others') : (es ? 'No oigo a nadie' : 'Others muted'); oa.classList.toggle('on', VOZ_PR.oir); oa.setAttribute('aria-pressed', VOZ_PR.oir); }
+  caja.hidden = !vozAquiPR(); if (!NET.ws && VOZ_PR.micro) vozSueltaMicroPR(); if (caja.hidden) { VOZ_PR.boton = false; return; }
+  const si = caja.querySelector('.si'), hab = caja.querySelector('.hab'), lista = caja.querySelector('.quien'), nota = caja.querySelector('.nota');
+  si.classList.toggle('on', VOZ_PR.on); si.title = VOZ_PR.on ? (en ? 'Turn voice off' : 'Apagar la voz') : (en ? 'Turn voice on' : 'Activar la voz'); si.setAttribute('aria-pressed', VOZ_PR.on);
+  hab.hidden = !VOZ_PR.on; hab.classList.toggle('on', vozHablandoPR());
+  const tecla = teclaDePR('KeyB').replace(/^Key|^Digit/, '');
+  hab.textContent = isTouch ? (en ? 'HOLD TO TALK' : 'MANTÉN PARA HABLAR') : (en ? 'TALK · ' : 'HABLAR · ') + tecla;
+  nota.textContent = ahora < VOZ_PR.hasta ? VOZ_PR.aviso : '';
+  const hablan = [...VOZ_PR.gente].filter(([id, g]) => ahora - g.ultima < 700 || silenciadoPR(id));
+  const html = hablan.map(([id]) => { const p = (NET.players || []).find(x => x.id === id); if (!p) return ''; const mudo = silenciadoPR(id); return '<button type="button" data-v="' + escH(id) + '" class="' + (mudo ? 'mudo' : '') + '" title="' + (mudo ? (en ? 'Unmute' : 'Volver a oír') : (en ? 'Mute' : 'Silenciar')) + '">' + escH(p.name) + (mudo ? (en ? ' (muted)' : ' (silenciado)') : '') + '</button>'; }).join('');
+  if (lista.dataset.h !== html) { lista.dataset.h = html; lista.innerHTML = html; }
+}
+(() => {
+  const estilo = document.createElement('style');
+  estilo.textContent = '#vozPR{position:fixed;right:max(10px,env(safe-area-inset-right));top:56%;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none}#vozPR[hidden],#vozPR [hidden]{display:none}#vozPR.pausa{right:auto;left:max(10px,env(safe-area-inset-left));align-items:flex-start}#vozPR button{border:1px solid #cfdeff45;border-radius:6px;background:#101720d9;color:#fffaf0;font:700 15px "Barlow Condensed",sans-serif;cursor:pointer;touch-action:none}#vozPR .si{width:42px;height:42px;display:flex;align-items:center;justify-content:center;opacity:.75}#vozPR .si .raya{display:block}#vozPR .si.on{opacity:1;color:#ffc23c;border-color:#ffc23c}#vozPR .si.on .raya{display:none}#vozPR .oir{width:42px;height:42px;display:flex;align-items:center;justify-content:center}#vozPR .oir .raya{display:none}#vozPR .oir.no{color:#ff6b5e;border-color:#ff6b5e}#vozPR .oir.no .raya{display:block}#vozPR .oir.no .ondas{display:none}#vozPR .hab{padding:11px 12px}#vozPR .hab.on{background:#3ddc6a;border-color:#3ddc6a;color:#0d1a10}#vozPR .quien{display:flex;flex-direction:column;align-items:flex-end;gap:4px}#vozPR .quien button{padding:4px 9px;border-color:#3ddc6a}#vozPR .quien button.mudo{border-color:#ff6b5e;opacity:.7}#vozPR .nota{max-width:220px;text-align:right;font-size:14px;color:#ffc23c;text-shadow:0 1px 3px #000}';
+  document.head.append(estilo);
+  const caja = document.createElement('div'); caja.id = 'vozPR'; caja.className = 'noi18n'; caja.hidden = true;
+  caja.innerHTML = '<button type="button" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/><path class="raya" d="M4 4l16 16"/></svg></button><button type="button" class="oir" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="ondas" d="M17 9a4 4 0 0 1 0 6"/><path class="raya" d="M4 4l16 16"/></svg></button><button type="button" class="hab" hidden></button><div class="quien"></div><div class="nota"></div>';
+  document.body.append(caja);
+  const si = caja.querySelector('.si'), hab = caja.querySelector('.hab');
+  si.onclick = () => { si.blur(); vozPonPR(!VOZ_PR.on); };
+  const ob = caja.querySelector('.oir'); ob.onclick = () => { ob.blur(); vozOirPR(!VOZ_PR.oir); };
+  const pulsa = v => e => { e.preventDefault(); e.stopPropagation(); VOZ_PR.boton = v; if (v) { vozMicroPR(); try { hab.setPointerCapture(e.pointerId); } catch (_) { } } vozPintaPR(); };
+  hab.addEventListener('pointerdown', pulsa(true)); hab.addEventListener('pointerup', pulsa(false)); hab.addEventListener('pointercancel', pulsa(false));
+  caja.querySelector('.quien').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.v; alternaMudoPR(id); vozPintaPR(); };
+  const pag = document.querySelector('#prAjustesGeneral .prPreferencias') || document.getElementById('prAjustesGeneral');
+  if (pag) {
+    const bloque = document.createElement('section'), titulo = document.createElement('h3'), txt = document.createElement('span'), fila = document.createElement('div'), b = document.createElement('button'), av = document.createElement('span'), en = LANG === 'en';
+    bloque.className = 'prAjustesBloque prFantasma noi18n'; titulo.textContent = en ? 'Voice chat' : 'Chat de voz'; txt.className = 'prFantasmaInfo'; txt.textContent = en ? 'In rooms. Hold to talk; you hear nearby cars. Ages 18+. Not recorded.' : 'En las salas. Pulsa para hablar; oyes a los coches cercanos. Mayores de 18. No se graba.';
+    b.type = 'button'; b.id = 'vozAjustePR'; b.className = 'prTgl'; b.onclick = () => { b.blur(); vozPonPR(!VOZ_PR.on); }; av.id = 'vozAvisoPR'; av.className = 'prFantasmaInfo';
+    const o = document.createElement('button'); o.type = 'button'; o.id = 'vozOirPR'; o.className = 'prTgl'; o.onclick = () => { o.blur(); vozOirPR(!VOZ_PR.oir); }; fila.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; fila.append(b, o); bloque.append(titulo, txt, fila, av); pag.append(bloque);
+  }
+  setInterval(() => { if (vozHablandoPR()) vozMicroPR(); vozPintaPR(); }, 120);
+  vozPintaPR();
+})();
 function frame(now) {
   requestAnimationFrame(frame);
   if(!qtipTick.fin&&(state==='race'||qtipTick.enCurso))qtipTick();

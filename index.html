@@ -24881,7 +24881,8 @@ function startRoundNow(def, need) {
   if (rallyMode) {
     stageRec = loadRec(def.key) || { best: null, splits: null, att: 0, medal: null };
     splitsNow = [];
-    if (!NET.inRace) { ghostStart(); iniciarSalidaPR(def); GRB = { f: [], r: 0 }; } else GRB = grbOnline();
+    if (!NET.inRace) ghostStart(); if (NET.inRace || !def.rally) { GH.rival = null; GH.data = null; if (GH.mesh) GH.mesh.visible = false; }   /* en carrera no queda ningún fantasma (la grabación de tu vuelta sigue igual) */
+    if (!NET.inRace) { iniciarSalidaPR(def); GRB = { f: [], r: 0 }; } else GRB = grbOnline();
     const tgt = stageRec.best ? 'récord ' + fmtTime(stageRec.best) : 'oro en ' + fmtTime((def.medals || {}).oro || 0);
     flash('', def.name + ' · ' + fmtKm(def) + ' · ' + tgt, 3.4);
   } else {
@@ -25691,7 +25692,7 @@ function onPress(code) {
   }
   if (code === 'Enter' && state === 'menu' && !$('stage').classList.contains('hidden')) $('stGo').onclick();
   if (code === 'KeyV') { camMode = (camMode + 1) % (specMirando() ? 4 : 3); specCamTxt(); }
-  if (code === 'KeyF') ghostSet(GH.off);
+  if (code === 'KeyF' && rallyMode && !NET.ws && !NET.inRace) ghostSet(GH.off);
   if ((code === 'ArrowLeft' || code === 'ArrowRight') && NET.spec && !$('netPanel').classList.contains('hidden')) netSpecPick(code === 'ArrowLeft' ? -1 : 1);   // al acabar (o mirando), las flechas cambian de piloto
   if (code === 'KeyM') silenciaTeclaPR();
   if (code === 'Escape' && state === 'menu' && !$('onCoche').classList.contains('hidden')) { tallerEnSalaPR.atras(); return; }
@@ -26936,7 +26937,7 @@ function updateHUD(dt) {
 }
 
 // ======================= versión: si se publica una nueva, el juego se recarga solo en cuanto estás en el menú =======================
-const BUILD = '2babd567c0e0';
+const BUILD = 'ecba4ca2482e';
 const VER = { nueva: false };
 function verCheck() {
   if (BUILD.startsWith('__')) return;   // sin publicar (abierto como archivo)
@@ -30619,7 +30620,7 @@ function simFrame(dt) {
   window.__tarjetaPR = muestra;
 })();
 /* pr-voz */
-const VOZ_PR = { on: lsGet('prx_voz') === '1', oir: lsGet('prx_voz_oir') !== '0', boton: false, micro: null, nodo: null, pidiendo: false, resto: [], gente: new Map(), sonando: new Set(), mudos: new Set(), aviso: '', hasta: 0 };
+const VOZ_PR = { on: lsGet('prx_voz') !== '0', oir: lsGet('prx_voz_oir') !== '0', boton: false, micro: null, nodo: null, pidiendo: false, resto: [], gente: new Map(), sonando: new Set(), mudos: new Set(), aviso: '', hasta: 0 };
 const VOZ_PASOS = [7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
 const VOZ_SALTO = [-1,-1,-1,-1,2,4,6,8];
 function vozMuestraPR(e, c) {   // ADPCM: de 4 bits a muestra (la usan el que habla y el que escucha, y así van a la par)
@@ -30668,6 +30669,7 @@ function vozAquiPR() {   // en la sala (espera, meta, votación) y en carrera; n
   return (NET.inRace && ['race', 'countdown', 'paused'].includes(state)) || (vis('online') && vis('onLobby')) || vis('netPanel') || vis('voteBox');
 }
 function vozHablandoPR() { return VOZ_PR.on && vozAquiPR() && edadChatPR.puede() && (VOZ_PR.boton || !!keys.KeyB); }
+function vozActivaPR() { return VOZ_PR.on && edadChatPR.puede(); }   // encendida de serie; sin el chat permitido (18+) sale apagada
 function vozSesionPR(tipo) { try { if (navigator.audioSession) navigator.audioSession.type = tipo; } catch (_) { } }   // iPhone: vuelve al altavoz normal al soltar
 function vozSueltaMicroPR() { if (VOZ_PR.micro) vozSesionPR('playback'); if (VOZ_PR.nodo) { VOZ_PR.nodo.onaudioprocess = null; VOZ_PR.nodo.disconnect(); VOZ_PR.nodo = null; } if (VOZ_PR.micro) { VOZ_PR.micro.getTracks().forEach(t => t.stop()); VOZ_PR.micro = null; } VOZ_PR.resto = []; }
 async function vozMicroPR() {   // el micro se pide la primera vez que pulsas para hablar
@@ -30690,7 +30692,7 @@ async function vozMicroPR() {   // el micro se pide la primera vez que pulsas pa
   finally { VOZ_PR.pidiendo = false; }
 }
 function vozPonPR(on) {
-  if (on && !edadChatPR.puede()) { VOZ_PR.aviso = LANG === 'en' ? 'Confirm your age in the chat first (18+)' : 'Antes confirma tu edad en el chat (18+)'; VOZ_PR.hasta = Date.now() + 4500; on = false; }
+  if (on && !edadChatPR.puede()) { VOZ_PR.aviso = LANG === 'en' ? 'Confirm your age in the chat first (18+)' : 'Antes confirma tu edad en el chat (18+)'; VOZ_PR.hasta = Date.now() + 4500; vozPintaPR(); return; }
   VOZ_PR.on = on; lsSet('prx_voz', on ? '1' : '0'); if (!on) { vozSueltaMicroPR(); VOZ_PR.gente.clear(); }
   vozPintaPR();
 }
@@ -30709,14 +30711,14 @@ function vozColocaPR(caja) {   // siempre por encima del chat, mida lo que mida 
 function vozPintaPR() {
   const caja = document.getElementById('vozPR'); if (!caja) return;
   const en = LANG === 'en', ahora = Date.now(), aj = document.getElementById('vozAjustePR');
-  if (aj) { aj.textContent = VOZ_PR.on ? (en ? 'Voice on' : 'Voz activada') : (en ? 'Voice off' : 'Voz desactivada'); aj.classList.toggle('on', VOZ_PR.on); aj.setAttribute('aria-pressed', VOZ_PR.on); const av = document.getElementById('vozAvisoPR'); if (av) av.textContent = ahora < VOZ_PR.hasta ? VOZ_PR.aviso : ''; }
+  if (aj) { aj.textContent = vozActivaPR() ? (en ? 'Voice on' : 'Voz activada') : (en ? 'Voice off' : 'Voz desactivada'); aj.classList.toggle('on', vozActivaPR()); aj.setAttribute('aria-pressed', vozActivaPR()); const av = document.getElementById('vozAvisoPR'); if (av) av.textContent = ahora < VOZ_PR.hasta ? VOZ_PR.aviso : ''; }
   caja.classList.toggle('pausa', state === 'paused'); const es = !en, ot = VOZ_PR.oir ? (es ? 'No quiero oír a la gente' : 'Stop hearing others') : (es ? 'Volver a oír a la gente' : 'Hear others again'), ob = caja.querySelector('.oir'), oa = document.getElementById('vozOirPR');
-  ob.hidden = !VOZ_PR.on; ob.classList.toggle('no', !VOZ_PR.oir); ob.title = ot; ob.setAttribute('aria-label', ot); ob.setAttribute('aria-pressed', !VOZ_PR.oir);
+  ob.hidden = !vozActivaPR(); ob.classList.toggle('no', !VOZ_PR.oir); ob.title = ot; ob.setAttribute('aria-label', ot); ob.setAttribute('aria-pressed', !VOZ_PR.oir);
   if (oa) { oa.textContent = VOZ_PR.oir ? (es ? 'Oigo a la gente' : 'Hearing others') : (es ? 'No oigo a nadie' : 'Others muted'); oa.classList.toggle('on', VOZ_PR.oir); oa.setAttribute('aria-pressed', VOZ_PR.oir); }
   caja.hidden = !vozAquiPR(); if (!NET.ws && VOZ_PR.micro) vozSueltaMicroPR(); if (caja.hidden) { VOZ_PR.boton = false; return; }
   const si = caja.querySelector('.si'), hab = caja.querySelector('.hab'), lista = caja.querySelector('.quien'), nota = caja.querySelector('.nota');
-  si.classList.toggle('on', VOZ_PR.on); si.title = VOZ_PR.on ? (en ? 'Turn voice off' : 'Apagar la voz') : (en ? 'Turn voice on' : 'Activar la voz'); si.setAttribute('aria-pressed', VOZ_PR.on);
-  hab.hidden = !VOZ_PR.on; hab.classList.toggle('on', vozHablandoPR());
+  si.classList.toggle('on', vozActivaPR()); si.title = vozActivaPR() ? (en ? 'Turn voice off' : 'Apagar la voz') : (en ? 'Turn voice on' : 'Activar la voz'); si.setAttribute('aria-pressed', vozActivaPR());
+  hab.hidden = !vozActivaPR(); hab.classList.toggle('on', vozHablandoPR());
   const tecla = teclaDePR('KeyB').replace(/^Key|^Digit/, '');
   const movil = isTouch || matchMedia('(pointer: coarse)').matches;   /* en móvil no hay tecla: sin la B */
   hab.textContent = movil ? (en ? 'PRESS TO TALK' : 'PULSA PARA HABLAR') : (en ? 'TALK · ' : 'HABLAR · ') + tecla;
@@ -30734,7 +30736,7 @@ function vozPintaPR() {
   caja.innerHTML = '<button type="button" class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/><path class="raya" d="M4 4l16 16"/></svg></button><button type="button" class="oir" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="ondas" d="M17 9a4 4 0 0 1 0 6"/><path class="raya" d="M4 4l16 16"/></svg></button><button type="button" class="hab" hidden></button><div class="quien"></div><div class="nota"></div>';
   document.body.append(caja);
   const si = caja.querySelector('.si'), hab = caja.querySelector('.hab');
-  si.onclick = () => { si.blur(); vozPonPR(!VOZ_PR.on); };
+  si.onclick = () => { si.blur(); vozPonPR(!vozActivaPR()); };
   const ob = caja.querySelector('.oir'); ob.onclick = () => { ob.blur(); vozOirPR(!VOZ_PR.oir); };
   const pulsa = v => e => { e.preventDefault(); e.stopPropagation(); VOZ_PR.boton = v; if (v) { vozMicroPR(); try { hab.setPointerCapture(e.pointerId); } catch (_) { } } vozPintaPR(); };
   hab.addEventListener('pointerdown', pulsa(true)); hab.addEventListener('pointerup', pulsa(false)); hab.addEventListener('pointercancel', pulsa(false));
@@ -30743,7 +30745,7 @@ function vozPintaPR() {
   if (pag) {
     const bloque = document.createElement('section'), titulo = document.createElement('h3'), txt = document.createElement('span'), fila = document.createElement('div'), b = document.createElement('button'), av = document.createElement('span'), en = LANG === 'en';
     bloque.className = 'prAjustesBloque prFantasma noi18n'; titulo.textContent = en ? 'Voice chat' : 'Chat de voz'; txt.className = 'prFantasmaInfo'; txt.textContent = en ? 'In rooms. Hold to talk; you hear nearby cars. Ages 18+. Not recorded.' : 'En las salas. Pulsa para hablar; oyes a los coches cercanos. Mayores de 18. No se graba.';
-    b.type = 'button'; b.id = 'vozAjustePR'; b.className = 'prTgl'; b.onclick = () => { b.blur(); vozPonPR(!VOZ_PR.on); }; av.id = 'vozAvisoPR'; av.className = 'prFantasmaInfo';
+    b.type = 'button'; b.id = 'vozAjustePR'; b.className = 'prTgl'; b.onclick = () => { b.blur(); vozPonPR(!vozActivaPR()); }; av.id = 'vozAvisoPR'; av.className = 'prFantasmaInfo';
     const o = document.createElement('button'); o.type = 'button'; o.id = 'vozOirPR'; o.className = 'prTgl'; o.onclick = () => { o.blur(); vozOirPR(!VOZ_PR.oir); }; fila.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; fila.append(b, o); bloque.append(titulo, txt, fila, av); pag.append(bloque);
   }
   setInterval(() => { if (vozHablandoPR()) { VOZ_PR.usado = Date.now(); vozMicroPR(); } else if (VOZ_PR.micro && Date.now() - (VOZ_PR.usado || 0) > 700) vozSueltaMicroPR(); vozPintaPR(); }, 120);
